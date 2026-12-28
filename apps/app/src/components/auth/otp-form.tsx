@@ -70,14 +70,14 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
           return;
         }
         toast.success("Код подтверждён!");
-        router.push(paths.dashboard.root);
+        window.location.assign(paths.dashboard.root);
       } catch (_error) {
         toast.error("Неверный код. Попробуйте ещё раз.");
       } finally {
         setLoading(false);
       }
     },
-    [email, router],
+    [email],
   );
 
   useEffect(() => {

@@ -95,7 +95,7 @@ export function UnifiedAuthForm({
         }
         toast.success("Вы успешно вошли!");
       }
-      router.push(paths.dashboard.root);
+      window.location.assign(paths.dashboard.root);
     } catch (_error) {
       toast.error(
         mode === "signup"

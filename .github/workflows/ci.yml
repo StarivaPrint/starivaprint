@@ -88,7 +88,7 @@ jobs:
         shell: bash
         run: |
           cp .env.example .env
-          # `next start` runs in production mode, where Better Auth refuses
+          # The standalone server runs in production mode, where Better Auth refuses
           # the default secret. Throwaway value, scoped to this job.
           sed -i "s|^AUTH_SECRET=.*|AUTH_SECRET=$(openssl rand -base64 32)|" .env
 
@@ -97,7 +97,12 @@ jobs:
         run: bun db:migrate
 
       - name: Build app
-        run: bun turbo run build -F @acme/app
+        shell: bash
+        run: |
+          bun turbo run build -F @acme/app
+          mkdir -p apps/app/.next/standalone/apps/app/.next
+          cp -r apps/app/.next/static apps/app/.next/standalone/apps/app/.next/static
+          cp -r apps/app/public apps/app/.next/standalone/apps/app/public
 
       - name: Install Playwright browser
         working-directory: apps/app

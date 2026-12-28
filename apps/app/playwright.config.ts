@@ -29,7 +29,9 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: isCI ? "bun run start" : "bun run dev",
+    command: isCI
+      ? "node --env-file=../../.env .next/standalone/apps/app/server.js"
+      : "bun run dev",
     url: baseURL,
     reuseExistingServer: !isCI,
     timeout: 120_000,

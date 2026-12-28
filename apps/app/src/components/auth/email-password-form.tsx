@@ -19,7 +19,6 @@ import {
 } from "@acme/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -40,7 +39,6 @@ export function EmailPasswordForm({
   mode?: "signin" | "signup";
 }) {
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -67,7 +65,7 @@ export function EmailPasswordForm({
         });
         toast.success("Вы успешно вошли!");
       }
-      router.push(paths.dashboard.root);
+      window.location.assign(paths.dashboard.root);
     } catch (_error) {
       toast.error(
         mode === "signup"
