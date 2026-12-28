@@ -1,0 +1,78 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/starivaprint/starivaprint
+  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  build-and-update-infra:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push application image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}:${{ env.IMAGE_TAG }}
+          build-args: |
+            WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
+            APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
+            ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
+          cache-from: type=gha,scope=starivaprint
+          cache-to: type=gha,mode=max,scope=starivaprint
+
+      - uses: actions/checkout@v5
+        with:
+          repository: StarivaPrint/infra
+          token: ${{ secrets.INFRA_REPO_TOKEN }}
+          ref: main
+          path: infra
+
+      - name: Update image tag in infra repository
+        shell: bash
+        working-directory: infra
+        run: |
+          sed -i "s|^\( *newTag:\).*|\1 ${IMAGE_TAG}|" k8s/overlays/production/kustomization.yaml
+
+          if git diff --quiet -- k8s/overlays/production/kustomization.yaml; then
+            echo "Infra repository already uses ${IMAGE_TAG}; nothing to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/overlays/production/kustomization.yaml
+          git commit -m "deploy: ${IMAGE_TAG}"
+          git push origin main
