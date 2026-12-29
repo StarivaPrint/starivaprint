@@ -18,7 +18,7 @@ export function Inventory({
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-serif text-4xl">{title}</h1>
+        <h1 className="font-semibold tracking-tight text-4xl">{title}</h1>
         <span className="text-sm text-muted-foreground">
           Позиций: {entries.length}
         </span>

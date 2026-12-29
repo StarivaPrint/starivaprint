@@ -16,21 +16,21 @@
 }
 html {
   scroll-behavior: smooth;
-  --green: #405c46;
-  --sand: #c89b6e;
-  --line: #e6e5df;
-  --milk: #fcfbf7;
-  --ink: #242b24;
-  --muted-ink: #525950;
-  --linen: #f6f2e9;
-  --display: Georgia, "Times New Roman", serif;
-  --pill: 999px;
+  --primary: #161619;
+  --accent: #ff642c;
+  --line: #e3e3e6;
+  --paper: #fff;
+  --ink: #161619;
+  --muted-ink: #56565f;
+  --surface: #f4f4f6;
+  --display: Manrope, sans-serif;
+  --control-radius: 12px;
   --section-gap: clamp(40px, 5vw, 76px);
 }
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--milk);
+  background: var(--paper);
   font:
     500 15px/1.55 Manrope,
     Arial,
@@ -45,7 +45,7 @@ body {
   white-space: nowrap;
 }
 :focus-visible {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
@@ -76,7 +76,7 @@ a {
 }
 button:hover,
 a:hover {
-  color: var(--green);
+  color: var(--primary);
 }
 button:disabled {
   opacity: 0.5;
@@ -121,24 +121,27 @@ header > .wrap {
   height: 82px;
 }
 .logo {
-  font-size: 27px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -1.25px;
   gap: 0;
 }
 .logo img {
-  width: 42px;
+  width: 34px;
   margin-right: 8px;
 }
 .logo span,
 em,
 .benefit svg,
 .customize {
-  color: var(--green);
+  color: var(--primary);
 }
 nav {
-  gap: clamp(18px, 2.25vw, 40px);
-  font-size: clamp(13px, 1.05vw, 16px);
+  gap: clamp(14px, 1.9vw, 34px);
+  font-size: clamp(12px, 1vw, 15px);
+}
+nav button:hover {
+  color: #c53b04;
 }
 .tools {
   gap: 23px;
@@ -152,7 +155,7 @@ nav {
 }
 .tools b {
   position: absolute;
-  background: var(--sand);
+  background: var(--accent);
   color: var(--ink);
   right: -9px;
   top: -8px;
@@ -168,7 +171,8 @@ nav {
 .hero {
   position: relative;
   isolation: isolate;
-  background: radial-gradient(ellipse at 12% 32%, var(--milk), var(--linen) 54%);
+  background: linear-gradient(110deg, #fafafb, #eeeef1);
+  border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
 .intro {
@@ -181,10 +185,10 @@ nav {
 }
 .idea-link {
   margin-top: 18px;
-  color: var(--green);
+  color: var(--primary);
   font-size: 14px;
   text-decoration: underline;
-  text-decoration-color: var(--sand);
+  text-decoration-color: var(--accent);
   text-underline-offset: 5px;
 }
 .idea-link svg {
@@ -202,40 +206,32 @@ nav {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 800;
-  color: var(--green);
+  color: var(--primary);
 }
-.eyebrow svg {
-  color: #b38349;
+.eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
 }
 
 h1,
 h2 {
-  font: 400 min(4.32vw, 64px)/1.055 var(--display);
-  letter-spacing: -0.037em;
+  font: 700 min(4.32vw, 64px)/1.055 var(--display);
+  letter-spacing: -0.055em;
   margin: 23px 0;
 }
 
 h1 {
-  font-size: clamp(44px, 5.3vw, 86px);
-  line-height: 1;
-  letter-spacing: -0.052em;
+  font-size: clamp(44px, 6.6vw, 104px);
+  line-height: 1.03;
+  letter-spacing: -0.058em;
   margin: 0.32em 0 0.42em;
 }
-em {
-  font-weight: 400;
-  position: relative;
-  letter-spacing: -0.04em;
-}
-em::after {
-  content: "";
-  position: absolute;
-  left: 25%;
-  bottom: -0.21em;
-  width: 76%;
-  height: 0.18em;
-  border-top: 3px solid #d5a56a;
-  border-radius: 50%;
-  transform: rotate(-2deg);
+h1 em {
+  font-style: normal;
+  color: #74747d;
 }
 .intro p {
   font-size: clamp(16px, 1.26vw, 20px);
@@ -252,42 +248,59 @@ small {
 .secondary {
   padding: 0 23px;
   height: 54px;
-  border-radius: var(--pill);
+  border-radius: var(--control-radius);
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
 }
 .primary {
-  background: var(--green);
+  background: var(--primary);
   color: white;
 }
 .primary:hover {
   color: white;
-  background: #49664e;
+  background: #37373d;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px #455f4726;
 }
 .secondary {
-  border: 1px solid #98a795;
-  color: #506c54;
+  border: 1px solid #cccdd1;
+  color: var(--ink);
 }
 .secondary:hover {
-  background: #edf1eb;
+  background: white;
 }
 .actions {
   gap: 14px;
 }
 .actions button {
-  height: 58px;
+  height: 52px;
 }
 
 .slider {
   touch-action: pan-y pinch-zoom;
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 61%;
+  inset: 5% max(4%, (100% - 1320px) / 2) 5% auto;
+  width: min(47%, 680px);
   z-index: -1;
-  mask-image: linear-gradient(to right, transparent, #0002 8%, black 32%);
+  overflow: hidden;
+  border-radius: 24px;
+}
+.sculpture {
+  background: radial-gradient(#0002 .7px, transparent .9px) center / 17px 17px;
+}
+.sculpture img {
+  object-fit: contain;
+  padding: 2% 3% 7%;
+  filter: drop-shadow(0 20px 16px #19152824);
+}
+.model-label {
+  position: absolute;
+  left: 20px;
+  bottom: 36px;
+  font: 12px ui-monospace, monospace;
+  color: var(--muted-ink);
+  letter-spacing: .08em;
 }
 .pin {
   position: absolute;
@@ -355,7 +368,7 @@ small {
   height: 43px;
 }
 .arrows button:hover {
-  background: #f2ecdf;
+  background: var(--surface);
   transform: scale(1.05);
 }
 
@@ -372,7 +385,7 @@ small {
   content: "";
   width: 9px;
   height: 8px;
-  background: #9b9d90;
+  background: #c3c3ca;
   border-radius: 12px;
 }
 .dots button[aria-pressed="true"] {
@@ -380,7 +393,7 @@ small {
 }
 .dots button[aria-pressed="true"]::before {
   width: 32px;
-  background: var(--green);
+  background: var(--primary);
 }
 
 section,
@@ -398,12 +411,12 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(38px, 3.5vw, 54px);
+  font-size: clamp(32px, 3vw, 46px);
   gap: 16px;
   margin: 0 0 38px;
 }
 h2 svg {
-  color: var(--sand);
+  color: var(--accent);
   width: 35px;
   height: 35px;
   stroke-width: 1.45;
@@ -444,8 +457,8 @@ h3 {
   margin-top: 0;
 }
 .options b {
-  background: #e8eee6;
-  color: var(--green);
+  background: var(--surface);
+  color: var(--primary);
   font-size: 16px;
   display: grid;
   place-items: center;
@@ -476,20 +489,20 @@ h3 {
   min-height: 64px;
 }
 .choices svg {
-  color: var(--green);
+  color: var(--primary);
 }
 .choices button[aria-pressed="true"],
 .row > button[aria-pressed="true"],
 .choices button:hover,
 .row > button:hover {
-  background: #f1f5ef;
-  border-color: var(--green);
+  background: var(--surface);
+  border-color: var(--primary);
   color: #4a654d;
 }
 .preview {
   position: sticky;
   top: 20px;
-  background: #f7f5f0;
+  background: var(--surface);
   border-color: #efede7;
 }
 .preview .between div {
@@ -531,7 +544,7 @@ h3 {
   border-radius: 50%;
 }
 .swatches [aria-pressed="true"] {
-  outline: 1px solid var(--green);
+  outline: 1px solid var(--primary);
   outline-offset: 3px;
 }
 .swatches svg,
@@ -584,14 +597,14 @@ h3 {
   border: 1px solid #dcded5;
 }
 .filters button:hover {
-  border-color: var(--green);
+  border-color: var(--primary);
 }
 .filters button[aria-pressed="true"] {
-  border-color: var(--green);
+  border-color: var(--primary);
 }
 
 .filters button[aria-pressed="true"] {
-  background: var(--green);
+  background: var(--primary);
   color: white;
 }
 .cards,
@@ -624,7 +637,7 @@ footer {
 }
 .benefit {
   padding: 28px;
-  background: var(--milk);
+  background: var(--paper);
 }
 .benefit svg {
   width: 34px;
@@ -646,8 +659,8 @@ footer {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr));
   gap: clamp(24px, 5vw, 72px);
-  background: #294738;
-  color: var(--milk);
+  background: #19191d;
+  color: var(--paper);
   border-radius: 25px;
   padding: 5%;
   margin-bottom: 36px;
@@ -686,7 +699,7 @@ footer {
 }
 #b2b form {
   min-width: 0;
-  background: var(--milk);
+  background: var(--paper);
   color: var(--ink);
   padding: clamp(14px, 3vw, 32px);
   border-radius: 18px;
@@ -706,7 +719,7 @@ footer {
   min-width: 0;
 }
 #idea {
-  background: #e9eee6;
+  background: var(--surface);
   padding: 5%;
   border-radius: 25px;
   display: grid;
@@ -890,7 +903,7 @@ dialog::backdrop {
     font-size: 10px;
   }
   h1 {
-    font-size: min(11vw, 68px);
+    font-size: min(14vw, 76px);
     margin: 15px 0 21px;
   }
   .intro p {
@@ -905,9 +918,16 @@ dialog::backdrop {
   }
   .slider {
     position: relative;
-    aspect-ratio: 1.45;
-    width: 100%;
-    mask-image: linear-gradient(transparent, black 22%);
+    inset: auto;
+    aspect-ratio: 1.2;
+    width: 94%;
+    margin: auto auto 12px;
+  }
+  .model-label {
+    display: none;
+  }
+  .sculpture img {
+    padding-bottom: 46px;
   }
   .arrows {
     bottom: 16px;
@@ -919,12 +939,12 @@ dialog::backdrop {
   }
   .dots {
     position: absolute;
-    bottom: 22px;
+    bottom: 30px;
     left: 5%;
     right: auto;
     margin: 0;
-    border-radius: var(--pill);
-    background: #243625ae;
+    border-radius: var(--control-radius);
+    background: #161619ad;
     padding-inline: 5px;
   }
   .dots button::before {
@@ -1101,7 +1121,7 @@ dialog::backdrop {
 .inside > .between > button {
   width: 42px;
   height: 42px;
-  background: var(--milk);
+  background: var(--paper);
   border-radius: 50%;
   flex: none;
 }
@@ -1134,7 +1154,7 @@ dialog::backdrop {
   padding: 4px 28px 20px;
 }
 .checkout .checkout-fields {
-  background: #f8f6f0;
+  background: var(--surface);
   padding: 22px 28px;
   display: flex;
   flex-direction: column;
@@ -1162,7 +1182,7 @@ dialog::backdrop {
   margin-top: 6px;
   min-height: 0;
   display: block;
-  outline-color: var(--green);
+  outline-color: var(--primary);
 }
 .checkout-fields textarea {
   line-height: 1.4;
@@ -1178,7 +1198,7 @@ dialog::backdrop {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 15px;
-  background: var(--linen);
+  background: var(--surface);
   grid-row: span 2;
   display: grid;
   place-items: center;
@@ -1198,7 +1218,7 @@ dialog::backdrop {
 }
 .line-info summary {
   cursor: pointer;
-  color: var(--green);
+  color: var(--primary);
 }
 .line > .between {
   grid-column: 2/-1;
@@ -1228,7 +1248,7 @@ dialog::backdrop {
 }
 .continue,
 .undo button {
-  color: var(--green);
+  color: var(--primary);
   font-size: 14px;
   min-height: 44px;
 }
@@ -1237,7 +1257,7 @@ dialog::backdrop {
 }
 .undo {
   padding: 0 12px;
-  background: #edf2ea;
+  background: var(--surface);
   border-radius: 12px;
   width: 100%;
   font-size: 13px;
@@ -1253,7 +1273,7 @@ dialog::backdrop {
   background: white;
 }
 .checkout-savings {
-  color: var(--green);
+  color: var(--primary);
   font-size: 14px;
   font-weight: 700;
 }
@@ -1281,8 +1301,8 @@ dialog::backdrop {
 }
 .empty-cart > svg,
 .confirmation > svg {
-  color: var(--green);
-  background: #edf2ea;
+  color: var(--primary);
+  background: var(--surface);
   border-radius: 50%;
   width: 76px;
   height: 76px;
@@ -1409,7 +1429,7 @@ dialog::backdrop {
   right: 14px;
   border-radius: 50%;
   background: #fff;
-  color: var(--green);
+  color: var(--primary);
   width: 38px;
   height: 38px;
   padding: 8px;
@@ -1445,7 +1465,7 @@ dialog::backdrop {
   font-size: 12px;
   line-height: 18px;
   font-weight: 750;
-  color: var(--green);
+  color: var(--primary);
   gap: 6px;
 }
 .personalize svg {
@@ -1504,11 +1524,11 @@ dialog::backdrop {
   content: "";
   position: absolute;
   inset: -4px;
-  border: 1.5px solid var(--green);
+  border: 1.5px solid var(--primary);
   border-radius: 100%;
 }
 .product .swatches button:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--primary);
   outline-offset: -1px;
 }
 .product .swatches svg {
@@ -1631,7 +1651,7 @@ dialog::backdrop {
 }
 .listing-dialog {
   width: min(94%, 750px);
-  background: var(--milk);
+  background: var(--paper);
 }
 .listing-dialog .products {
   gap: 26px 18px;
@@ -1639,7 +1659,7 @@ dialog::backdrop {
 .catalog-search {
   margin-bottom: 20px;
   font-size: 16px;
-  outline-color: var(--green);
+  outline-color: var(--primary);
 }
 .back-results {
   font:

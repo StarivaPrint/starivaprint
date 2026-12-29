@@ -38,7 +38,7 @@ export function CatalogEditor({ catalog, suggestion }: Props) {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 pb-16 md:px-8">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="font-serif text-4xl">Каталог</h1>
+        <h1 className="font-semibold tracking-tight text-4xl">Каталог</h1>
         <p className="text-sm text-muted-foreground">
           На витрине: {published} · Черновики: {entries.length - published}
         </p>
@@ -112,7 +112,7 @@ export function CatalogEditor({ catalog, suggestion }: Props) {
           }}
           className="min-w-0 space-y-5 rounded-2xl border bg-card p-5"
         >
-          <h2 className="font-serif text-2xl">
+          <h2 className="font-semibold tracking-tight text-2xl">
             {entry ? "Карточка товара" : "Новый товар"}
           </h2>
           <input type="hidden" name="version" value={version} />

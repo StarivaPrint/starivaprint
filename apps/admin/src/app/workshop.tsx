@@ -159,7 +159,9 @@ export async function Workshop({
           <>
             <div className="rounded-3xl bg-[#294738] p-6 text-[#fcfbf7] md:p-9">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="font-serif text-4xl">Мастерская</h1>
+                <h1 className="font-semibold tracking-tight text-4xl">
+                  Мастерская
+                </h1>
                 <span className="text-sm">
                   За всё время · {orders.length} заявок
                 </span>

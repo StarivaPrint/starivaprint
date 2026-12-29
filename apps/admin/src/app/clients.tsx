@@ -31,7 +31,7 @@ export function Clients({
   );
   return (
     <>
-      <h1 className="font-serif text-4xl">Клиенты</h1>
+      <h1 className="font-semibold tracking-tight text-4xl">Клиенты</h1>
       <div className="flex flex-wrap items-center gap-4">
         <input
           aria-label="Поиск клиентов"

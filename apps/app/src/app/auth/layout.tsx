@@ -1,37 +1,12 @@
 import { APP_CONFIG, paths } from "@acme/config";
+import { ThemeToggle } from "@acme/ui";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 
 import { getSession } from "~/auth/server";
-
-const inks = ["#0796ab", "#dc3873", "#efa21c"];
-const petals = Array.from({ length: 9 }, (_, i) => ({
-  angle: i * 40,
-  ink: inks[i % inks.length],
-}));
-
-function PrintMark() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="-24 -24 48 48"
-      className="size-11 shrink-0"
-    >
-      {petals.map(({ angle, ink }) => (
-        <ellipse
-          key={angle}
-          transform={`rotate(${angle})`}
-          cy="-13"
-          rx="6"
-          ry="10"
-          fill={ink}
-          fillOpacity="0.85"
-        />
-      ))}
-    </svg>
-  );
-}
+import { PrintMark } from "~/components/print-mark";
+import { PrintGallery } from "./print-gallery";
 
 /**
  * Auth pages are static (prerendered); the "already signed in" check reads
@@ -44,16 +19,22 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
-      <main className="bg-muted flex min-h-svh flex-col items-center justify-center bg-[radial-gradient(circle_at_0%_0%,#0796ab1a,transparent_45%),radial-gradient(circle_at_100%_100%,#dc38731a,transparent_45%)] px-4 pt-8 pb-20">
-        <div className="flex w-full max-w-sm flex-col gap-6">
+      <main className="auth-shell">
+        <div className="print-panel">
           <Link
             href={paths.dashboard.root}
-            className="flex items-center gap-2 self-center rounded-sm text-2xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="flex w-fit items-center gap-2 text-2xl font-semibold tracking-[-.05em]"
           >
             <PrintMark />
             {APP_CONFIG.name}
           </Link>
-          {children}
+          <PrintGallery />
+        </div>
+        <div className="auth-theme absolute top-8 right-8">
+          <ThemeToggle />
+        </div>
+        <div className="auth-content">
+          <div className="w-full max-w-[390px]">{children}</div>
         </div>
       </main>
     </>

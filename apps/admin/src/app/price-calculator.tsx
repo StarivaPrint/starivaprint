@@ -42,7 +42,7 @@ export function PriceCalculator({ resources }: { resources: Resource[] }) {
   return (
     <section className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
       <div className="space-y-5 rounded-2xl border bg-card p-5">
-        <h2 className="font-serif text-3xl">Цена тиража</h2>
+        <h2 className="font-semibold tracking-tight text-3xl">Цена тиража</h2>
         <p className="text-sm text-muted-foreground">
           Введите расход, время и прочие затраты на весь тираж. Включите работу
           и упаковку. Маржа и процентные удержания считаются от цены продажи.
@@ -126,7 +126,7 @@ export function PriceCalculator({ resources }: { resources: Resource[] }) {
           <p>{result.error}</p>
         ) : (
           <>
-            <strong className="block wrap-anywhere font-serif text-4xl">
+            <strong className="block wrap-anywhere font-semibold tracking-tight text-4xl">
               {rubles(result.unit)}
             </strong>
             <dl className="space-y-3 border-t border-white/30 pt-5">

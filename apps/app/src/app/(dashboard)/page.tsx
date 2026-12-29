@@ -90,17 +90,32 @@ async function Dashboard() {
   );
 
   return (
-    <main className="flex flex-1 flex-col gap-6 px-4 py-6 lg:px-6">
+    <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-8 px-4 py-8 lg:px-9">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Заявки на тираж
+        </h1>
+        <a
+          href="#new-request"
+          className="rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
+          + Новая заявка
+        </a>
+      </div>
       <section className="grid gap-4 md:grid-cols-3">
-        <Card>
+        <Card className="relative overflow-hidden border-transparent bg-[#161619] text-white">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-cyan-400 via-fuchsia-500 to-orange-400"
+          />
           <CardHeader>
-            <CardTitle className="text-sm text-muted-foreground">
-              Компания
-            </CardTitle>
+            <CardTitle className="text-sm text-white/70">Компания</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">{data.company.name}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-2xl font-semibold tracking-tight wrap-anywhere">
+              {data.company.name}
+            </p>
+            <p className="mt-1 text-sm text-white/70">
               {data.company.city} ·{" "}
               {data.membership?.role === "owner" ? "владелец" : "участник"}
             </p>
@@ -134,8 +149,8 @@ async function Dashboard() {
         </Card>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(340px,4fr)]">
-        <section className="grid gap-4">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,5fr)_minmax(340px,4fr)]">
+        <section className="grid min-w-0 gap-4 wrap-anywhere">
           <div>
             <h2 className="text-xl font-semibold">История заявок</h2>
             <p className="text-sm text-muted-foreground">
@@ -145,14 +160,14 @@ async function Dashboard() {
           {data.requests.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-sm text-muted-foreground">
-                Пока заявок нет. Отправьте первую — мастерская увидит её в
-                разделе B2B.
+                Пока заявок нет. Заполните форму, чтобы мастерская рассчитала
+                стоимость тиража.
               </CardContent>
             </Card>
           ) : (
             data.requests.map((request) => (
               <Card key={request.id}>
-                <CardHeader>
+                <CardHeader className="flex flex-wrap items-start justify-between">
                   <div>
                     <CardTitle>{request.productType}</CardTitle>
                     <p className="mt-2 text-sm text-muted-foreground">

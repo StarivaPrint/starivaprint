@@ -8,6 +8,164 @@
 @custom-variant light (&:where(.light, .light *));
 @custom-variant auto (&:where(.auto, .auto *));
 
+:root {
+  --radius: 0.75rem;
+}
+
+:root:not(.dark) {
+  --primary: #161619;
+  --foreground: #161619;
+  --muted-foreground: #66666f;
+  --input: #dcdce1;
+  --sidebar: #f7f7f8;
+}
+
+.dark {
+  --background: #101012;
+  --card: #19191c;
+  --muted-foreground: #aaaab2;
+  --sidebar: #151518;
+}
+
+.auth-shell {
+  display: grid;
+  min-height: 100svh;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px;
+}
+
+.print-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  color: white;
+  padding: clamp(28px, 3vw, 58px);
+  background: radial-gradient(ellipse at 32% 25%, #242429, #0c0c0f 86%);
+}
+
+.print-gallery {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4vh;
+  padding: max(12vh, 100px) clamp(28px, 3vw, 58px) clamp(28px, 3vw, 58px);
+  pointer-events: none;
+}
+
+.print-gallery button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff45;
+  border-radius: 50%;
+  transition: background 180ms;
+}
+
+.print-gallery button:hover {
+  background: #ffffff20;
+}
+
+.print-gallery svg {
+  width: 19px;
+  stroke-width: 1.6;
+}
+
+.auth-content {
+  display: grid;
+  place-items: center;
+  padding: 72px 32px;
+}
+
+.auth-content [data-slot="card"] {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  gap: 30px;
+}
+
+.auth-content :is([data-slot="card-header"], [data-slot="card-content"]) {
+  padding: 0;
+  text-align: left;
+}
+
+.auth-content [data-slot="card-title"] {
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+
+.auth-content [data-slot="card-description"] {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.auth-content :is([data-slot="input"], [data-slot="button"]) {
+  height: 46px;
+  border-radius: 11px;
+}
+
+.auth-content [data-slot="input"] + button {
+  height: 100%;
+}
+
+.auth-content [role="tab"][aria-selected="false"] {
+  color: var(--muted-foreground);
+}
+
+.auth-content [role="tab"][aria-selected="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 4px #0002;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .print-gallery img {
+    animation: reveal 650ms ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(12px) rotate(-4deg);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+  }
+  .print-panel {
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .print-gallery {
+    inset: -55% 56px -65% 195px;
+    transform: rotate(20deg);
+    padding: 0;
+  }
+  .print-gallery > :last-child {
+    display: none;
+  }
+  .auth-content {
+    flex: 1;
+    padding: 38px 12px;
+  }
+  .print-panel > a {
+    font-size: 20px;
+  }
+  .auth-theme {
+    top: 28px;
+    right: 28px;
+  }
+}
+
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;

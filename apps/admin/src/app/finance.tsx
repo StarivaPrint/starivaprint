@@ -43,7 +43,7 @@ export function Finance({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-serif text-4xl">Финансы</h1>
+        <h1 className="font-semibold tracking-tight text-4xl">Финансы</h1>
         <button
           type="button"
           className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
