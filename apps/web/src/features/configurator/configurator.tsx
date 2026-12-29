@@ -4,7 +4,9 @@ import {
   ChevronDown,
   Download,
   Expand,
+  ImagePlus,
   Minus,
+  Move,
   MoveDiagonal,
   Palette,
   Plus,
@@ -23,11 +25,13 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
 } from "react";
 import styles from "./configurator.module.css";
-import { png, Shape } from "./preview";
+import { readLogo } from "./logo";
+import { type Layer, nudge, png, Shape } from "./preview";
 import {
   type Design,
   dimension,
@@ -43,6 +47,8 @@ import {
   weights,
   year,
 } from "./pricing";
+import { ProjectTools } from "./project-tools";
+import { updateHistory } from "./projects";
 import { Viewport } from "./viewport";
 
 const panels = [
@@ -130,20 +136,44 @@ export default function Configurator({
   customization?: Design;
   onAdd: (item: Item) => void;
 }) {
-  const [d, change] = useState(initial(0)),
-    [panel, selectPanel] = useState(0),
+  const [history, change] = useReducer(updateHistory, {
+    past: [],
+    current: initial(0),
+    future: [],
+  });
+  const d = history.current;
+  const [layer, edit] = useState<Layer>();
+  const [logoError, reportLogo] = useState("");
+  const [panel, selectPanel] = useState(0),
     [scale, toggle] = useState(false),
     [zoom, expand] = useState(false),
     [busy, wait] = useState(false),
     [exportError, warnExport] = useState("");
   const [, refresh] = useState(0);
   const drafts = useRef(new Map<number, Design>());
+  const upload = useRef(0);
+  const latest = useRef(d);
+  useLayoutEffect(() => {
+    latest.current = d;
+  }, [d]);
   function switchDesign(next: Design, tab = 0) {
+    upload.current++;
     drafts.current.set(d.cat, d);
     change(next);
     selectPanel(tab);
     warnExport("");
     toggle(false);
+    edit(undefined);
+    reportLogo("");
+  }
+  function step(action: "undo" | "redo") {
+    const next = action === "undo" ? history.past.at(-1) : history.future[0];
+    if (!next) return;
+    upload.current++;
+    if (next.cat !== d.cat) drafts.current.set(d.cat, d);
+    if (!next.logo && layer === "logoOffset") edit("lettering");
+    reportLogo("");
+    change(action);
   }
   const settings = useRef<HTMLElement>(null);
   function openPanel(index: number) {
@@ -243,7 +273,51 @@ export default function Configurator({
     );
   }
   return (
-    <div className={styles.editor} data-zoomed={zoom || undefined}>
+    <div
+      className={styles.editor}
+      role="group"
+      aria-label="Редактор макета"
+      data-zoomed={zoom || undefined}
+      onKeyDown={(event) => {
+        if (
+          layer &&
+          event.target instanceof HTMLButtonElement &&
+          !event.target.closest("dialog") &&
+          event.key.startsWith("Arrow")
+        ) {
+          event.preventDefault();
+          const distance = event.shiftKey ? 10 : 1;
+          const dx =
+            event.key === "ArrowLeft"
+              ? -distance
+              : event.key === "ArrowRight"
+                ? distance
+                : 0;
+          const dy =
+            event.key === "ArrowUp"
+              ? -distance
+              : event.key === "ArrowDown"
+                ? distance
+                : 0;
+          set({ [layer]: nudge(d, layer, dx, dy) });
+          return;
+        }
+        if (
+          !(event.metaKey || event.ctrlKey) ||
+          event.target instanceof HTMLInputElement
+        )
+          return;
+        if (event.code !== "KeyZ" && event.code !== "KeyY") return;
+        event.preventDefault();
+        step(event.shiftKey || event.code === "KeyY" ? "redo" : "undo");
+      }}
+    >
+      <ProjectTools
+        history={history}
+        step={step}
+        openDesign={(next) => switchDesign(next, 2)}
+        invalid={invalid}
+      />
       <div className={styles.categories} role="group" aria-label="Тип изделия">
         {products.map((v, i) => {
           const Icon = [Tag, Sprout, TreePine][i]!;
@@ -286,7 +360,7 @@ export default function Configurator({
               className={`${styles.card} ${styles.preview} ${zoom ? styles.zoom : ""}`}
             >
               <div className={styles.scene}>
-                <Viewport d={d} scale={scale} />
+                <Viewport d={d} scale={scale} layer={layer} set={set} />
                 <span className={styles.measure}>{dimension(d)}</span>
                 <button
                   type="button"
@@ -300,12 +374,25 @@ export default function Configurator({
               <div className={styles.tools}>
                 <button
                   type="button"
-                  onClick={() => toggle(!scale)}
+                  aria-pressed={!!layer}
+                  onClick={() => {
+                    toggle(false);
+                    edit(layer ? undefined : "lettering");
+                  }}
+                >
+                  <Move size={18} />
+                  {layer ? "Готово" : "Двигать"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    edit(undefined);
+                    toggle(!scale);
+                  }}
                   aria-pressed={scale}
                 >
                   <Ruler size={19} />
                   Чертёж
-                  <i className={scale ? styles.on : ""} />
                 </button>
                 <button
                   type="button"
@@ -313,9 +400,36 @@ export default function Configurator({
                   onClick={() => exportImage(false)}
                 >
                   <Download size={18} />
-                  Скачать PNG
+                  <span className={styles.download}>Скачать</span> PNG
                 </button>
               </div>
+              {layer && (
+                <div className={styles.layers}>
+                  <button
+                    type="button"
+                    aria-pressed={layer === "lettering"}
+                    onClick={() => edit("lettering")}
+                  >
+                    Надпись
+                  </button>
+                  {d.logo && (
+                    <button
+                      type="button"
+                      aria-pressed={layer === "logoOffset"}
+                      onClick={() => edit("logoOffset")}
+                    >
+                      Логотип
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => set({ [layer]: undefined })}
+                  >
+                    Вернуть на место
+                  </button>
+                  <small>Перетащите элемент или сдвиньте стрелками</small>
+                </div>
+              )}
             </div>
             <div className={styles.summary}>
               <strong>{p.shapes[d.shape]}</strong>
@@ -424,6 +538,60 @@ export default function Configurator({
               {panel === 2 && (
                 <>
                   {field("text", p.field)}
+                  <div className={styles.logoTools}>
+                    <label>
+                      <ImagePlus size={17} />
+                      {d.logo ? "Заменить логотип" : "Загрузить логотип"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          const request = ++upload.current;
+                          reportLogo("");
+                          try {
+                            const logo = await readLogo(file);
+                            if (request !== upload.current) return;
+                            change({ ...latest.current, logo });
+                            edit("logoOffset");
+                            toggle(false);
+                          } catch (error) {
+                            if (request !== upload.current) return;
+                            reportLogo(
+                              error instanceof Error &&
+                                !(error instanceof DOMException)
+                                ? error.message
+                                : "Не удалось прочитать изображение.",
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                    {d.logo && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          upload.current++;
+                          set({ logo: undefined, logoOffset: undefined });
+                          edit(undefined);
+                          reportLogo("");
+                        }}
+                      >
+                        Убрать
+                      </button>
+                    )}
+                  </div>
+                  <small>
+                    Тёмный знак на белом или прозрачном фоне. Рельеф в цвет
+                    надписи, 48 × 48 пикселей.
+                  </small>
+                  {logoError && (
+                    <p className={styles.bad} role="alert">
+                      {logoError}
+                    </p>
+                  )}
                   {d.cat === 1 && (
                     <>
                       {field("note", "Год / заметка (необязательно)")}

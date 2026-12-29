@@ -1,9 +1,11 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { files } from "./fonts";
+import { logoPath } from "./logo";
 import {
   type Design,
   fonts,
+  type Offset,
   palette,
   products,
   weights,
@@ -140,20 +142,91 @@ function layout(d: Design) {
   ctx.font = style.fontWeight + ' 100px "' + style.fontFamily + '"';
   const length = (t: string, max: number, width: number) =>
     Math.min(max, (width * 100) / Math.max(1, ctx.measureText(t).width));
+  const logoSize = Math.min(64, available * 0.26);
+  const reserve = d.logo ? logoSize + 9 : 0;
   const fs = length(
     d.text,
     h * (c === 2 ? 0.16 : note ? 0.31 : 0.46),
-    available - (d.icon ? 46 : 0),
+    available - (d.icon ? 46 : 0) - reserve,
   );
+  const textX = x + reserve / 2 + (d.icon ? 23 : 0);
+  const textWidth = Math.max(
+    (fs * ctx.measureText(d.text).width) / 100,
+    note
+      ? Math.min(available - reserve, ctx.measureText(note).width * 0.26)
+      : 0,
+  );
+  const logoX = x - available / 2 + logoSize / 2;
+  const bounds = {
+    lettering: {
+      x: textX,
+      y,
+      halfWidth: textWidth / 2,
+      halfHeight: note ? Math.max(43, fs * 0.6 + 17) : fs * 0.6,
+    },
+    logoOffset: {
+      x: logoX,
+      y,
+      halfWidth: logoSize / 2,
+      halfHeight: logoSize / 2,
+    },
+  };
+  function constrain(
+    layer: keyof typeof bounds,
+    offset: Offset = { x: 0, y: 0 },
+  ) {
+    const box = bounds[layer];
+    const clamp = (value: number, min: number, max: number) =>
+      Math.round(Math.max(Math.min(0, min), Math.min(Math.max(0, max), value)));
+    const delta = {
+      x: clamp(
+        offset.x,
+        Math.max(-260, box.halfWidth + 16 - box.x),
+        Math.min(260, w - box.x - box.halfWidth - 16),
+      ),
+      y: clamp(
+        offset.y,
+        Math.max(-180, box.halfHeight + 16 - box.y),
+        Math.min(180, h - box.y - box.halfHeight - 16),
+      ),
+    };
+    // Keep the anchor on the printed face even for concave silhouettes.
+    if (!custom && (delta.x || delta.y)) {
+      const outline = new Path2D(path);
+      for (let step = 20; step > 0; step--) {
+        const dx = Math.round((delta.x * step) / 20);
+        const dy = Math.round((delta.y * step) / 20);
+        if (
+          ctx.isPointInPath(
+            outline,
+            ((box.x + dx) * 100) / w,
+            ((box.y + dy) * 100) / h,
+          )
+        )
+          return { x: dx, y: dy };
+      }
+      return { x: 0, y: 0 };
+    }
+    return delta;
+  }
+  const shift = constrain("lettering", d.lettering);
+  const mark = constrain("logoOffset", d.logoOffset);
   const lines = [
     {
       text: d.text,
-      x: x + (d.icon ? 23 : 0),
-      y: y + fs * 0.32 - (note ? 17 : 0),
+      x: textX + shift.x,
+      y: y + fs * 0.32 - (note ? 17 : 0) + shift.y,
       size: fs,
     },
     ...(note
-      ? [{ text: note, x, y: y + 34, size: length(note, 26, available) }]
+      ? [
+          {
+            text: note,
+            x: x + reserve / 2 + shift.x,
+            y: y + 34 + shift.y,
+            size: length(note, 26, available - reserve),
+          },
+        ]
       : []),
   ];
   return {
@@ -168,7 +241,19 @@ function layout(d: Design) {
     holes,
     style,
     lines,
-    iconX: x - available / 2,
+    bounds,
+    constrain,
+    shift,
+    mark,
+    logo: d.logo
+      ? {
+          path: logoPath(d.logo),
+          x: logoX + mark.x - logoSize / 2,
+          y: y + mark.y - logoSize / 2,
+          scale: logoSize / 48,
+        }
+      : undefined,
+    iconX: x - available / 2 + reserve,
     iconY: y - 19,
     stakes: c === 1 && s !== 4 ? (m ? [115, 255] : [185]) : [],
   };
@@ -176,8 +261,20 @@ function layout(d: Design) {
 
 // Two masks share the SVG layout: solid plastic and the raised print.
 export function printMasks(d: Design) {
-  const { w, h, H, path, custom, holes, stakes, lines, style, iconX, iconY } =
-    layout(d);
+  const {
+    w,
+    h,
+    H,
+    path,
+    custom,
+    holes,
+    stakes,
+    lines,
+    style,
+    iconX,
+    iconY,
+    logo,
+  } = layout(d);
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(w) + 8;
   canvas.height = Math.ceil(H) + 48;
@@ -223,6 +320,13 @@ export function printMasks(d: Design) {
     ctx.font = `${style.fontWeight} ${line.size}px "${style.fontFamily}"`;
     ctx.fillText(line.text, line.x, line.y);
   }
+  if (logo) {
+    ctx.save();
+    ctx.translate(logo.x, logo.y);
+    ctx.scale(logo.scale, logo.scale);
+    ctx.fill(new Path2D(logo.path));
+    ctx.restore();
+  }
   if (d.icon) {
     ctx.translate(iconX, iconY);
     ctx.scale(1.6, 1.6);
@@ -232,7 +336,22 @@ export function printMasks(d: Design) {
   return { width: canvas.width, height: canvas.height, body, relief: pixels() };
 }
 
-export function Preview({ d, scale }: { d: Design; scale: boolean }) {
+export type Layer = "lettering" | "logoOffset";
+
+export function nudge(d: Design, layer: Layer, dx: number, dy: number) {
+  const { constrain, shift, mark } = layout(d);
+  const offset = layer === "lettering" ? shift : mark;
+  return constrain(layer, { x: offset.x + dx, y: offset.y + dy });
+}
+export function Preview({
+  d,
+  scale,
+  edit,
+}: {
+  d: Design;
+  scale: boolean;
+  edit?: { layer: Layer; move: (offset: Offset, commit: boolean) => void };
+}) {
   const c = d.cat;
   const {
     w,
@@ -249,7 +368,14 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
     iconX,
     iconY,
     stakes,
+    logo,
+    bounds,
+    constrain,
+    shift,
+    mark,
   } = layout(d);
+  const selected = edit && bounds[edit.layer];
+  const offset = edit?.layer === "logoOffset" ? mark : shift;
   const body = (
     <path d={path} transform={custom ? "" : `scale(${w / 100} ${h / 100})`} />
   );
@@ -258,12 +384,17 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
     <svg
       id="model"
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="-400 -280 800 560"
+      viewBox={
+        edit
+          ? `${-w / 2 - 35} ${-H / 2 - 45} ${w + 70} ${H + 80}`
+          : "-400 -280 800 560"
+      }
       width="800"
       height="560"
     >
       <title>Предпросмотр изделия: {d.text}</title>
       <defs>
+        <clipPath id="plate">{body}</clipPath>
         <filter id="shadow" x="-60%" y="-60%" width="220%" height="240%">
           <feDropShadow
             dx="3"
@@ -313,7 +444,7 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
         </mask>
       </defs>
       <g
-        transform={`rotate(${scale ? 0 : c ? -4 : -9}) translate(${-w / 2} ${-H / 2})`}
+        transform={`rotate(${scale || edit ? 0 : c ? -4 : -9}) translate(${-w / 2} ${-H / 2})`}
       >
         <g filter="url(#shadow)" fill={base}>
           {stakes.map((v) => (
@@ -359,7 +490,12 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
             ))}
           </g>
         </g>
-        <g filter="url(#raised)" fill={ink}>
+        <g
+          filter="url(#raised)"
+          fill={ink}
+          clipPath="url(#plate)"
+          mask="url(#cut)"
+        >
           {d.frame && (
             <g
               fill="none"
@@ -369,6 +505,12 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
             >
               {body}
             </g>
+          )}
+          {logo && (
+            <path
+              d={logo.path}
+              transform={`translate(${logo.x} ${logo.y}) scale(${logo.scale})`}
+            />
           )}
           {d.icon > 0 && (
             <path
@@ -387,6 +529,61 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
             ))}
           </g>
         </g>
+        {edit && selected && (
+          <g>
+            <rect
+              x={selected.x + offset.x - selected.halfWidth - 6}
+              y={selected.y + offset.y - selected.halfHeight - 6}
+              width={selected.halfWidth * 2 + 12}
+              height={selected.halfHeight * 2 + 12}
+              rx="4"
+              fill="#ff642c10"
+              stroke="#ed591b"
+              vectorEffect="non-scaling-stroke"
+            />
+            <rect
+              x="-35"
+              y="-45"
+              width={w + 70}
+              height={H + 80}
+              fill="transparent"
+              style={{ cursor: "move", touchAction: "none" }}
+              onPointerDown={(event) => {
+                if (!event.isPrimary || event.button !== 0) return;
+                const target = event.currentTarget;
+                const matrix = target.getScreenCTM()?.inverse();
+                if (!matrix) return;
+                const start = new DOMPoint(
+                  event.clientX,
+                  event.clientY,
+                ).matrixTransform(matrix);
+                target.setPointerCapture(event.pointerId);
+                const move = (e: PointerEvent, commit = false) => {
+                  const point = new DOMPoint(
+                    e.clientX,
+                    e.clientY,
+                  ).matrixTransform(matrix);
+                  edit.move(
+                    constrain(edit.layer, {
+                      x: offset.x + point.x - start.x,
+                      y: offset.y + point.y - start.y,
+                    }),
+                    commit,
+                  );
+                };
+                target.onpointermove = (e) => move(e);
+                target.onpointerup = (e) => move(e, true);
+                target.onpointercancel = () => edit.move(offset, true);
+                target.onlostpointercapture = () => {
+                  target.onpointermove =
+                    target.onpointerup =
+                    target.onpointercancel =
+                      null;
+                };
+              }}
+            />
+          </g>
+        )}
         {scale && (
           <g fontSize="16" fill="#22252A" stroke="#22252A" strokeWidth="1">
             {[w, H].map((v, j) => (
