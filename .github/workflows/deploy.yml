@@ -40,6 +40,69 @@ jobs:
             exit 1
           fi
 
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: v1.31.0
+
+      - name: Configure kubeconfig
+        shell: bash
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "$KUBE_CONFIG" > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          kubectl version --client
+
+      - name: Validate cluster prerequisites
+        shell: bash
+        run: |
+          kubectl create namespace starivaprint --dry-run=client -o yaml | kubectl apply -f -
+          kubectl -n starivaprint get secret starivaprint-secrets >/dev/null
+          kubectl -n starivaprint get secret ghcr-pull >/dev/null
+
+          for key in POSTGRES_URL AUTH_SECRET; do
+            value=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath="{.data.${key}}" 2>/dev/null || true)
+            if [ -z "$value" ]; then
+              echo "::error::Secret starivaprint-secrets is missing required key ${key}."
+              exit 1
+            fi
+          done
+
+          yandex_id=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.YANDEX_STORAGE_ACCESS_KEY_ID}' 2>/dev/null || true)
+          yandex_secret=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.YANDEX_STORAGE_SECRET_ACCESS_KEY}' 2>/dev/null || true)
+          yandex_bucket=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.YANDEX_STORAGE_BUCKET}' 2>/dev/null || true)
+          aws_id=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.AWS_ACCESS_KEY_ID}' 2>/dev/null || true)
+          aws_secret=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.AWS_SECRET_ACCESS_KEY}' 2>/dev/null || true)
+          aws_bucket=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.AWS_S3_BUCKET}' 2>/dev/null || true)
+          bucket_configured=false
+          if [ -n "$yandex_bucket" ] || [ -n "$aws_bucket" ]; then
+            bucket_configured=true
+          fi
+
+          storage_configured=false
+          if [ -n "$yandex_id" ] && [ -n "$yandex_secret" ] && [ "$bucket_configured" = "true" ]; then
+            storage_configured=true
+          fi
+          if [ -n "$aws_id" ] && [ -n "$aws_secret" ] && [ -n "$aws_bucket" ]; then
+            storage_configured=true
+          fi
+          if [ "$storage_configured" != "true" ]; then
+            echo "::error::Secret starivaprint-secrets must contain a complete object-storage configuration (YANDEX_STORAGE_* or AWS_* keys plus a bucket)."
+            exit 1
+          fi
+
+          missing=""
+          for deployment in web app admin; do
+            if ! kubectl -n starivaprint get deployment "$deployment" >/dev/null 2>&1; then
+              missing="$missing $deployment"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing deployments:$missing. Apply the bootstrap manifests from StarivaPrint/infra first."
+            exit 1
+          fi
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
@@ -93,38 +156,6 @@ jobs:
           cache-from: type=gha,scope=starivaprint-admin
           cache-to: type=gha,mode=max,scope=starivaprint-admin
 
-      - uses: azure/setup-kubectl@v4
-        with:
-          version: v1.31.0
-
-      - name: Configure kubeconfig
-        shell: bash
-        env:
-          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-        run: |
-          mkdir -p "$HOME/.kube"
-          printf '%s' "$KUBE_CONFIG" > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
-          kubectl version --client
-
-      - name: Validate cluster prerequisites
-        shell: bash
-        run: |
-          kubectl create namespace starivaprint --dry-run=client -o yaml | kubectl apply -f -
-          kubectl -n starivaprint get secret starivaprint-secrets >/dev/null
-          kubectl -n starivaprint get secret ghcr-pull >/dev/null
-
-          missing=""
-          for deployment in web app admin; do
-            if ! kubectl -n starivaprint get deployment "$deployment" >/dev/null 2>&1; then
-              missing="$missing $deployment"
-            fi
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::Missing deployments:$missing. Apply the bootstrap manifests from StarivaPrint/infra first."
-            exit 1
-          fi
-
       - name: Run database migrations
         shell: bash
         run: |
@@ -165,6 +196,9 @@ jobs:
           kubectl -n starivaprint set image deployment/web web="${IMAGE_PREFIX}-web:${IMAGE_TAG}"
           kubectl -n starivaprint set image deployment/app app="${IMAGE_PREFIX}-app:${IMAGE_TAG}"
           kubectl -n starivaprint set image deployment/admin admin="${IMAGE_PREFIX}-admin:${IMAGE_TAG}"
+          if kubectl -n starivaprint get deployment worker >/dev/null 2>&1; then
+            kubectl -n starivaprint set image deployment/worker worker="${IMAGE_PREFIX}-app:${IMAGE_TAG}"
+          fi
 
       - name: Wait for rollouts
         shell: bash
@@ -172,3 +206,6 @@ jobs:
           kubectl -n starivaprint rollout status deployment/web --timeout=300s
           kubectl -n starivaprint rollout status deployment/app --timeout=300s
           kubectl -n starivaprint rollout status deployment/admin --timeout=300s
+          if kubectl -n starivaprint get deployment worker >/dev/null 2>&1; then
+            kubectl -n starivaprint rollout status deployment/worker --timeout=300s
+          fi

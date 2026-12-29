@@ -45,14 +45,18 @@ ENV CI=true \
 RUN cp .env.example .env \
     && bun turbo run build -F @acme/admin
 
-FROM node:24-trixie-slim AS runtime
+RUN mkdir -p /repo/apps/admin/.next/standalone/apps/admin/node_modules \
+    && cp -a /repo/apps/admin/node_modules/sharp /repo/apps/admin/.next/standalone/apps/admin/node_modules/sharp
+
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 WORKDIR /repo
 
-COPY --from=build --chown=node:node /repo/apps/admin/.next/standalone /repo/apps/admin/.next/standalone
-COPY --from=build --chown=node:node /repo/apps/admin/.next/static /repo/apps/admin/.next/standalone/apps/admin/.next/static
-USER node
+COPY --from=build --chown=65532:65532 /repo/apps/admin/.next/standalone /repo/apps/admin/.next/standalone
+COPY --from=build --chown=65532:65532 /repo/apps/admin/.next/static /repo/apps/admin/.next/standalone/apps/admin/.next/static
+RUN ["/nodejs/bin/node", "-e", "const r=require('node:module').createRequire('/repo/apps/admin/.next/standalone/apps/admin/server.js'); r('sharp');"]
+USER 65532
 EXPOSE 3000
-CMD ["node", "/repo/apps/admin/.next/standalone/apps/admin/server.js"]
+CMD ["/repo/apps/admin/.next/standalone/apps/admin/server.js"]

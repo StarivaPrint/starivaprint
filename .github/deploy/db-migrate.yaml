@@ -21,13 +21,14 @@ spec:
         - name: ghcr-pull
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        runAsUser: 65532
+        runAsGroup: 65532
       containers:
         - name: migrate
           image: ghcr.io/starivaprint/starivaprint-app:__IMAGE_TAG__
           imagePullPolicy: IfNotPresent
-          command: ["node", "/repo/migrate/migrate.mjs"]
+          command: ["/nodejs/bin/node"]
+          args: ["/repo/migrate/migrate.mjs"]
           envFrom:
             - secretRef:
                 name: starivaprint-secrets

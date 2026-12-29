@@ -45,16 +45,16 @@ ENV CI=true \
 RUN cp .env.example .env \
     && bun turbo run build -F @acme/web
 
-FROM node:24-trixie-slim AS runtime
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 WORKDIR /repo
 
-COPY --from=build --chown=node:node /repo/apps/web/.next/standalone /repo/apps/web/.next/standalone
-COPY --from=build --chown=node:node /repo/apps/web/.next/static /repo/apps/web/.next/standalone/apps/web/.next/static
-COPY --from=build --chown=node:node /repo/apps/web/public /repo/apps/web/.next/standalone/apps/web/public
+COPY --from=build --chown=65532:65532 /repo/apps/web/.next/standalone /repo/apps/web/.next/standalone
+COPY --from=build --chown=65532:65532 /repo/apps/web/.next/static /repo/apps/web/.next/standalone/apps/web/.next/static
+COPY --from=build --chown=65532:65532 /repo/apps/web/public /repo/apps/web/.next/standalone/apps/web/public
 
-USER node
+USER 65532
 EXPOSE 3000
-CMD ["node", "/repo/apps/web/.next/standalone/apps/web/server.js"]
+CMD ["/repo/apps/web/.next/standalone/apps/web/server.js"]

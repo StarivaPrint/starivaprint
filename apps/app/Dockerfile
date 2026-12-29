@@ -48,20 +48,20 @@ RUN cp .env.example .env \
     && bun build packages/db/src/scripts/migrate.ts --target node --outfile /repo/migrate/migrate.mjs \
     && bun build packages/jobs/src/worker.ts --target node --outfile /repo/worker/worker.mjs
 
-FROM node:24-trixie-slim AS runtime
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 WORKDIR /repo
 
-COPY --from=build --chown=node:node /repo/apps/app/.next/standalone /repo/apps/app/.next/standalone
-COPY --from=build --chown=node:node /repo/apps/app/.next/static /repo/apps/app/.next/standalone/apps/app/.next/static
-COPY --from=build --chown=node:node /repo/apps/app/public /repo/apps/app/.next/standalone/apps/app/public
+COPY --from=build --chown=65532:65532 /repo/apps/app/.next/standalone /repo/apps/app/.next/standalone
+COPY --from=build --chown=65532:65532 /repo/apps/app/.next/static /repo/apps/app/.next/standalone/apps/app/.next/static
+COPY --from=build --chown=65532:65532 /repo/apps/app/public /repo/apps/app/.next/standalone/apps/app/public
 
-COPY --from=build --chown=node:node /repo/migrate /repo/migrate
-COPY --from=build --chown=node:node /repo/worker /repo/worker
-COPY --from=build --chown=node:node /repo/packages/db/migrations /repo/migrations
+COPY --from=build --chown=65532:65532 /repo/migrate /repo/migrate
+COPY --from=build --chown=65532:65532 /repo/worker /repo/worker
+COPY --from=build --chown=65532:65532 /repo/packages/db/migrations /repo/migrations
 
-USER node
+USER 65532
 EXPOSE 3000
-CMD ["node", "/repo/apps/app/.next/standalone/apps/app/server.js"]
+CMD ["/repo/apps/app/.next/standalone/apps/app/server.js"]
