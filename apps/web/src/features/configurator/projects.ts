@@ -32,6 +32,12 @@ export function shareHash(d: Design) {
   );
 }
 
+/** Hash for an untrusted design-shaped value; undefined when invalid. */
+export function tryShareHash(value: unknown) {
+  const parsed = projectDesign.safeParse(value);
+  return parsed.success ? shareHash(parsed.data as Design) : undefined;
+}
+
 export function decodeProject(hash: string) {
   if (!hash.startsWith("#design-v1=")) return;
   if (hash.length > 4096) throw new Error("Invalid design");
