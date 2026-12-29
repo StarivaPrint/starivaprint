@@ -21,6 +21,7 @@ import {
 } from "./projects";
 
 type Mode = "Проекты" | "Сохранить" | "Поделиться";
+const LINK_LOAD_ERROR = "Не удалось открыть макет. Проверьте ссылку.";
 
 export function ProjectTools({
   history,
@@ -47,12 +48,16 @@ export function ProjectTools({
       const design = decodeProject(location.hash);
       if (!design) return;
       openDesign(design);
+      if (message === LINK_LOAD_ERROR) {
+        report("");
+        dialog.current?.close();
+      }
       document
         .getElementById("design")
         ?.scrollIntoView({ behavior: "instant" });
     } catch {
       opening.current++;
-      report("Не удалось открыть макет. Проверьте ссылку.");
+      report(LINK_LOAD_ERROR);
       setMode("Проекты");
       dialog.current?.showModal();
     }
