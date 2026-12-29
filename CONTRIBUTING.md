@@ -300,7 +300,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 ### Examples
 
 ```bash
-feat(auth): add Google OAuth provider
+feat(auth): add email OTP sign-in
 fix(api): correct email validation error
 docs: update installation instructions
 refactor(db): optimize database queries

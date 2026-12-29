@@ -31,7 +31,6 @@ describe("ADMIN_EMAILS bootstrap hooks", () => {
     testDb = await createTestDb();
     auth = initAuth({
       baseUrl: "http://localhost:3000",
-      productionUrl: "http://localhost:3000",
       secret: "test-secret-0123456789-0123456789-abcdef",
       database: testDb.db,
     });

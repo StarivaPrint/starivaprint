@@ -12,7 +12,6 @@ export function allowed(email: string) {
 
 export const auth = initAuth({
   baseUrl: env.WORKSHOP_URL,
-  productionUrl: env.WORKSHOP_URL,
   secret: config.AUTH_SECRET,
   cookiePrefix: "stariva-workshop",
   async sendEmail({ email, type, otp }) {

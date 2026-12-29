@@ -107,7 +107,6 @@ tooling
 
 - **Better Auth** — Modern, flexible auth solution
 - **Session Management** — Secure, type-safe sessions
-- **Social Providers** — Easy OAuth integration
 
 ### 💾 Database
 
@@ -331,8 +330,6 @@ POSTGRES_URL=postgresql://user:pass@host/db
 
 # Authentication
 AUTH_SECRET=your-secret-key
-AUTH_GOOGLE_ID=optional-google-oauth-id
-AUTH_GOOGLE_SECRET=optional-google-oauth-secret
 
 # Email (optional): Yandex Cloud Postbox first, Resend as fallback
 YANDEX_POSTBOX_ACCESS_KEY_ID=
