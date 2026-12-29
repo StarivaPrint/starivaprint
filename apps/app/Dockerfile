@@ -43,7 +43,7 @@ ENV CI=true \
     YOOKASSA_RETURN_URL=${WEB_ORIGIN}/
 
 RUN cp .env.example .env \
-    && bun turbo run build -F @acme/app \
+    && bun turbo run build -F @starivaprint/app \
     && mkdir -p /repo/migrate /repo/worker \
     && bun build packages/db/src/scripts/migrate.ts --target node --outfile /repo/migrate/migrate.mjs \
     && bun build packages/jobs/src/worker.ts --target node --outfile /repo/worker/worker.mjs

@@ -1,5 +1,5 @@
-import { readOrder } from "@acme/orders/store";
-import { downloadObject, isStorageConfigured } from "@acme/storage";
+import { readOrder } from "@starivaprint/orders/store";
+import { downloadObject, isStorageConfigured } from "@starivaprint/storage";
 import { z } from "zod";
 
 export async function GET(

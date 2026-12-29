@@ -6,7 +6,11 @@ const config: NextConfig = {
   devIndicators: false,
   output: "standalone",
   /** Workspace package consumed as TypeScript source (`exports` → src/). */
-  transpilePackages: ["@acme/catalog", "@acme/orders", "@acme/web-api"],
+  transpilePackages: [
+    "@starivaprint/catalog",
+    "@starivaprint/orders",
+    "@starivaprint/web-api",
+  ],
   /** `Link href` / `router.push` are checked against the app's routes. */
   typedRoutes: true,
   /** Automatic memoization; no hand-written useMemo/useCallback needed. */

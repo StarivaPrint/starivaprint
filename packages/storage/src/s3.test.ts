@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { env } from "@acme/config";
+import { env } from "@starivaprint/config";
 
 import {
   buildObjectUrl,

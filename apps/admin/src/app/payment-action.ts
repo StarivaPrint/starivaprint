@@ -1,6 +1,6 @@
 "use server";
 
-import { logger } from "@acme/config";
+import { logger } from "@starivaprint/config";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getOwner } from "~/auth";

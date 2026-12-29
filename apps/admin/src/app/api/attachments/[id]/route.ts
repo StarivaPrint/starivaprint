@@ -1,6 +1,6 @@
-import { logger } from "@acme/config";
-import { readOrder } from "@acme/orders/store";
-import { downloadObject, isStorageConfigured } from "@acme/storage";
+import { logger } from "@starivaprint/config";
+import { readOrder } from "@starivaprint/orders/store";
+import { downloadObject, isStorageConfigured } from "@starivaprint/storage";
 import { z } from "zod";
 import { getOwner } from "~/auth";
 

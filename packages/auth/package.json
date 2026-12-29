@@ -1,5 +1,5 @@
 {
-  "name": "@acme/auth",
+  "name": "@starivaprint/auth",
   "private": true,
   "type": "module",
   "exports": {
@@ -18,13 +18,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@acme/config": "workspace:*",
-    "@acme/db": "workspace:*",
+    "@starivaprint/config": "workspace:*",
+    "@starivaprint/db": "workspace:*",
     "better-auth": "1.7.32"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
     "@better-auth/cli": "1.4.21",
+    "@starivaprint/tsconfig": "workspace:*",
     "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
     "typescript": "7.1.2"

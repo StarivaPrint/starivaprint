@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { type Database, db as defaultDb } from "@acme/db";
-import { readOrder, savePayment } from "@acme/orders/store";
+import { type Database, db as defaultDb } from "@starivaprint/db";
+import { readOrder, savePayment } from "@starivaprint/orders/store";
 import { z } from "zod";
 import { type Invoice, invoice } from "./production";
 

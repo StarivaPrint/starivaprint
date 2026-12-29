@@ -1,5 +1,5 @@
-import type { webApiRouter } from "@acme/web-api";
 import type { RouterClient } from "@orpc/server";
+import type { webApiRouter } from "@starivaprint/web-api";
 
 declare global {
   // eslint-disable-next-line no-var

@@ -1,5 +1,5 @@
-import { APP_CONFIG } from "@acme/config";
-import { cn, ThemeProvider, Toaster } from "@acme/ui";
+import { APP_CONFIG } from "@starivaprint/config";
+import { cn, ThemeProvider, Toaster } from "@starivaprint/ui";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";

@@ -1,4 +1,4 @@
-import { photoResponse } from "@acme/catalog/store";
+import { photoResponse } from "@starivaprint/catalog/store";
 import { getOwner } from "~/auth";
 
 export async function GET(

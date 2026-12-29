@@ -9,18 +9,18 @@
  * wrap this and provide the required context.
  *
  * The context is intentionally decoupled from any concrete `better-auth` instance: callers resolve
- * the session themselves (via `auth.api.getSession`) and pass it in. This keeps `@acme/api` free of
+ * the session themselves (via `auth.api.getSession`) and pass it in. This keeps `@starivaprint/api` free of
  * the `Auth` type, which previously caused cross-package type mismatches when `better-auth` resolved
  * to more than one instance in the workspace.
  *
  * @see https://orpc.dev/docs/server/context
  */
 
-import type { Session } from "@acme/auth";
-import { isAdmin } from "@acme/auth/roles";
-import { logger } from "@acme/config";
-import { db } from "@acme/db";
 import { os } from "@orpc/server";
+import type { Session } from "@starivaprint/auth";
+import { isAdmin } from "@starivaprint/auth/roles";
+import { logger } from "@starivaprint/config";
+import { db } from "@starivaprint/db";
 
 import type { ObjectStorageGateway } from "./storage-gateway";
 

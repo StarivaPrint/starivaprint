@@ -1,9 +1,12 @@
 "use client";
 
-import { Button, Input, Label, Textarea, toast } from "@acme/ui";
-import { type ProfileFormValues, profileFormSchema } from "@acme/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isDefinedError } from "@orpc/client";
+import { Button, Input, Label, Textarea, toast } from "@starivaprint/ui";
+import {
+  type ProfileFormValues,
+  profileFormSchema,
+} from "@starivaprint/validators";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { User } from "lucide-react";
 import Image from "next/image";

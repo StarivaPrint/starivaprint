@@ -1,6 +1,6 @@
 "use client";
 
-import type { Catalog } from "@acme/catalog";
+import type { Catalog } from "@starivaprint/catalog";
 import { createContext, useContext } from "react";
 
 export const CatalogContext = createContext<Catalog | null>(null);

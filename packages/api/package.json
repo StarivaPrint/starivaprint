@@ -1,5 +1,5 @@
 {
-  "name": "@acme/api",
+  "name": "@starivaprint/api",
   "private": true,
   "type": "module",
   "exports": {
@@ -20,16 +20,16 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@acme/auth": "workspace:*",
-    "@acme/config": "workspace:*",
-    "@acme/db": "workspace:*",
-    "@acme/storage": "workspace:*",
-    "@acme/validators": "workspace:*",
     "@orpc/server": "2.0.0-beta.55",
+    "@starivaprint/auth": "workspace:*",
+    "@starivaprint/config": "workspace:*",
+    "@starivaprint/db": "workspace:*",
+    "@starivaprint/storage": "workspace:*",
+    "@starivaprint/validators": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@starivaprint/tsconfig": "workspace:*",
     "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
     "typescript": "7.1.2"

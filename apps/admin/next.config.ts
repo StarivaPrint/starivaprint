@@ -8,10 +8,10 @@ const config: NextConfig = {
   devIndicators: false,
   output: "standalone",
   transpilePackages: [
-    "@acme/auth",
-    "@acme/catalog",
-    "@acme/jobs",
-    "@acme/orders",
+    "@starivaprint/auth",
+    "@starivaprint/catalog",
+    "@starivaprint/jobs",
+    "@starivaprint/orders",
   ],
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {

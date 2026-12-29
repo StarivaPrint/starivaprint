@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { createTestDb } from "@acme/db/testing";
-import { initial } from "@acme/orders";
-import { createOrder, readOrder, saveProduction } from "@acme/orders/store";
+import { createTestDb } from "@starivaprint/db/testing";
+import { initial } from "@starivaprint/orders";
+import {
+  createOrder,
+  readOrder,
+  saveProduction,
+} from "@starivaprint/orders/store";
 import { processPayment } from "./yookassa";
 
 const config = {

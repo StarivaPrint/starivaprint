@@ -1,9 +1,9 @@
-import { appRouter, createORPCContext } from "@acme/api";
-import { logger } from "@acme/config";
-import { B2B_ARTWORK_MAX_SIZE } from "@acme/validators";
 import { TmpFileUploadHandlerPlugin } from "@orpc/node";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
+import { appRouter, createORPCContext } from "@starivaprint/api";
+import { logger } from "@starivaprint/config";
+import { B2B_ARTWORK_MAX_SIZE } from "@starivaprint/validators";
 
 const maxBodySize = {
   memory: 2 * 1024 * 1024,

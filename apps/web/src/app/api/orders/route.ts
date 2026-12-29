@@ -1,18 +1,18 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { Catalog } from "@acme/catalog";
-import { publishedCatalog } from "@acme/catalog/store";
-import { initial, type NewOrder, type StoredOrder } from "@acme/orders";
+import type { Catalog } from "@starivaprint/catalog";
+import { publishedCatalog } from "@starivaprint/catalog/store";
+import { initial, type NewOrder, type StoredOrder } from "@starivaprint/orders";
 import {
   claimNotification,
   createOrder,
   finishNotification,
   readOrder,
-} from "@acme/orders/store";
+} from "@starivaprint/orders/store";
 import {
   downloadObject,
   isStorageConfigured,
   uploadBufferToS3,
-} from "@acme/storage";
+} from "@starivaprint/storage";
 import { z } from "zod";
 import {
   canOrder,

@@ -1,8 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { logger } from "@acme/config";
-import { createOrder } from "@acme/orders/store";
+import { logger } from "@starivaprint/config";
+import { createOrder } from "@starivaprint/orders/store";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getOwner } from "~/auth";
@@ -104,7 +104,7 @@ export async function saveB2BStatus(_previous: string, form: FormData) {
   )
     return "Проверьте статус и сумму предложения.";
   try {
-    const { db, b2bRequest, eq } = await import("@acme/db");
+    const { db, b2bRequest, eq } = await import("@starivaprint/db");
     const currentRows = await db
       .select({
         status: b2bRequest.status,
@@ -148,7 +148,7 @@ export async function moveB2BToProduction(_previous: string, form: FormData) {
   if (!id.success) return "Заявка не найдена.";
   try {
     const { and, b2bCompany, b2bRequest, db, eq, isNull, user } = await import(
-      "@acme/db"
+      "@starivaprint/db"
     );
     const rows = await db
       .select({

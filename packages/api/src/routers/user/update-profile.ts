@@ -1,5 +1,5 @@
-import { eq, isUniqueViolation, user } from "@acme/db";
-import { profileFormSchema } from "@acme/validators";
+import { eq, isUniqueViolation, user } from "@starivaprint/db";
+import { profileFormSchema } from "@starivaprint/validators";
 import { z } from "zod";
 
 import { protectedProcedure } from "../../orpc";

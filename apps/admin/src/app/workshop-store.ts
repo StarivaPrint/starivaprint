@@ -1,11 +1,11 @@
 import "server-only";
-import type { Production, Resource } from "@acme/orders";
+import type { Production, Resource } from "@starivaprint/orders";
 import {
   loadOrders,
   loadResources,
   saveProduction,
   saveResource,
-} from "@acme/orders/store";
+} from "@starivaprint/orders/store";
 
 export async function readWorkshop() {
   const [orders, inventory] = await Promise.all([

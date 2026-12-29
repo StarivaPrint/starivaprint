@@ -1,6 +1,6 @@
 "use client";
 
-import { APP_CONFIG, paths } from "@acme/config";
+import { APP_CONFIG, paths } from "@starivaprint/config";
 import {
   Sidebar,
   SidebarContent,
@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-} from "@acme/ui";
+} from "@starivaprint/ui";
 import { IconDashboard, IconSettings } from "@tabler/icons-react";
 import type * as React from "react";
 import { PrintMark } from "~/components/print-mark";

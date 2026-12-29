@@ -1,5 +1,5 @@
-import { b2bRequest } from "@acme/db";
-import { b2bArtworkFileSchema } from "@acme/validators";
+import { b2bRequest } from "@starivaprint/db";
+import { b2bArtworkFileSchema } from "@starivaprint/validators";
 import { z } from "zod";
 
 import { protectedProcedure } from "../../orpc";

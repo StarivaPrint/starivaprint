@@ -1,5 +1,5 @@
-import { Skeleton } from "@acme/ui";
-import { Frame, FramePanel } from "@acme/ui/reui/frame";
+import { Skeleton } from "@starivaprint/ui";
+import { Frame, FramePanel } from "@starivaprint/ui/reui/frame";
 
 import type { ReactNode } from "react";
 import { SiteHeader } from "~/components/layout";

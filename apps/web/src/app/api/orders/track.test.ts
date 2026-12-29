@@ -1,7 +1,7 @@
 import { test } from "bun:test";
 import assert from "node:assert/strict";
-import type { Invoice, StoredOrder } from "@acme/orders";
-import { initial } from "@acme/orders";
+import type { Invoice, StoredOrder } from "@starivaprint/orders";
+import { initial } from "@starivaprint/orders";
 import { progress, trackPayload } from "./track";
 
 function order(overrides: Partial<StoredOrder> = {}): StoredOrder {

@@ -1,7 +1,7 @@
 import "server-only";
 
-import { logger } from "@acme/config";
-import { b2bCompany, b2bRequest, db, desc, eq, user } from "@acme/db";
+import { logger } from "@starivaprint/config";
+import { b2bCompany, b2bRequest, db, desc, eq, user } from "@starivaprint/db";
 
 import type { CabinetB2BRow } from "./cabinet-b2b";
 

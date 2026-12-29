@@ -1,4 +1,4 @@
-import { sql } from "@acme/db";
+import { sql } from "@starivaprint/db";
 import { z } from "zod";
 
 import { protectedProcedure } from "../../orpc";

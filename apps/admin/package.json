@@ -1,5 +1,5 @@
 {
-  "name": "@acme/admin",
+  "name": "@starivaprint/admin",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,13 +10,13 @@
     "typecheck": "bun --env-file=../../.env run next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@acme/auth": "workspace:*",
-    "@acme/catalog": "workspace:*",
-    "@acme/config": "workspace:*",
-    "@acme/db": "workspace:*",
-    "@acme/jobs": "workspace:*",
-    "@acme/orders": "workspace:*",
-    "@acme/storage": "workspace:*",
+    "@starivaprint/auth": "workspace:*",
+    "@starivaprint/catalog": "workspace:*",
+    "@starivaprint/config": "workspace:*",
+    "@starivaprint/db": "workspace:*",
+    "@starivaprint/jobs": "workspace:*",
+    "@starivaprint/orders": "workspace:*",
+    "@starivaprint/storage": "workspace:*",
     "@t3-oss/env-nextjs": "0.13.11",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -26,8 +26,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@acme/tailwind-config": "workspace:*",
-    "@acme/tsconfig": "workspace:*",
+    "@starivaprint/tailwind-config": "workspace:*",
+    "@starivaprint/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",

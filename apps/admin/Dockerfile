@@ -43,7 +43,7 @@ ENV CI=true \
     YOOKASSA_RETURN_URL=${WEB_ORIGIN}/
 
 RUN cp .env.example .env \
-    && bun turbo run build -F @acme/admin
+    && bun turbo run build -F @starivaprint/admin
 
 RUN mkdir -p /repo/apps/admin/.next/standalone/apps/admin/node_modules \
     && cp -a /repo/apps/admin/node_modules/sharp /repo/apps/admin/.next/standalone/apps/admin/node_modules/sharp

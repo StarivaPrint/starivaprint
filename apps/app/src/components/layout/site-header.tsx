@@ -10,7 +10,7 @@ import {
   Separator,
   SidebarTrigger,
   ThemeToggle,
-} from "@acme/ui";
+} from "@starivaprint/ui";
 
 interface SiteHeaderProps {
   title?: string;

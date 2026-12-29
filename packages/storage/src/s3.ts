@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-
-import { env, logger } from "@acme/config";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -8,6 +6,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { env, logger } from "@starivaprint/config";
 
 /**
  * Object storage.

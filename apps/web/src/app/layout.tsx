@@ -1,4 +1,4 @@
-import { publishedCatalog } from "@acme/catalog/store";
+import { publishedCatalog } from "@starivaprint/catalog/store";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";

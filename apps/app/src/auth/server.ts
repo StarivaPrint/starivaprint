@@ -1,8 +1,8 @@
 import "server-only";
 
-import { initAuth } from "@acme/auth";
-import { env, logger } from "@acme/config";
-import { dispatchEmail } from "@acme/jobs";
+import { initAuth } from "@starivaprint/auth";
+import { env, logger } from "@starivaprint/config";
+import { dispatchEmail } from "@starivaprint/jobs";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { after } from "next/server";

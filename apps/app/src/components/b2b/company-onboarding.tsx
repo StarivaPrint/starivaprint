@@ -10,7 +10,7 @@ import {
   Input,
   Label,
   toast,
-} from "@acme/ui";
+} from "@starivaprint/ui";
 import { useMutation } from "@tanstack/react-query";
 import Image from "next/image";
 import { useRouter } from "next/navigation";

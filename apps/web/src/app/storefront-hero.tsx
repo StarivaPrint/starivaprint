@@ -1,4 +1,4 @@
-import { unitPrice } from "@acme/catalog";
+import { unitPrice } from "@starivaprint/catalog";
 import { ArrowRight, Box, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCatalog } from "./catalog-context";

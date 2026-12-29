@@ -43,7 +43,7 @@ ENV CI=true \
     YOOKASSA_RETURN_URL=${WEB_ORIGIN}/
 
 RUN cp .env.example .env \
-    && bun turbo run build -F @acme/web
+    && bun turbo run build -F @starivaprint/web
 
 FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
 ENV NODE_ENV=production \

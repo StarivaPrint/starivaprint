@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, toast } from "@acme/ui";
+import { Button, toast } from "@starivaprint/ui";
 import { useMutation } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";

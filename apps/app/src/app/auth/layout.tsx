@@ -1,5 +1,5 @@
-import { APP_CONFIG, paths } from "@acme/config";
-import { ThemeToggle } from "@acme/ui";
+import { APP_CONFIG, paths } from "@starivaprint/config";
+import { ThemeToggle } from "@starivaprint/ui";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";

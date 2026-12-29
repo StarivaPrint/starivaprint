@@ -1,4 +1,4 @@
-import type { Listing } from "@acme/catalog";
+import type { Listing } from "@starivaprint/catalog";
 import {
   ArrowUpRight,
   Heart,

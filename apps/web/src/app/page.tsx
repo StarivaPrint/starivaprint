@@ -1,5 +1,5 @@
 "use client";
-import { categories } from "@acme/catalog";
+import { categories } from "@starivaprint/catalog";
 import {
   ArrowRight,
   ChevronLeft,

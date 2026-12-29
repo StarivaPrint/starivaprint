@@ -15,7 +15,7 @@ import {
   sql,
   syncState,
   workshopResource,
-} from "@acme/db";
+} from "@starivaprint/db";
 import { z } from "zod";
 import {
   initial,

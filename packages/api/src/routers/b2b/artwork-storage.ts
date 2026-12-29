@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { logger } from "@acme/config";
+import { logger } from "@starivaprint/config";
 import {
   deleteObject,
   isStorageConfigured,
   uploadBufferToS3,
-} from "@acme/storage";
+} from "@starivaprint/storage";
 
 import type { ObjectStorageGateway } from "../../storage-gateway";
 

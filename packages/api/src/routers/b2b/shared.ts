@@ -6,7 +6,7 @@ import {
   b2bRequest,
   desc,
   eq,
-} from "@acme/db";
+} from "@starivaprint/db";
 
 import type { ORPCContext } from "../../orpc";
 

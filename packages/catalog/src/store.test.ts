@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTestDb } from "@acme/db/testing";
+import { createTestDb } from "@starivaprint/db/testing";
 import { available, unitPrice } from "./index";
 import {
   type CatalogObjectStore,

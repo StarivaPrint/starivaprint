@@ -1,7 +1,7 @@
 import "server-only";
-import { initAuth } from "@acme/auth";
-import { env as config } from "@acme/config";
-import { dispatchEmail } from "@acme/jobs";
+import { initAuth } from "@starivaprint/auth";
+import { env as config } from "@starivaprint/config";
+import { dispatchEmail } from "@starivaprint/jobs";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { env } from "~/env";

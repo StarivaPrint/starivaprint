@@ -1,4 +1,4 @@
-import { readCatalog } from "@acme/catalog/store";
+import { readCatalog } from "@starivaprint/catalog/store";
 import { Suspense } from "react";
 import { getOwner } from "~/auth";
 import { env } from "~/env";

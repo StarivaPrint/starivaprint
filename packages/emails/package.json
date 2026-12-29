@@ -1,5 +1,5 @@
 {
-  "name": "@acme/emails",
+  "name": "@starivaprint/emails",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -24,10 +24,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@acme/config": "workspace:*",
     "@aws-sdk/client-sesv2": "3.1197.0",
     "@radix-ui/colors": "3.0.0",
     "@react-email/components": "1.0.12",
+    "@starivaprint/config": "workspace:*",
     "nodemailer": "^11.4.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -35,8 +35,8 @@
     "resend": "^6.51.2"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
     "@react-email/preview-server": "5.2.10",
+    "@starivaprint/tsconfig": "workspace:*",
     "@types/node": "26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "19.3.4",

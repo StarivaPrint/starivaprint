@@ -4,7 +4,7 @@ import {
   colors,
   type Listing,
   unitPrice,
-} from "@acme/catalog";
+} from "@starivaprint/catalog";
 import { z } from "zod";
 import {
   catalogDesign,

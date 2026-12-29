@@ -1,4 +1,4 @@
-import { CreatePostSchema, Post } from "@acme/db";
+import { CreatePostSchema, Post } from "@starivaprint/db";
 
 import { protectedProcedure } from "../../orpc";
 

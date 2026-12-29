@@ -1,5 +1,5 @@
 /**
- * Preloaded by `bun test` in this app (see bunfig.toml), before `@acme/db`
+ * Preloaded by `bun test` in this app (see bunfig.toml), before `@starivaprint/db`
  * constructs its default client. Database tests inject PGlite instances, so
  * nothing connects to this placeholder URL.
  */

@@ -1,6 +1,6 @@
-import { logger } from "@acme/config";
-import { b2bRequest, db, eq } from "@acme/db";
-import { downloadObject, isStorageConfigured } from "@acme/storage";
+import { logger } from "@starivaprint/config";
+import { b2bRequest, db, eq } from "@starivaprint/db";
+import { downloadObject, isStorageConfigured } from "@starivaprint/storage";
 import { z } from "zod";
 import { getOwner } from "~/auth";
 

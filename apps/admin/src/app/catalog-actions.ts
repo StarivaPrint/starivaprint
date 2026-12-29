@@ -1,8 +1,8 @@
 "use server";
 
-import { listing } from "@acme/catalog";
-import { readCatalog, saveListing } from "@acme/catalog/store";
-import { logger } from "@acme/config";
+import { listing } from "@starivaprint/catalog";
+import { readCatalog, saveListing } from "@starivaprint/catalog/store";
+import { logger } from "@starivaprint/config";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { getOwner } from "~/auth";

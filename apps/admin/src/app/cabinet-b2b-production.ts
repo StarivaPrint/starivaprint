@@ -1,4 +1,4 @@
-import type { NewOrder } from "@acme/orders";
+import type { NewOrder } from "@starivaprint/orders";
 import { initial, type Production } from "./production";
 
 export function cabinetProductionOrder(row: {

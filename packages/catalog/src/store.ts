@@ -8,8 +8,8 @@ import {
   eq,
   sql,
   syncState,
-} from "@acme/db";
-import { downloadObject, uploadBufferToS3 } from "@acme/storage";
+} from "@starivaprint/db";
+import { downloadObject, uploadBufferToS3 } from "@starivaprint/storage";
 import { z } from "zod";
 import { defaults } from "./defaults";
 import { type Catalog, type Listing, listing } from "./index";

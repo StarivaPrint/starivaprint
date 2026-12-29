@@ -1,5 +1,5 @@
-import { eq, user } from "@acme/db";
-import { accountFormSchema } from "@acme/validators";
+import { eq, user } from "@starivaprint/db";
+import { accountFormSchema } from "@starivaprint/validators";
 
 import { protectedProcedure } from "../../orpc";
 

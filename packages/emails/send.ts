@@ -1,6 +1,6 @@
-import { logger } from "@acme/config";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { render } from "@react-email/components";
+import { logger } from "@starivaprint/config";
 import nodemailer from "nodemailer";
 import type Mail from "nodemailer/lib/mailer";
 import type { ReactNode } from "react";

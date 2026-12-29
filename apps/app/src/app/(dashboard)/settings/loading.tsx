@@ -1,4 +1,4 @@
-import { Skeleton } from "@acme/ui";
+import { Skeleton } from "@starivaprint/ui";
 
 import {
   SettingsFormSkeleton,

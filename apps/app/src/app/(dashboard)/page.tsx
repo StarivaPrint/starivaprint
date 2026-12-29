@@ -1,5 +1,11 @@
-import { paths } from "@acme/config";
-import { Badge, Card, CardContent, CardHeader, CardTitle } from "@acme/ui";
+import { paths } from "@starivaprint/config";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@starivaprint/ui";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";

@@ -1,1 +1,1 @@
-export * from "@acme/orders";
+export * from "@starivaprint/orders";

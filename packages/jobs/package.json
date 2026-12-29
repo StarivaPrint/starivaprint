@@ -1,5 +1,5 @@
 {
-  "name": "@acme/jobs",
+  "name": "@starivaprint/jobs",
   "private": true,
   "type": "module",
   "exports": {
@@ -24,12 +24,12 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@acme/config": "workspace:*",
-    "@acme/emails": "workspace:*",
-    "@hatchet-dev/typescript-sdk": "1.53.1"
+    "@hatchet-dev/typescript-sdk": "1.53.1",
+    "@starivaprint/config": "workspace:*",
+    "@starivaprint/emails": "workspace:*"
   },
   "devDependencies": {
-    "@acme/tsconfig": "workspace:*",
+    "@starivaprint/tsconfig": "workspace:*",
     "@types/node": "26.6.12",
     "typescript": "7.1.2"
   }

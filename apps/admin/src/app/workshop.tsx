@@ -1,4 +1,4 @@
-import { logger } from "@acme/config";
+import { logger } from "@starivaprint/config";
 import { env } from "~/env";
 import { CabinetB2B } from "./cabinet-b2b";
 import { readCabinetB2B } from "./cabinet-b2b-store";

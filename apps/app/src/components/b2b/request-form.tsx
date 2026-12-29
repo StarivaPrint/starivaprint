@@ -11,8 +11,8 @@ import {
   Label,
   Textarea,
   toast,
-} from "@acme/ui";
-import { B2B_ARTWORK_ACCEPT, isB2BArtworkFile } from "@acme/validators";
+} from "@starivaprint/ui";
+import { B2B_ARTWORK_ACCEPT, isB2BArtworkFile } from "@starivaprint/validators";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useRef } from "react";

@@ -1,5 +1,5 @@
 {
-  "name": "@acme/web",
+  "name": "@starivaprint/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,10 +14,6 @@
     "typecheck": "bun --env-file=../../.env run next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@acme/catalog": "workspace:*",
-    "@acme/orders": "workspace:*",
-    "@acme/storage": "workspace:*",
-    "@acme/web-api": "workspace:*",
     "@fontsource/caveat": "^6.0.1",
     "@fontsource/montserrat": "^6.0.1",
     "@fontsource/pacifico": "^6.0.1",
@@ -26,6 +22,10 @@
     "@orpc/client": "2.0.0-beta.55",
     "@orpc/server": "2.0.0-beta.55",
     "@orpc/tanstack-query": "2.0.0-beta.55",
+    "@starivaprint/catalog": "workspace:*",
+    "@starivaprint/orders": "workspace:*",
+    "@starivaprint/storage": "workspace:*",
+    "@starivaprint/web-api": "workspace:*",
     "@t3-oss/env-nextjs": "0.13.11",
     "@tanstack/react-query": "^5.109.0",
     "d3-contour": "4",
@@ -38,8 +38,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@acme/tailwind-config": "workspace:*",
-    "@acme/tsconfig": "workspace:*",
+    "@starivaprint/tailwind-config": "workspace:*",
+    "@starivaprint/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
     "@types/d3-contour": "3",
     "@types/node": "26.6.12",

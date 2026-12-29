@@ -1,4 +1,4 @@
-import { readOrder } from "@acme/orders/store";
+import { readOrder } from "@starivaprint/orders/store";
 import { z } from "zod";
 import { trackPayload } from "../track";
 

@@ -99,7 +99,7 @@ jobs:
       - name: Build app
         shell: bash
         run: |
-          bun turbo run build -F @acme/app
+          bun turbo run build -F @starivaprint/app
           mkdir -p apps/app/.next/standalone/apps/app/.next
           cp -r apps/app/.next/static apps/app/.next/standalone/apps/app/.next/static
           cp -r apps/app/public apps/app/.next/standalone/apps/app/public
@@ -109,7 +109,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
 
       - name: E2E tests
-        run: bun turbo run e2e -F @acme/app
+        run: bun turbo run e2e -F @starivaprint/app
 
       - uses: actions/upload-artifact@v4
         if: failure()

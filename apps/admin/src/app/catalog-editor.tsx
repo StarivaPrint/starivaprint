@@ -1,6 +1,11 @@
 "use client";
 
-import { categories, colors, type Listing, unitPrice } from "@acme/catalog";
+import {
+  categories,
+  colors,
+  type Listing,
+  unitPrice,
+} from "@starivaprint/catalog";
 import { startTransition, useActionState, useState } from "react";
 import { saveProduct } from "./catalog-actions";
 import { rubles } from "./production";

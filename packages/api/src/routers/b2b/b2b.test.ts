@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { b2bRequest, eq } from "@acme/db";
 import { call, ORPCError } from "@orpc/server";
+import { b2bRequest, eq } from "@starivaprint/db";
 
 import { createSession, setupTestApi } from "../../../test/helpers";
 import type { ObjectStorageGateway } from "../../storage-gateway";

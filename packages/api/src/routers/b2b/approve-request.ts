@@ -1,4 +1,4 @@
-import { and, b2bRequest, eq } from "@acme/db";
+import { and, b2bRequest, eq } from "@starivaprint/db";
 import { z } from "zod";
 
 import { protectedProcedure } from "../../orpc";

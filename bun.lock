@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@acme/root",
+      "name": "@starivaprint/root",
       "devDependencies": {
         "@biomejs/biome": "^2.6.12",
         "knip": "^6.59.0",
@@ -13,15 +13,15 @@
       },
     },
     "apps/admin": {
-      "name": "@acme/admin",
+      "name": "@starivaprint/admin",
       "dependencies": {
-        "@acme/auth": "workspace:*",
-        "@acme/catalog": "workspace:*",
-        "@acme/config": "workspace:*",
-        "@acme/db": "workspace:*",
-        "@acme/jobs": "workspace:*",
-        "@acme/orders": "workspace:*",
-        "@acme/storage": "workspace:*",
+        "@starivaprint/auth": "workspace:*",
+        "@starivaprint/catalog": "workspace:*",
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/jobs": "workspace:*",
+        "@starivaprint/orders": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "next": "16.5.3",
         "react": "19.3.1",
@@ -31,8 +31,8 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tailwind-config": "workspace:*",
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tailwind-config": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@tailwindcss/postcss": "4.3.5",
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",
@@ -43,15 +43,15 @@
       },
     },
     "apps/app": {
-      "name": "@acme/app",
+      "name": "@starivaprint/app",
       "dependencies": {
-        "@acme/api": "workspace:*",
-        "@acme/auth": "workspace:*",
-        "@acme/config": "workspace:*",
-        "@acme/db": "workspace:*",
-        "@acme/jobs": "workspace:*",
-        "@acme/ui": "workspace:*",
-        "@acme/validators": "workspace:*",
+        "@starivaprint/api": "workspace:*",
+        "@starivaprint/auth": "workspace:*",
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/jobs": "workspace:*",
+        "@starivaprint/ui": "workspace:*",
+        "@starivaprint/validators": "workspace:*",
         "@hookform/resolvers": "^7.1.0",
         "@opentelemetry/api": "1.10.0",
         "@opentelemetry/instrumentation": "0.303.0",
@@ -76,8 +76,8 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tailwind-config": "workspace:*",
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tailwind-config": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@playwright/test": "1.66.1",
         "@tailwindcss/postcss": "4.3.5",
         "@types/node": "26.6.12",
@@ -90,12 +90,12 @@
       },
     },
     "apps/web": {
-      "name": "@acme/web",
+      "name": "@starivaprint/web",
       "dependencies": {
-        "@acme/catalog": "workspace:*",
-        "@acme/orders": "workspace:*",
-        "@acme/storage": "workspace:*",
-        "@acme/web-api": "workspace:*",
+        "@starivaprint/catalog": "workspace:*",
+        "@starivaprint/orders": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
+        "@starivaprint/web-api": "workspace:*",
         "@fontsource/caveat": "^6.0.1",
         "@fontsource/montserrat": "^6.0.1",
         "@fontsource/pacifico": "^6.0.1",
@@ -116,8 +116,8 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tailwind-config": "workspace:*",
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tailwind-config": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@tailwindcss/postcss": "4.3.5",
         "@types/d3-contour": "3",
         "@types/node": "26.6.12",
@@ -130,32 +130,32 @@
       },
     },
     "packages/api": {
-      "name": "@acme/api",
+      "name": "@starivaprint/api",
       "dependencies": {
-        "@acme/auth": "workspace:*",
-        "@acme/config": "workspace:*",
-        "@acme/db": "workspace:*",
-        "@acme/storage": "workspace:*",
-        "@acme/validators": "workspace:*",
+        "@starivaprint/auth": "workspace:*",
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
+        "@starivaprint/validators": "workspace:*",
         "@orpc/server": "2.0.0-beta.55",
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
       },
     },
     "packages/auth": {
-      "name": "@acme/auth",
+      "name": "@starivaprint/auth",
       "dependencies": {
-        "@acme/config": "workspace:*",
-        "@acme/db": "workspace:*",
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
         "better-auth": "1.7.32",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@better-auth/cli": "1.4.21",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
@@ -163,20 +163,20 @@
       },
     },
     "packages/catalog": {
-      "name": "@acme/catalog",
+      "name": "@starivaprint/catalog",
       "dependencies": {
-        "@acme/db": "workspace:*",
-        "@acme/storage": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
       },
     },
     "packages/config": {
-      "name": "@acme/config",
+      "name": "@starivaprint/config",
       "version": "0.0.0",
       "dependencies": {
         "@opentelemetry/api": "1.10.0",
@@ -184,7 +184,7 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@opentelemetry/context-async-hooks": "3.2.0",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
@@ -193,9 +193,9 @@
       },
     },
     "packages/db": {
-      "name": "@acme/db",
+      "name": "@starivaprint/db",
       "dependencies": {
-        "@acme/config": "workspace:*",
+        "@starivaprint/config": "workspace:*",
         "@neondatabase/serverless": "^1.2.2",
         "drizzle-orm": "0.45.4",
         "drizzle-zod": "0.8.3",
@@ -204,7 +204,7 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@electric-sql/pglite": "^0.6.4",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
@@ -215,10 +215,10 @@
       },
     },
     "packages/emails": {
-      "name": "@acme/emails",
+      "name": "@starivaprint/emails",
       "version": "1.0.0",
       "dependencies": {
-        "@acme/config": "workspace:*",
+        "@starivaprint/config": "workspace:*",
         "@aws-sdk/client-sesv2": "3.1197.0",
         "@radix-ui/colors": "3.0.0",
         "@react-email/components": "1.0.12",
@@ -229,7 +229,7 @@
         "resend": "^6.51.2",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@react-email/preview-server": "5.2.10",
         "@types/node": "26.6.12",
         "@types/nodemailer": "^8.0.2",
@@ -240,47 +240,47 @@
       },
     },
     "packages/jobs": {
-      "name": "@acme/jobs",
+      "name": "@starivaprint/jobs",
       "dependencies": {
-        "@acme/config": "workspace:*",
-        "@acme/emails": "workspace:*",
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/emails": "workspace:*",
         "@hatchet-dev/typescript-sdk": "1.53.1",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
       },
     },
     "packages/orders": {
-      "name": "@acme/orders",
+      "name": "@starivaprint/orders",
       "dependencies": {
-        "@acme/db": "workspace:*",
+        "@starivaprint/db": "workspace:*",
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
       },
     },
     "packages/storage": {
-      "name": "@acme/storage",
+      "name": "@starivaprint/storage",
       "version": "0.1.0",
       "dependencies": {
-        "@acme/config": "workspace:*",
+        "@starivaprint/config": "workspace:*",
         "@aws-sdk/client-s3": "3.1197.0",
         "@aws-sdk/s3-request-presigner": "3.1197.0",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/node": "26.6.12",
         "tsdown": "0.23.13",
         "typescript": "7.1.2",
       },
     },
     "packages/ui": {
-      "name": "@acme/ui",
+      "name": "@starivaprint/ui",
       "dependencies": {
         "@base-ui/react": "^1.10.0",
         "@dnd-kit/core": "^6.3.1",
@@ -301,7 +301,7 @@
         "vaul": "^1.1.2",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
         "react": "19.3.1",
@@ -311,85 +311,85 @@
       },
     },
     "packages/validators": {
-      "name": "@acme/validators",
+      "name": "@starivaprint/validators",
       "dependencies": {
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "typescript": "7.1.2",
       },
     },
     "packages/web-api": {
-      "name": "@acme/web-api",
+      "name": "@starivaprint/web-api",
       "dependencies": {
         "@orpc/server": "2.0.0-beta.55",
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
       },
     },
     "tooling/github": {
-      "name": "@acme/github",
+      "name": "@starivaprint/github",
     },
     "tooling/tailwind": {
-      "name": "@acme/tailwind-config",
+      "name": "@starivaprint/tailwind-config",
       "dependencies": {
         "@tailwindcss/postcss": "4.3.5",
         "postcss": "^8.5.35",
         "tailwindcss": "4.3.5",
       },
       "devDependencies": {
-        "@acme/tsconfig": "workspace:*",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
       },
     },
     "tooling/typescript": {
-      "name": "@acme/tsconfig",
+      "name": "@starivaprint/tsconfig",
     },
   },
   "packages": {
-    "@acme/admin": ["@acme/admin@workspace:apps/admin"],
+    "@starivaprint/admin": ["@starivaprint/admin@workspace:apps/admin"],
 
-    "@acme/api": ["@acme/api@workspace:packages/api"],
+    "@starivaprint/api": ["@starivaprint/api@workspace:packages/api"],
 
-    "@acme/app": ["@acme/app@workspace:apps/app"],
+    "@starivaprint/app": ["@starivaprint/app@workspace:apps/app"],
 
-    "@acme/auth": ["@acme/auth@workspace:packages/auth"],
+    "@starivaprint/auth": ["@starivaprint/auth@workspace:packages/auth"],
 
-    "@acme/catalog": ["@acme/catalog@workspace:packages/catalog"],
+    "@starivaprint/catalog": ["@starivaprint/catalog@workspace:packages/catalog"],
 
-    "@acme/config": ["@acme/config@workspace:packages/config"],
+    "@starivaprint/config": ["@starivaprint/config@workspace:packages/config"],
 
-    "@acme/db": ["@acme/db@workspace:packages/db"],
+    "@starivaprint/db": ["@starivaprint/db@workspace:packages/db"],
 
-    "@acme/emails": ["@acme/emails@workspace:packages/emails"],
+    "@starivaprint/emails": ["@starivaprint/emails@workspace:packages/emails"],
 
-    "@acme/github": ["@acme/github@workspace:tooling/github"],
+    "@starivaprint/github": ["@starivaprint/github@workspace:tooling/github"],
 
-    "@acme/jobs": ["@acme/jobs@workspace:packages/jobs"],
+    "@starivaprint/jobs": ["@starivaprint/jobs@workspace:packages/jobs"],
 
-    "@acme/orders": ["@acme/orders@workspace:packages/orders"],
+    "@starivaprint/orders": ["@starivaprint/orders@workspace:packages/orders"],
 
-    "@acme/storage": ["@acme/storage@workspace:packages/storage"],
+    "@starivaprint/storage": ["@starivaprint/storage@workspace:packages/storage"],
 
-    "@acme/tailwind-config": ["@acme/tailwind-config@workspace:tooling/tailwind"],
+    "@starivaprint/tailwind-config": ["@starivaprint/tailwind-config@workspace:tooling/tailwind"],
 
-    "@acme/tsconfig": ["@acme/tsconfig@workspace:tooling/typescript"],
+    "@starivaprint/tsconfig": ["@starivaprint/tsconfig@workspace:tooling/typescript"],
 
-    "@acme/ui": ["@acme/ui@workspace:packages/ui"],
+    "@starivaprint/ui": ["@starivaprint/ui@workspace:packages/ui"],
 
-    "@acme/validators": ["@acme/validators@workspace:packages/validators"],
+    "@starivaprint/validators": ["@starivaprint/validators@workspace:packages/validators"],
 
-    "@acme/web": ["@acme/web@workspace:apps/web"],
+    "@starivaprint/web": ["@starivaprint/web@workspace:apps/web"],
 
-    "@acme/web-api": ["@acme/web-api@workspace:packages/web-api"],
+    "@starivaprint/web-api": ["@starivaprint/web-api@workspace:packages/web-api"],
 
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
 

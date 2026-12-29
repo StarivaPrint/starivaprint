@@ -1,6 +1,6 @@
-import type { Session } from "@acme/auth";
-import { type Database, user } from "@acme/db";
-import { createTestDb } from "@acme/db/testing";
+import type { Session } from "@starivaprint/auth";
+import { type Database, user } from "@starivaprint/db";
+import { createTestDb } from "@starivaprint/db/testing";
 
 import { createORPCContext } from "../src/orpc";
 

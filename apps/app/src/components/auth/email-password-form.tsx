@@ -1,6 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { paths } from "@starivaprint/config";
 import {
   Button,
   Card,
@@ -16,8 +17,7 @@ import {
   FormMessage,
   Input,
   PasswordInput,
-} from "@acme/ui";
-import { zodResolver } from "@hookform/resolvers/zod";
+} from "@starivaprint/ui";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";

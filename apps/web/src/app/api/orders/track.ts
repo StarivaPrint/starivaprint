@@ -1,4 +1,4 @@
-import type { StoredOrder } from "@acme/orders";
+import type { StoredOrder } from "@starivaprint/orders";
 
 /** Sanitized customer-facing view of an order. The order id is the secret:
  *  contact details, pickup point and file keys never leave the server. */
