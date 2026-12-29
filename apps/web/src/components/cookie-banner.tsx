@@ -8,9 +8,17 @@ const consentVersion = "2026-12";
 const maxAge = 60 * 60 * 24 * 365;
 
 function hasConsent() {
-  return document.cookie
-    .split("; ")
-    .some((cookie) => cookie.startsWith(`${consentCookie}=`));
+  return document.cookie.split(";").some((cookie) => {
+    const [name, ...value] = cookie.trim().split("=");
+    if (name !== consentCookie) return false;
+    try {
+      return decodeURIComponent(value.join("=")).startsWith(
+        `${consentVersion}:`,
+      );
+    } catch {
+      return false;
+    }
+  });
 }
 
 export function CookieBanner() {
@@ -22,8 +30,8 @@ export function CookieBanner() {
 
   function choose(choice: "all" | "necessary") {
     const value = encodeURIComponent(`${consentVersion}:${choice}`);
-    document.cookie =
-      `${consentCookie}=${value}; max-age=${maxAge}; path=/; ` + "samesite=lax";
+    const secure = location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `${consentCookie}=${value}; max-age=${maxAge}; path=/; samesite=lax${secure}`;
     setVisible(false);
   }
 

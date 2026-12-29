@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
   type FormEvent,
   type ReactNode,
@@ -30,6 +31,7 @@ import { env } from "~/env";
 import { useCatalog } from "./catalog-context";
 import { contactEmail } from "./contact";
 import { Quantity } from "./designer";
+import { legalLinks } from "./legal-links";
 import { matchesProduct, Product } from "./product-card";
 import { ProductPhoto } from "./product-photo";
 import {
@@ -264,7 +266,14 @@ function Form({
                 placeholder="Пожелания к заказу"
               />
             </label>
-            <small>Используем ваши данные для связи по заказу.</small>
+            <small>
+              Оформляя заказ, вы принимаете{" "}
+              <Link href="/legal/offer">условия оферты</Link> и даёте{" "}
+              <Link href="/legal/consent">
+                согласие на обработку персональных данных
+              </Link>
+              .
+            </small>
           </fieldset>
         </div>
         <div className="checkout-total">
@@ -380,8 +389,13 @@ function Form({
         />
       </label>
       <small>
-        Доставка в ПВЗ Ozon. Оплата через ЮKassa после согласования. Данные
-        используем для связи по заявке.
+        Доставка в ПВЗ Ozon. Оплата через ЮKassa после согласования. Отправляя
+        заявку, вы принимаете <Link href="/legal/offer">условия оферты</Link> и
+        даёте{" "}
+        <Link href="/legal/consent">
+          согласие на обработку персональных данных
+        </Link>
+        .
       </small>
       {error && <p role="alert">{error}</p>}
       <button type="submit" disabled={busy} className="primary">
@@ -790,10 +804,10 @@ export default function Storefront() {
           <a href="#idea">Индивидуальный заказ</a>
         </div>
         <div>
-          {["Реквизиты", "Политика конфиденциальности"].map((l) => (
-            <button type="button" key={l} onClick={() => open(l)}>
-              {l}
-            </button>
+          {legalLinks.map((link) => (
+            <Link href={link.href} key={link.href}>
+              {link.label}
+            </Link>
           ))}
         </div>
       </footer>
@@ -1003,21 +1017,6 @@ export default function Storefront() {
               Согласуем срок и полную стоимость с доставкой, затем пришлём
               ссылку на оплату через ЮKassa. На сайте не нужно вводить данные
               карты.
-            </p>
-          )}
-          {modal === "Реквизиты" && (
-            <p>
-              Мастерская StarivaPrint · starivaprint.ru
-              <br />
-              Запросить реквизиты продавца можно по адресу {contactEmail}.
-            </p>
-          )}
-          {modal === "Политика конфиденциальности" && (
-            <p>
-              StarivaPrint сохраняет имя, контакт, состав заказа, адрес и
-              прикреплённые файлы на сервере для обработки заявки и организации
-              доставки. Корзина и избранное хранятся в вашем браузере. Для
-              изменения или удаления данных напишите на {contactEmail}.
             </p>
           )}
           {modal === gallery[photo] && (

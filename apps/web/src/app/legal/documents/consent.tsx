@@ -3,7 +3,7 @@ import {
   contactEmail,
   legalUpdated,
   operatorInn,
-  operatorName,
+  operatorNameDative,
 } from "./shared";
 
 export const consentDocument = {
@@ -20,7 +20,7 @@ export const consentDocument = {
           <p>
             Отправляя форму заказа, индивидуальной или B2B-заявки на сайте
             starivaprint.ru, пользователь подтверждает, что ознакомлен с этим
-            документом и даёт согласие {operatorName}, самозанятой, ИНН{" "}
+            документом и даёт согласие {operatorNameDative}, самозанятой, ИНН{" "}
             {operatorInn}, на обработку указанных в форме персональных данных.
           </p>
           <p>
