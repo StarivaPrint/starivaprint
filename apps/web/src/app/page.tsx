@@ -10,7 +10,6 @@ import {
   Menu,
   Search,
   ShoppingBag,
-  Sparkles,
   Trash2,
   Truck,
   Undo2,
@@ -633,6 +632,19 @@ export default function Home() {
           onDesign={() => navigate(0)}
           onCatalog={() => navigate(1)}
         />
+        <section id="design">
+          <div className="wrap">
+            <h2>3D-конфигуратор</h2>
+            <div className="design-editor">
+              <Configurator
+                customization={customization}
+                onAdd={({ q, ...custom }) => {
+                  add(item.parse({ id: custom.cat, color: 0, qty: q, custom }));
+                }}
+              />
+            </div>
+          </div>
+        </section>
         <section className="wrap" id="catalog">
           <div className="catalog-head">
             <h2>Готовые изделия</h2>
@@ -656,23 +668,6 @@ export default function Home() {
             true,
           )}
         </section>
-        <section id="design">
-          <div className="wrap">
-            <h2>
-              <Sparkles />
-              Онлайн-конфигуратор
-            </h2>
-            <div className="design-editor">
-              <Configurator
-                customization={customization}
-                onAdd={({ q, ...custom }) => {
-                  add(item.parse({ id: custom.cat, color: 0, qty: q, custom }));
-                }}
-              />
-            </div>
-          </div>
-        </section>
-
         <section className="white">
           <div className="wrap">
             <h2>Почему StarivaPrint</h2>

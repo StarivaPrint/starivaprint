@@ -27,7 +27,7 @@ import {
   useState,
 } from "react";
 import styles from "./configurator.module.css";
-import { Preview, png, Shape } from "./preview";
+import { png, Shape } from "./preview";
 import {
   type Design,
   dimension,
@@ -43,6 +43,7 @@ import {
   weights,
   year,
 } from "./pricing";
+import { Viewport } from "./viewport";
 
 const panels = [
   ["Форма", "Форма изделия", Shapes],
@@ -266,7 +267,7 @@ export default function Configurator({
       <div className={styles.workspace}>
         <div className={styles.heading}>
           <span className={styles.currentSize}>
-            {p.name} · {dimension(d)}
+            {p.materials[d.material]?.[0]}
           </span>
           <button
             type="button"
@@ -285,7 +286,7 @@ export default function Configurator({
               className={`${styles.card} ${styles.preview} ${zoom ? styles.zoom : ""}`}
             >
               <div className={styles.scene}>
-                <Preview d={d} scale={scale} />
+                <Viewport d={d} scale={scale} />
                 <span className={styles.measure}>{dimension(d)}</span>
                 <button
                   type="button"
@@ -303,7 +304,7 @@ export default function Configurator({
                   aria-pressed={scale}
                 >
                   <Ruler size={19} />
-                  Масштаб
+                  Чертёж
                   <i className={scale ? styles.on : ""} />
                 </button>
                 <button
@@ -319,6 +320,7 @@ export default function Configurator({
             <div className={styles.summary}>
               <strong>{p.shapes[d.shape]}</strong>
               <span>{p.mount[d.mount]}</span>
+              <span>{p.materials[d.material]?.[0]}</span>
               <span>
                 {palette[d.bg]![0]} · {palette[d.fg]![0]}
               </span>

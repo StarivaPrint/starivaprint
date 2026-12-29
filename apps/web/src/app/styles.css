@@ -406,6 +406,18 @@ section.wrap {
 }
 #design {
   padding-top: 48px;
+  border-bottom:1px solid var(--line);
+}
+#design h2 {
+  justify-content:flex-start;
+  margin-bottom:26px;
+}
+#design h2::before {
+  content:"";
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--accent);
 }
 h2 {
   display: flex;
