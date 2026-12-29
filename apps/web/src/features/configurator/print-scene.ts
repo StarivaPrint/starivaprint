@@ -149,6 +149,9 @@ export function createPrintScene(canvas: HTMLCanvasElement) {
         d.font,
         d.icon,
         d.frame,
+        d.lettering,
+        d.logo,
+        d.logoOffset,
       ]);
       if (geometry !== geometryKey) {
         const masks = printMasks(d);

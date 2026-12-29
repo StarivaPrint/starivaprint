@@ -54,6 +54,10 @@ const index = (n: number) => z.number().int().min(0).lt(n);
 
 export { catalogDesign, catalogPresets, money };
 
+const offset = z.object({
+  x: z.number().int().min(-260).max(260),
+  y: z.number().int().min(-180).max(180),
+});
 const configured = z.object({
   cat: index(custom.length),
   shape: index(6),
@@ -70,8 +74,41 @@ const configured = z.object({
   frame: z.boolean(),
   extra: index(4),
   gift: z.boolean(),
+  lettering: offset.optional(),
+  logoOffset: offset.optional(),
+  logo: z
+    .string()
+    .regex(/^[A-Za-z0-9+/]{384}$/)
+    .refine((value) => !/^A+$/.test(value))
+    .optional(),
   png: z.string().regex(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/),
 });
+function validDesign(d: Omit<z.infer<typeof configured>, "png">, qty: number) {
+  const p = custom[d.cat];
+  const limit = p?.limits[d.size];
+  return (
+    !!p &&
+    !!limit &&
+    qty >= p.min &&
+    d.text.length <= limit &&
+    d.note.length <= limit &&
+    d.bg !== d.fg &&
+    !!p.shapes[d.shape] &&
+    !!p.mount[d.mount] &&
+    !!p.materials[d.material] &&
+    (!d.extra || !!p.extras[d.extra]) &&
+    (!d.gift || !!p.option) &&
+    (d.cat === 1 ? (d.shape === 4) === (d.mount === 2) : !d.icon && !d.note) &&
+    (!d.year || d.cat === 2) &&
+    (!d.logoOffset || !!d.logo)
+  );
+}
+export const projectDesign = configured
+  .omit({ png: true })
+  .extend({
+    q: z.number().int().min(1).max(999),
+  })
+  .refine((d) => validDesign(d, d.q));
 export const item = z
   .object({
     id: z.number().int().nonnegative(),
@@ -92,26 +129,7 @@ export const item = z
   .refine((i) => {
     const d = i.custom;
     if (!d) return !i.design || (i.id < types.length && !i.size);
-    const p = custom[d.cat]!,
-      limit = p.limits[d.size]!;
-    return (
-      !i.design &&
-      !i.size &&
-      i.id === d.cat &&
-      i.qty >= p.min &&
-      d.text.length <= limit &&
-      d.note.length <= limit &&
-      d.bg !== d.fg &&
-      !!p.shapes[d.shape] &&
-      !!p.mount[d.mount] &&
-      !!p.materials[d.material] &&
-      (!d.extra || !!p.extras[d.extra]) &&
-      (!d.gift || !!p.option) &&
-      (d.cat === 1
-        ? (d.shape === 4) === (d.mount === 2)
-        : !d.icon && !d.note) &&
-      (!d.year || d.cat === 2)
-    );
+    return !i.design && !i.size && i.id === d.cat && validDesign(d, i.qty);
   });
 export type Item = z.infer<typeof item>;
 export function canOrder(catalog: Catalog, i: Item) {

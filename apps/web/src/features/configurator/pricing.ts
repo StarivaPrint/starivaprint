@@ -174,7 +174,12 @@ export function initial(cat: number) {
     q: p.min,
   };
 }
-export type Design = ReturnType<typeof initial>;
+export type Offset = { x: number; y: number };
+export type Design = ReturnType<typeof initial> & {
+  lettering?: Offset;
+  logo?: string;
+  logoOffset?: Offset;
+};
 // Catalog and designer use separate, persisted color indices.
 export const catalogShades: Partial<Record<number, number>> = {
   0: 2, // Шалфей
@@ -252,6 +257,8 @@ export function details(d: Design) {
     p.mount[d.mount],
     p.materials[d.material]![0],
     "«" + d.text + "»",
+    d.logo && "Логотип по макету",
+    (d.lettering || d.logoOffset) && "Размещение по макету",
     d.note,
     d.year && year,
     d.cat === 1 && icons[d.icon],

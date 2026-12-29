@@ -1,13 +1,24 @@
 import { Minus, Plus, Rotate3D, Scan, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./configurator.module.css";
-import { Preview } from "./preview";
-import { type Design, fonts, weights } from "./pricing";
+import { type Layer, Preview } from "./preview";
+import { type Design, fonts, type Offset, weights } from "./pricing";
 import type { createPrintScene } from "./print-scene";
 
 const home = { x: -0.37, y: -0.24, zoom: 1 };
 
-export function Viewport({ d, scale }: { d: Design; scale: boolean }) {
+export function Viewport({
+  d,
+  scale,
+  layer,
+  set,
+}: {
+  d: Design;
+  scale: boolean;
+  layer?: Layer;
+  set: (patch: Partial<Design>) => void;
+}) {
+  const [pending, move] = useState<Offset>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<ReturnType<typeof createPrintScene>>();
   const [failed, fail] = useState(false);
@@ -78,7 +89,7 @@ export function Viewport({ d, scale }: { d: Design; scale: boolean }) {
       y: v.y + dx,
     }));
   }
-  const interactive = ready && !failed && !scale;
+  const interactive = ready && !failed && !scale && !layer;
   return (
     <>
       <canvas
@@ -127,8 +138,24 @@ export function Viewport({ d, scale }: { d: Design; scale: boolean }) {
           );
         }}
       />
-      {!interactive && <Preview d={d} scale={scale} />}
-      {failed && !scale && (
+      {!interactive && (
+        <Preview
+          d={layer && pending ? { ...d, [layer]: pending } : d}
+          scale={scale}
+          edit={
+            layer
+              ? {
+                  layer,
+                  move: (offset, commit) => {
+                    move(commit ? undefined : offset);
+                    if (commit) set({ [layer]: offset });
+                  },
+                }
+              : undefined
+          }
+        />
+      )}
+      {failed && !scale && !layer && (
         <span className={styles.fallback}>2D · 3D-просмотр недоступен</span>
       )}
       {interactive && (
