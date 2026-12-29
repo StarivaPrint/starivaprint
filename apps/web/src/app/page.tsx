@@ -4,10 +4,12 @@ import {
   ArrowRight,
   ChevronLeft,
   CircleCheck,
+  Copy,
   Heart,
   Layers,
   Leaf,
   Menu,
+  PackageSearch,
   Search,
   ShoppingBag,
   Trash2,
@@ -88,6 +90,38 @@ type Receipt = {
   demo?: string;
   notification?: "sent" | "demo" | "failed" | "pending";
 };
+
+function TrackLink({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  const url = `/track/${id}`;
+  return (
+    <div className="track-link">
+      <p>Следите за этапами печати по ссылке — она работает без регистрации:</p>
+      <div className="track-link-row">
+        <a className="primary" href={url}>
+          <PackageSearch size={17} />
+          Отслеживать заказ
+        </a>
+        <button
+          type="button"
+          className="secondary"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(location.origin + url);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {
+              setCopied(false);
+            }
+          }}
+        >
+          <Copy size={15} />
+          {copied ? "Скопировано" : "Копировать ссылку"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function Form({
   business = false,
@@ -952,6 +986,7 @@ export default function Home() {
               ) : (
                 !order.demo && <p>Свяжемся с вами для уточнения деталей.</p>
               )}
+              <TrackLink id={order.id} />
               <button
                 className="secondary"
                 type="button"
