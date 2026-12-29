@@ -352,7 +352,7 @@ YANDEX_STORAGE_BUCKET=acme-files
 For Yandex Cloud Postbox, set `EMAIL_FROM` to a verified Postbox sender address:
 
 ```bash
-EMAIL_FROM="Acme <no-reply@example.com>"
+EMAIL_FROM="StarivaPrint <info@starivaprint.ru>"
 ```
 
 <!-- /coderabbit-ai-generated:v1 -->

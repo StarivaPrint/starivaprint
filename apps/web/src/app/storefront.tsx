@@ -28,6 +28,7 @@ import {
 } from "react";
 import { env } from "~/env";
 import { useCatalog } from "./catalog-context";
+import { contactEmail } from "./contact";
 import { Quantity } from "./designer";
 import { matchesProduct, Product } from "./product-card";
 import { ProductPhoto } from "./product-photo";
@@ -783,7 +784,7 @@ export default function Storefront() {
         </div>
         <div>{nav}</div>
         <div>
-          <a href="mailto:hello@starivaprint.ru">hello@starivaprint.ru</a>
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <a href="https://t.me/starivaprint">Telegram</a>
           <a href="https://vk.com/starivaprint">ВКонтакте</a>
           <a href="#idea">Индивидуальный заказ</a>
@@ -1008,8 +1009,7 @@ export default function Storefront() {
             <p>
               Мастерская StarivaPrint · starivaprint.ru
               <br />
-              Запросить реквизиты продавца можно по адресу
-              hello@starivaprint.ru.
+              Запросить реквизиты продавца можно по адресу {contactEmail}.
             </p>
           )}
           {modal === "Политика конфиденциальности" && (
@@ -1017,7 +1017,7 @@ export default function Storefront() {
               StarivaPrint сохраняет имя, контакт, состав заказа, адрес и
               прикреплённые файлы на сервере для обработки заявки и организации
               доставки. Корзина и избранное хранятся в вашем браузере. Для
-              изменения или удаления данных напишите на hello@starivaprint.ru.
+              изменения или удаления данных напишите на {contactEmail}.
             </p>
           )}
           {modal === gallery[photo] && (

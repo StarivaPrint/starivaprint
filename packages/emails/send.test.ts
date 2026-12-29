@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 const email = {
-  from: "Acme <no-reply@example.com>",
+  from: "StarivaPrint <info@starivaprint.ru>",
   to: ["user@example.com"],
   subject: "Hello",
   html: "<p>Hello</p>",

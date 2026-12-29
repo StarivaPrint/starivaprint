@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { flow, progress, type TrackPayload } from "~/app/api/orders/track";
+import { contactEmail } from "~/app/contact";
 import { money } from "~/app/products";
 import { tryShareHash } from "~/features/configurator/projects";
 
@@ -121,7 +122,7 @@ export function Tracking({ id }: { id: string }) {
           <h1>Заказ не найден</h1>
           <p>
             Проверьте ссылку из подтверждения заказа. Если она верная, напишите
-            нам на hello@starivaprint.ru.
+            нам на {contactEmail}.
           </p>
         </div>
       )}
@@ -210,8 +211,7 @@ export function Tracking({ id }: { id: string }) {
           {cancelled ? (
             <div className="track-cancelled">
               <CircleX size={20} />
-              Заказ отменён. Если это ошибка, свяжитесь с нами —
-              hello@starivaprint.ru.
+              Заказ отменён. Если это ошибка, свяжитесь с нами — {contactEmail}.
             </div>
           ) : (
             <ol
@@ -297,7 +297,7 @@ export function Tracking({ id }: { id: string }) {
 
           <footer className="track-foot">
             <p>
-              Вопросы по заказу — hello@starivaprint.ru. Статус обновляется
+              Вопросы по заказу — {contactEmail}. Статус обновляется
               автоматически.
             </p>
           </footer>

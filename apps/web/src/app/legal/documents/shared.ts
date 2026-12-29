@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export const legalUpdated = "29 декабря 2026 г.";
 export const operatorName = "Карпычева Ольга Александровна";
 export const operatorInn = "502480197143";
-export const contactEmail = "hello@starivaprint.ru";
+export { contactEmail } from "~/app/contact";
 
 export type LegalSection = {
   readonly heading: string;
