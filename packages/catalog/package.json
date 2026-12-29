@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@acme/db": "workspace:*",
+    "@acme/storage": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

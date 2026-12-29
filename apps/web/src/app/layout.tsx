@@ -2,7 +2,6 @@ import { publishedCatalog } from "@acme/catalog/store";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { orders } from "~/orders-directory";
 import { CatalogContext } from "./catalog-context";
 import "./styles.css";
 
@@ -28,9 +27,7 @@ export const metadata: Metadata = {
 async function CatalogProvider({ children }: { children: React.ReactNode }) {
   await connection();
   return (
-    <CatalogContext value={await publishedCatalog(orders())}>
-      {children}
-    </CatalogContext>
+    <CatalogContext value={await publishedCatalog()}>{children}</CatalogContext>
   );
 }
 export default function Layout({ children }: { children: React.ReactNode }) {

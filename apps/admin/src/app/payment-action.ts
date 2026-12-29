@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getOwner } from "~/auth";
 import { env } from "~/env";
-import { directory } from "./workshop-store";
 import { processPayment } from "./yookassa";
 
 export async function paymentAction(_previous: string, form: FormData) {
@@ -28,7 +27,6 @@ export async function paymentAction(_previous: string, form: FormData) {
           }
         : null;
     message = await processPayment(
-      directory(),
       id.data,
       version,
       { shop, secret, returnUrl },

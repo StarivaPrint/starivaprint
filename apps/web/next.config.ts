@@ -5,9 +5,8 @@ import "./src/env";
 const config: NextConfig = {
   devIndicators: false,
   output: "standalone",
-  outputFileTracingExcludes: { "/*": [".orders/**/*"] },
   /** Workspace package consumed as TypeScript source (`exports` → src/). */
-  transpilePackages: ["@acme/catalog", "@acme/web-api"],
+  transpilePackages: ["@acme/catalog", "@acme/orders", "@acme/web-api"],
   /** `Link href` / `router.push` are checked against the app's routes. */
   typedRoutes: true,
   /** Automatic memoization; no hand-written useMemo/useCallback needed. */

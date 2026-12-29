@@ -18,6 +18,7 @@ COPY packages/config/package.json packages/config/package.json
 COPY packages/db/package.json packages/db/package.json
 COPY packages/emails/package.json packages/emails/package.json
 COPY packages/jobs/package.json packages/jobs/package.json
+COPY packages/orders/package.json packages/orders/package.json
 COPY packages/storage/package.json packages/storage/package.json
 COPY packages/ui/package.json packages/ui/package.json
 COPY packages/validators/package.json packages/validators/package.json

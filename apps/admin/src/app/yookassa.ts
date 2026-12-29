@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { type Database, db as defaultDb } from "@acme/db";
+import { readOrder, savePayment } from "@acme/orders/store";
 import { z } from "zod";
-import { readOrder, savePayment } from "./order-store";
 import { type Invoice, invoice } from "./production";
 
 type Config = { shop: string; secret: string; returnUrl: string };
@@ -77,15 +78,17 @@ async function requestPayment(
 }
 
 export async function processPayment(
-  root: string,
   id: string,
   version: number,
   config: Config,
   quote: { goods: number; shipping: number } | null,
   send: typeof fetch = fetch,
+  database: Database = defaultDb,
 ) {
   const conflict = "Заказ изменился. Обновите страницу.";
-  let order = await readOrder(root, id);
+  const existing = await readOrder(id, database);
+  if (!existing) return "Заказ не найден.";
+  let order = existing;
   if (order.version !== version) return conflict;
   let bill = order.record.invoice;
   if (quote) {
@@ -109,9 +112,15 @@ export async function processPayment(
       return "Проверьте сумму товаров и доставки.";
     bill = result.data;
     // Persist the idempotence key before making a potentially ambiguous network call.
-    if (!(await savePayment(root, order, { ...order.record, invoice: bill })))
+    if (
+      !(await savePayment(order, { ...order.record, invoice: bill }, database))
+    )
       return conflict;
-    order = await readOrder(root, id);
+    {
+      const reread = await readOrder(id, database);
+      if (!reread) return "Заказ не найден.";
+      order = reread;
+    }
     if (order.version !== version + 1 || order.record.invoice?.key !== bill.key)
       return conflict;
   }
@@ -130,11 +139,15 @@ export async function processPayment(
       ? Number((bill.goods + bill.shipping).toFixed(2))
       : order.record.received;
   if (
-    !(await savePayment(root, order, {
-      ...order.record,
-      invoice: updated,
-      received,
-    }))
+    !(await savePayment(
+      order,
+      {
+        ...order.record,
+        invoice: updated,
+        received,
+      },
+      database,
+    ))
   )
     return conflict;
   return "";

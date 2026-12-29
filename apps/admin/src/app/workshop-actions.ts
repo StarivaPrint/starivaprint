@@ -2,15 +2,15 @@
 
 import { randomUUID } from "node:crypto";
 import { logger } from "@acme/config";
+import { createOrder } from "@acme/orders/store";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getOwner } from "~/auth";
 import { validateB2BStatusChange } from "./b2b-statuses";
 import { cabinetProductionOrder } from "./cabinet-b2b-production";
-import { createOrder } from "./order-store";
 import { initial, production } from "./production";
 import { resource } from "./resources";
-import { directory, updateResource, updateWorkshop } from "./workshop-store";
+import { updateResource, updateWorkshop } from "./workshop-store";
 
 function centsField(raw: FormDataEntryValue | null) {
   if (typeof raw !== "string" || !raw.trim()) return null;
@@ -44,7 +44,7 @@ export async function saveInventory(_previous: string, form: FormData) {
       return "Данные уже изменены. Обновите страницу.";
   } catch {
     logger.error("workshop.resource_save_failed");
-    return "Не удалось сохранить. Проверьте доступ к папке заказов.";
+    return "Не удалось сохранить. Проверьте подключение к базе данных.";
   }
   revalidatePath("/");
   return "";
@@ -75,7 +75,7 @@ export async function saveRecord(_previous: string, form: FormData) {
     }
   } catch {
     logger.error("workshop.save_failed");
-    return "Не удалось сохранить изменения. Проверьте доступ к папке заказов.";
+    return "Не удалось сохранить изменения. Проверьте подключение к базе данных.";
   }
   revalidatePath("/");
   return "";
@@ -199,7 +199,7 @@ export async function moveB2BToProduction(_previous: string, form: FormData) {
       customerName: row.customerName,
       customerEmail: row.customerEmail,
     });
-    await createOrder(directory(), row.id, data, record);
+    await createOrder(row.id, data, record);
     const updated = await db
       .update(b2bRequest)
       .set({

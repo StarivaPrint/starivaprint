@@ -7,7 +7,7 @@ export async function notifyOrder(
   header: string,
   cards: string[],
   footer: string,
-  items: { png?: string }[],
+  items: { png?: string | Uint8Array }[],
 ) {
   const token = env.VITE_TELEGRAM_BOT_TOKEN,
     chat = env.VITE_TELEGRAM_CHAT_ID;
@@ -40,7 +40,20 @@ export async function notifyOrder(
     form.append(
       "photo",
       new Blob(
-        [Uint8Array.from(Buffer.from(item.png.split(",")[1]!, "base64"))],
+        [
+          (() => {
+            const bytes =
+              typeof item.png === "string"
+                ? Uint8Array.from(
+                    Buffer.from(item.png.split(",")[1]!, "base64"),
+                  )
+                : new Uint8Array(item.png);
+            return bytes.buffer.slice(
+              bytes.byteOffset,
+              bytes.byteOffset + bytes.byteLength,
+            ) as ArrayBuffer;
+          })(),
+        ],
         { type: "image/png" },
       ),
       "print.png",

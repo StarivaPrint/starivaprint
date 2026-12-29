@@ -36,8 +36,8 @@ export async function Workshop({
   if (!data)
     return (
       <p className="p-6" role="alert">
-        Не удалось открыть папку заказов. Проверьте настройку ORDERS_DIR и права
-        доступа.
+        Не удалось прочитать заказы. Проверьте подключение мастерской к базе
+        данных.
       </p>
     );
   const { orders, skipped, inventory } = data;

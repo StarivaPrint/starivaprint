@@ -1,32 +1,43 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { logger } from "@acme/config";
+import { readOrder } from "@acme/orders/store";
+import { downloadObject, isStorageConfigured } from "@acme/storage";
+import { z } from "zod";
 import { getOwner } from "~/auth";
-import { readOrder } from "../../../order-store";
-import { directory } from "../../../workshop-store";
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   if (!(await getOwner())) return new Response(null, { status: 403 });
-  const { id } = await params;
+  const id = z.uuidv4().safeParse((await params).id);
+  if (!id.success) return new Response(null, { status: 404 });
+  if (!isStorageConfigured()) return new Response(null, { status: 503 });
+
   try {
-    const root = directory();
-    const order = await readOrder(root, id);
-    if (!order.attachment) return new Response(null, { status: 404 });
-    const file = await readFile(path.join(root, order.id, "attachment.bin"));
+    const order = await readOrder(id.data);
+    if (!order?.attachmentFileKey) return new Response(null, { status: 404 });
+    const object = await downloadObject(order.attachmentFileKey);
+    const body = new Uint8Array(object.body.byteLength);
+    body.set(object.body);
     const filename = encodeURIComponent(
-      path.basename(order.attachment),
+      order.attachment || "attachment.bin",
     ).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
-    return new Response(new Uint8Array(file), {
+    return new Response(body, {
       headers: {
-        "Content-Type": "application/octet-stream",
+        "Content-Type":
+          order.attachmentContentType ??
+          object.contentType ??
+          "application/octet-stream",
+        ...(object.body.byteLength
+          ? { "Content-Length": String(object.body.byteLength) }
+          : {}),
         "Content-Disposition": `attachment; filename*=UTF-8''${filename}`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },
     });
-  } catch {
+  } catch (error) {
+    logger.error("workshop.attachment_download_failed", error);
     return new Response(null, { status: 404 });
   }
 }

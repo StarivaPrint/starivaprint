@@ -6,7 +6,6 @@ import { logger } from "@acme/config";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { getOwner } from "~/auth";
-import { directory } from "./workshop-store";
 
 export async function saveProduct(_previous: string, form: FormData) {
   if (!(await getOwner())) return "Нет доступа к мастерской.";
@@ -61,21 +60,19 @@ export async function saveProduct(_previous: string, form: FormData) {
     }
   }
   try {
-    const root = directory();
     if (
       parsed.data.published &&
       !photo &&
-      (id === null ||
-        (id >= 4 && !(await readCatalog(root)).entries[id]?.photo))
+      (id === null || (id >= 4 && !(await readCatalog()).entries[id]?.photo))
     ) {
       return "Добавьте фотографию перед публикацией или сохраните черновик.";
     }
-    if (!(await saveListing(root, version, id, parsed.data, photo))) {
+    if (!(await saveListing(version, id, parsed.data, photo))) {
       return "Каталог уже изменён. Обновите страницу и повторите правку.";
     }
   } catch {
     logger.error("catalog.save_failed");
-    return "Не удалось сохранить товар. Проверьте доступ к папке заказов.";
+    return "Не удалось сохранить товар. Проверьте подключение к базе данных и object storage.";
   }
   revalidatePath("/");
   return "";

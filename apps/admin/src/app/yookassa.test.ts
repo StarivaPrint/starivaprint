@@ -1,17 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  rmdir,
-  unlink,
-  writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { test } from "node:test";
-import { readOrder, saveProduction } from "./order-store";
+import { createTestDb } from "@acme/db/testing";
+import { initial } from "@acme/orders";
+import { createOrder, readOrder, saveProduction } from "@acme/orders/store";
 import { processPayment } from "./yookassa";
 
 const config = {
@@ -22,21 +14,18 @@ const config = {
 
 for (const sandbox of [true, false]) {
   test(`ЮKassa: повтор после таймаута и сверка оплаты, test=${sandbox}`, async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "sp-payment-"));
-    const id = randomUUID();
-    const dir = path.join(root, id);
-    await mkdir(dir);
-    await writeFile(
-      path.join(dir, "order.json"),
-      JSON.stringify({
-        id,
-        created: new Date().toISOString(),
-        name: "Тест",
-        contact: "test",
-        note: "",
-      }),
-    );
+    const { db, close } = await createTestDb();
     try {
+      const id = randomUUID();
+      assert.equal(
+        await createOrder(
+          id,
+          { name: "Тест", contact: "test", note: "" },
+          initial,
+          db,
+        ),
+        true,
+      );
       let key = "";
       let wrong = true;
       const send = async (url: RequestInfo | URL, init?: RequestInit) => {
@@ -67,32 +56,30 @@ for (const sandbox of [true, false]) {
       };
       const quote = { goods: 100.05, shipping: 10 };
       await assert.rejects(
-        processPayment(root, id, 0, config, quote, send),
+        processPayment(id, 1, config, quote, send, db),
         /timeout/,
       );
-      assert.equal(await processPayment(root, id, 1, config, null, send), "");
-      const pending = await readOrder(root, id);
-      assert.equal(pending.record.invoice?.status, "pending");
-      assert.ok(await processPayment(root, id, 2, config, quote, send));
+      assert.equal(await processPayment(id, 2, config, null, send, db), "");
+      const pending = await readOrder(id, db);
+      assert.equal(pending?.record.invoice?.status, "pending");
+      assert.ok(await processPayment(id, 3, config, quote, send, db));
       assert.equal(
-        await saveProduction(root, id, 2, { ...pending.record, received: 100 }),
+        await saveProduction(id, 3, { ...pending!.record, received: 100 }, db),
         false,
       );
       await assert.rejects(
-        processPayment(root, id, 2, config, null, send),
+        processPayment(id, 3, config, null, send, db),
         /verification/,
       );
-      assert.equal((await readOrder(root, id)).record.received, 0);
+      assert.equal((await readOrder(id, db))?.record.received, 0);
       wrong = false;
-      assert.equal(await processPayment(root, id, 2, config, null, send), "");
-      const paid = await readOrder(root, id);
-      assert.equal(paid.record.received, sandbox ? 0 : 110.05);
-      assert.equal(paid.record.invoice?.status, "succeeded");
-      assert.ok(await processPayment(root, id, 3, config, null, send));
+      assert.equal(await processPayment(id, 3, config, null, send, db), "");
+      const paid = await readOrder(id, db);
+      assert.equal(paid?.record.received, sandbox ? 0 : 110.05);
+      assert.equal(paid?.record.invoice?.status, "succeeded");
+      assert.ok(await processPayment(id, 4, config, null, send, db));
     } finally {
-      for (const name of await readdir(dir)) await unlink(path.join(dir, name));
-      await rmdir(dir);
-      await rmdir(root);
+      await close();
     }
   });
 }

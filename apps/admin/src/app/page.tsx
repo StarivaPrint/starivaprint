@@ -5,7 +5,6 @@ import { env } from "~/env";
 import { CatalogEditor } from "./catalog-editor";
 import { Login, Logout } from "./login";
 import { Workshop } from "./workshop";
-import { directory } from "./workshop-store";
 
 function Brand() {
   return (
@@ -131,10 +130,7 @@ async function Panel({ searchParams }: PageProps) {
         ))}
       </nav>
       {active === "catalog" ? (
-        <CatalogEditor
-          catalog={await readCatalog(directory())}
-          suggestion={suggestion}
-        />
+        <CatalogEditor catalog={await readCatalog()} suggestion={suggestion} />
       ) : (
         <Workshop
           section={active}

@@ -7,8 +7,12 @@ const config: NextConfig = {
   reactCompiler: true,
   devIndicators: false,
   output: "standalone",
-  outputFileTracingExcludes: { "/*": ["../web/.orders/**/*"] },
-  transpilePackages: ["@acme/auth", "@acme/catalog", "@acme/jobs"],
+  transpilePackages: [
+    "@acme/auth",
+    "@acme/catalog",
+    "@acme/jobs",
+    "@acme/orders",
+  ],
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [

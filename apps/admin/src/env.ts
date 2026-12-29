@@ -17,7 +17,6 @@ export const env = createEnv({
           .filter(Boolean),
       )
       .pipe(z.array(z.email())),
-    ORDERS_DIR: z.string().trim().min(1).optional(),
   },
   experimental__runtimeEnv: {},
 });

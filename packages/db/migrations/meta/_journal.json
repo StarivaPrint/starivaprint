@@ -43,6 +43,13 @@
       "when": 1798391163083,
       "tag": "0005_b2b_artwork_files",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798522313672,
+      "tag": "0006_shop_catalog_workshop",
+      "breakpoints": true
     }
   ]
 }

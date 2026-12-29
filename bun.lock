@@ -20,6 +20,7 @@
         "@acme/config": "workspace:*",
         "@acme/db": "workspace:*",
         "@acme/jobs": "workspace:*",
+        "@acme/orders": "workspace:*",
         "@acme/storage": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "next": "16.5.3",
@@ -92,6 +93,8 @@
       "name": "@acme/web",
       "dependencies": {
         "@acme/catalog": "workspace:*",
+        "@acme/orders": "workspace:*",
+        "@acme/storage": "workspace:*",
         "@acme/web-api": "workspace:*",
         "@fontsource/caveat": "^6.0.1",
         "@fontsource/montserrat": "^6.0.1",
@@ -158,6 +161,8 @@
     "packages/catalog": {
       "name": "@acme/catalog",
       "dependencies": {
+        "@acme/db": "workspace:*",
+        "@acme/storage": "workspace:*",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -236,6 +241,18 @@
         "@acme/config": "workspace:*",
         "@acme/emails": "workspace:*",
         "@hatchet-dev/typescript-sdk": "1.53.1",
+      },
+      "devDependencies": {
+        "@acme/tsconfig": "workspace:*",
+        "@types/node": "26.6.12",
+        "typescript": "7.1.2",
+      },
+    },
+    "packages/orders": {
+      "name": "@acme/orders",
+      "dependencies": {
+        "@acme/db": "workspace:*",
+        "zod": "4.6.7",
       },
       "devDependencies": {
         "@acme/tsconfig": "workspace:*",
@@ -353,6 +370,8 @@
     "@acme/github": ["@acme/github@workspace:tooling/github"],
 
     "@acme/jobs": ["@acme/jobs@workspace:packages/jobs"],
+
+    "@acme/orders": ["@acme/orders@workspace:packages/orders"],
 
     "@acme/storage": ["@acme/storage@workspace:packages/storage"],
 

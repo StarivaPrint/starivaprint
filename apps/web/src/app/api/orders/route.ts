@@ -1,17 +1,19 @@
-import { randomUUID } from "node:crypto";
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  rename,
-  rm,
-  writeFile,
-} from "node:fs/promises";
-import path from "node:path";
+import { createHash, randomUUID } from "node:crypto";
 import type { Catalog } from "@acme/catalog";
 import { publishedCatalog } from "@acme/catalog/store";
+import { initial, type NewOrder, type StoredOrder } from "@acme/orders";
+import {
+  claimNotification,
+  createOrder,
+  finishNotification,
+  readOrder,
+} from "@acme/orders/store";
+import {
+  downloadObject,
+  isStorageConfigured,
+  uploadBufferToS3,
+} from "@acme/storage";
 import { z } from "zod";
-import { orders } from "~/orders-directory";
 import {
   canOrder,
   details,
@@ -64,166 +66,192 @@ const schema = contact
     return { ...data, business: undefined };
   });
 
-const storedSchema = contact.extend({
-  delivery: z.string().optional(),
-  business: business.optional(),
-  items: z
-    .array(
-      z.object({
-        title: z.string(),
-        details: z.string(),
-        subtotal: z.number(),
-        qty: z.number(),
-        custom: z.object({ png: z.string() }).optional(),
-      }),
-    )
-    .optional(),
-  total: z.number().optional(),
-});
 const orderId = z.uuidv4();
 const invalid = () => new Response(null, { status: 400 });
-const hasCode = (error: unknown, code: string) =>
-  error instanceof Error && "code" in error && error.code === code;
+const saveFailed = () =>
+  Response.json({ error: "save_failed" }, { status: 500 });
+const storageFailed = () =>
+  Response.json({ error: "storage_unavailable" }, { status: 503 });
 
-async function readOrder(dir: string) {
-  try {
-    return storedSchema.parse(
-      JSON.parse(await readFile(path.join(dir, "order.json"), "utf8")),
-    );
-  } catch (error) {
-    if (!hasCode(error, "ENOENT")) throw error;
-  }
+function sha256(bytes: Uint8Array) {
+  return createHash("sha256").update(bytes).digest("hex").slice(0, 24);
 }
 
-async function saveOrder(
-  dir: string,
+function previewBytes(dataUrl: string) {
+  const encoded = dataUrl.split(",")[1];
+  return encoded ? Uint8Array.from(Buffer.from(encoded, "base64")) : null;
+}
+
+function payloadFor(line: z.infer<typeof item>) {
+  const custom = line.custom
+    ? Object.fromEntries(
+        Object.entries(line.custom).filter(([key]) => key !== "png"),
+      )
+    : undefined;
+  return {
+    input: {
+      id: line.id,
+      size: line.size,
+      color: line.color,
+      qty: line.qty,
+      ...(custom ? { custom } : {}),
+      ...(line.design ? { design: line.design } : {}),
+    },
+  };
+}
+
+async function uploadOrderFiles(
   id: string,
   data: z.output<typeof schema>,
   file: FormDataEntryValue | null,
   catalog: Catalog,
-) {
-  await mkdir(orders(), { recursive: true });
-  const staging = await mkdtemp(path.join(orders(), ".pending-"));
-  try {
-    const attachment =
-      file instanceof File && file.size ? file.name : undefined;
-    if (file instanceof File && attachment) {
-      await writeFile(
-        path.join(staging, "attachment.bin"),
-        Buffer.from(await file.arrayBuffer()),
-      );
-    }
-    await writeFile(
-      path.join(staging, "order.json"),
-      JSON.stringify(
-        {
-          ...data,
-          id,
-          created: new Date(),
-          attachment,
-          items: data.items?.map((i, n, items) => ({
-            ...i,
-            title: title(i, catalog),
-            details: details(i),
-            subtotal: subtotal(items, n, catalog),
-          })),
-          total: data.items ? total(data.items, catalog) : undefined,
-        },
-        null,
-        2,
-      ),
+): Promise<NewOrder> {
+  const attachmentFile = file instanceof File && file.size ? file : null;
+  const lines = data.items ?? [];
+  const hasPreviews = lines.some((line) => line.custom?.png);
+  if ((attachmentFile || hasPreviews) && !isStorageConfigured())
+    throw new Error("storage_unavailable");
+
+  let attachment: NewOrder["attachment"];
+  if (attachmentFile) {
+    const bytes = new Uint8Array(await attachmentFile.arrayBuffer());
+    const safeName = attachmentFile.name
+      .replace(/[^A-Za-z0-9._-]/g, "_")
+      .slice(0, 120);
+    const fileKey = `orders/${id}/attachment-${sha256(bytes)}-${safeName}`;
+    await uploadBufferToS3(
+      fileKey,
+      bytes,
+      attachmentFile.type || "application/octet-stream",
     );
-    await rename(staging, dir);
-  } catch (error) {
-    if (!(hasCode(error, "EEXIST") || hasCode(error, "ENOTEMPTY"))) throw error;
-  } finally {
-    await rm(staging, { recursive: true, force: true });
+    attachment = {
+      fileName: attachmentFile.name,
+      fileKey,
+      fileSize: attachmentFile.size,
+      ...(attachmentFile.type ? { contentType: attachmentFile.type } : {}),
+    };
   }
+
+  const items = lines.length
+    ? await Promise.all(
+        lines.map(async (line, index) => {
+          let previewFileKey: string | undefined;
+          const png = line.custom?.png;
+          if (png) {
+            const bytes = previewBytes(png);
+            if (!bytes?.length) throw new Error("invalid_preview");
+            previewFileKey = `orders/${id}/items/${index}-${sha256(bytes)}.png`;
+            await uploadBufferToS3(previewFileKey, bytes, "image/png");
+          }
+          return {
+            title: title(line, catalog) ?? "Изделие",
+            details: details(line),
+            qty: line.qty,
+            subtotal: subtotal(lines, index, catalog),
+            ...(previewFileKey ? { previewFileKey } : {}),
+            payload: payloadFor(line),
+          };
+        }),
+      )
+    : undefined;
+
+  return {
+    name: data.name,
+    contact: data.contact,
+    note: data.note,
+    ...(data.delivery ? { delivery: data.delivery } : {}),
+    ...(data.pickupPoint ? { pickupPoint: data.pickupPoint } : {}),
+    ...(data.business ? { business: data.business } : {}),
+    ...(attachment ? { attachment } : {}),
+    ...(data.items ? { total: total(data.items, catalog) } : {}),
+    ...(items ? { items } : {}),
+  };
 }
 
-async function notifySavedOrder(
-  dir: string,
-  id: string,
-  data: z.output<typeof storedSchema>,
-) {
-  if (!data.items && !data.business) return Response.json({ id });
-  const lock = path.join(dir, ".notifying");
-  const statusFile = path.join(dir, "notification.json");
+async function notificationPhotos(order: StoredOrder) {
+  return Promise.all(
+    (order.items ?? []).map(async (line) => {
+      if (!line.previewFileKey || !isStorageConfigured()) return {};
+      try {
+        const object = await downloadObject(line.previewFileKey);
+        return { png: object.body };
+      } catch {
+        return {};
+      }
+    }),
+  );
+}
+
+async function notifySavedOrder(order: StoredOrder) {
+  const id = order.id;
+  if (!order.items && !order.business) return Response.json({ id });
   const pending = () =>
     Response.json({ id, notification: "pending" }, { status: 202 });
-  try {
-    await mkdir(lock);
-  } catch {
-    return pending();
-  }
-  try {
-    const previous = await readFile(statusFile, "utf8").catch((error) => {
-      if (!hasCode(error, "ENOENT")) throw error;
-    });
-    if (previous) {
-      const status = JSON.parse(previous);
-      if (status.notification === "sent" || status.notification === "demo") {
-        return Response.json({ ...status, id });
-      }
-    }
 
-    const items = data.items ?? [];
-    const business = data.business;
-    const shortId = id.slice(0, 8);
-    const header = [
-      (business ? "B2B · Запрос расчёта №" : "Заказ №") + shortId,
-      ...(business
-        ? [
-            `${business.company} · ${business.quantity} шт.`,
-            `Желаемая дата: ${business.requestedDate ?? "обсудить"}`,
-          ]
-        : []),
-      data.name + " · " + data.contact,
-      "Доставка — " + (data.delivery || "по согласованию"),
-      ...(data.pickupPoint ? [data.pickupPoint] : []),
-      data.note,
-    ].join("\n");
-    const cards = items.map(
-      (i, n) =>
-        n +
-        1 +
-        ". " +
-        i.title +
-        " · " +
-        i.details +
-        "\n" +
-        i.qty +
-        " шт. · " +
-        money(i.subtotal),
-    );
-    let outcome: { notification: "sent" | "demo" | "failed"; demo?: string };
-    try {
-      const result = await notifyOrder(
-        shortId,
-        header,
-        cards,
-        business ? "Требуется расчёт" : "Товары " + money(data.total!),
-        items.map((i) => ({ png: i.custom?.png })),
-      );
-      outcome = {
-        notification: result.demo ? "demo" : "sent",
-        demo: result.demo,
-      };
-    } catch {
-      outcome = { notification: "failed" };
-    }
-    const temporary = path.join(lock, "notification.json");
-    await writeFile(temporary, JSON.stringify(outcome));
-    await rename(temporary, statusFile);
-    return Response.json(
-      { ...outcome, id },
-      { status: outcome.notification === "failed" ? 202 : 200 },
-    );
+  let claim: Awaited<ReturnType<typeof claimNotification>>;
+  try {
+    claim = await claimNotification(id);
   } catch {
     return pending();
-  } finally {
-    await rm(lock, { recursive: true, force: true }).catch(() => {});
   }
+  if (claim.type === "pending") return pending();
+  if (claim.type === "completed")
+    return Response.json({ ...claim.outcome, id });
+
+  const items = order.items ?? [];
+  const business = order.business;
+  const shortId = id.slice(0, 8);
+  const header = [
+    (business ? "B2B · Запрос расчёта №" : "Заказ №") + shortId,
+    ...(business
+      ? [
+          `${business.company} · ${business.quantity} шт.`,
+          `Желаемая дата: ${business.requestedDate ?? "обсудить"}`,
+        ]
+      : []),
+    order.name + " · " + order.contact,
+    "Доставка — " + (order.delivery || "по согласованию"),
+    ...(order.pickupPoint ? [order.pickupPoint] : []),
+    order.note,
+  ].join("\n");
+  const cards = items.map(
+    (line, index) =>
+      index +
+      1 +
+      ". " +
+      line.title +
+      " · " +
+      line.details +
+      "\n" +
+      line.qty +
+      " шт. · " +
+      money(line.subtotal),
+  );
+  let outcome: { notification: "sent" | "demo" | "failed"; demo?: string };
+  try {
+    const result = await notifyOrder(
+      shortId,
+      header,
+      cards,
+      business ? "Требуется расчёт" : "Товары " + money(order.total!),
+      await notificationPhotos(order),
+    );
+    outcome = {
+      notification: result.demo ? "demo" : "sent",
+      demo: result.demo,
+    };
+  } catch {
+    outcome = { notification: "failed" };
+  }
+  try {
+    await finishNotification(id, outcome);
+  } catch {
+    return pending();
+  }
+  return Response.json(
+    { ...outcome, id },
+    { status: outcome.notification === "failed" ? 202 : 200 },
+  );
 }
 
 export async function POST(req: Request) {
@@ -233,16 +261,13 @@ export async function POST(req: Request) {
   if (!key.success || Number(req.headers.get("content-length")) > 11000000)
     return invalid();
   const id = key.data;
-  const dir = path.join(orders(), id);
-  let existing: Awaited<ReturnType<typeof readOrder>>;
-  const saveFailed = () =>
-    Response.json({ error: "save_failed" }, { status: 500 });
+  let existing: StoredOrder | null;
   try {
-    existing = await readOrder(dir);
+    existing = await readOrder(id);
   } catch {
     return saveFailed();
   }
-  if (existing) return notifySavedOrder(dir, id, existing);
+  if (existing) return notifySavedOrder(existing);
 
   let data: z.output<typeof schema>;
   let file: FormDataEntryValue | null;
@@ -265,35 +290,38 @@ export async function POST(req: Request) {
     return invalid();
   }
   try {
-    const catalog = await publishedCatalog(orders());
+    const catalog = await publishedCatalog();
     if (
       data.items?.some(
         (line) =>
           !line.custom &&
           !line.design &&
-          (String(catalog.version) !== (revision ?? "0") ||
+          (String(catalog.version) !==
+            (typeof revision === "string" ? revision : "0") ||
             !canOrder(catalog, line)),
       )
     ) {
       return Response.json({ error: "catalog_changed" }, { status: 409 });
     }
-    await saveOrder(dir, id, data, file, catalog);
-    existing = await readOrder(dir);
-  } catch {
+    const order = await uploadOrderFiles(id, data, file, catalog);
+    await createOrder(id, order, initial);
+    existing = await readOrder(id);
+  } catch (error) {
+    if (error instanceof Error && error.message === "storage_unavailable")
+      return storageFailed();
     return saveFailed();
   }
-  return existing ? notifySavedOrder(dir, id, existing) : saveFailed();
+  return existing ? notifySavedOrder(existing) : saveFailed();
 }
 
 export async function PATCH(req: Request) {
   const key = orderId.safeParse(req.headers.get("Idempotency-Key"));
   if (!key.success) return invalid();
-  const dir = path.join(orders(), key.data);
   try {
-    const existing = await readOrder(dir);
+    const existing = await readOrder(key.data);
     if (!existing?.items && !existing?.business)
       return new Response(null, { status: 404 });
-    return notifySavedOrder(dir, key.data, existing);
+    return notifySavedOrder(existing);
   } catch {
     return new Response(null, { status: 500 });
   }
