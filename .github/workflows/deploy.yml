@@ -16,7 +16,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/starivaprint/starivaprint
+  IMAGE_PREFIX: ghcr.io/starivaprint/starivaprint
   DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
   IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha || github.sha }}
 
@@ -48,20 +48,50 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push application image
+      - name: Build and push web image
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./Dockerfile
+          file: ./apps/web/Dockerfile
           push: true
           platforms: linux/amd64
-          tags: ${{ env.IMAGE }}:${{ env.IMAGE_TAG }}
+          tags: ${{ env.IMAGE_PREFIX }}-web:${{ env.IMAGE_TAG }}
           build-args: |
             WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
             APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
             ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
-          cache-from: type=gha,scope=starivaprint
-          cache-to: type=gha,mode=max,scope=starivaprint
+          cache-from: type=gha,scope=starivaprint-web
+          cache-to: type=gha,mode=max,scope=starivaprint-web
+
+      - name: Build and push app image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/app/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE_PREFIX }}-app:${{ env.IMAGE_TAG }}
+          build-args: |
+            WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
+            APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
+            ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
+          cache-from: type=gha,scope=starivaprint-app
+          cache-to: type=gha,mode=max,scope=starivaprint-app
+
+      - name: Build and push admin image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/admin/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE_PREFIX }}-admin:${{ env.IMAGE_TAG }}
+          build-args: |
+            WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
+            APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
+            ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
+          cache-from: type=gha,scope=starivaprint-admin
+          cache-to: type=gha,mode=max,scope=starivaprint-admin
 
       - uses: actions/checkout@v5
         with:
@@ -70,7 +100,7 @@ jobs:
           ref: main
           path: infra
 
-      - name: Update image tag in infra repository
+      - name: Update image tags in infra repository
         shell: bash
         working-directory: infra
         run: |

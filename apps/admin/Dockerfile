@@ -42,10 +42,7 @@ ENV CI=true \
     YOOKASSA_RETURN_URL=${WEB_ORIGIN}/
 
 RUN cp .env.example .env \
-    && bun turbo run build -F @acme/app -F @acme/web -F @acme/admin \
-    && mkdir -p /repo/migrate /repo/worker \
-    && bun build packages/db/src/scripts/migrate.ts --target node --outfile /repo/migrate/migrate.mjs \
-    && bun build packages/jobs/src/worker.ts --target node --outfile /repo/worker/worker.mjs
+    && bun turbo run build -F @acme/admin
 
 FROM node:24-trixie-slim AS runtime
 ENV NODE_ENV=production \
@@ -53,21 +50,8 @@ ENV NODE_ENV=production \
     PORT=3000
 WORKDIR /repo
 
-COPY --from=build --chown=node:node /repo/apps/app/.next/standalone /repo/apps/app/.next/standalone
-COPY --from=build --chown=node:node /repo/apps/app/.next/static /repo/apps/app/.next/standalone/apps/app/.next/static
-COPY --from=build --chown=node:node /repo/apps/app/public /repo/apps/app/.next/standalone/apps/app/public
-
-COPY --from=build --chown=node:node /repo/apps/web/.next/standalone /repo/apps/web/.next/standalone
-COPY --from=build --chown=node:node /repo/apps/web/.next/static /repo/apps/web/.next/standalone/apps/web/.next/static
-COPY --from=build --chown=node:node /repo/apps/web/public /repo/apps/web/.next/standalone/apps/web/public
-
 COPY --from=build --chown=node:node /repo/apps/admin/.next/standalone /repo/apps/admin/.next/standalone
 COPY --from=build --chown=node:node /repo/apps/admin/.next/static /repo/apps/admin/.next/standalone/apps/admin/.next/static
-
-COPY --from=build --chown=node:node /repo/migrate /repo/migrate
-COPY --from=build --chown=node:node /repo/worker /repo/worker
-COPY --from=build --chown=node:node /repo/packages/db/migrations /repo/migrations
-
 USER node
 EXPOSE 3000
-CMD ["node", "/repo/apps/web/.next/standalone/apps/web/server.js"]
+CMD ["node", "/repo/apps/admin/.next/standalone/apps/admin/server.js"]

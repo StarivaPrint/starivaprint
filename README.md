@@ -366,7 +366,7 @@ This starter can be deployed to any platform that supports Next.js:
 
 - **Netlify** — Add `apps/app` as base directory
 - **Railway** — Auto-detects Next.js configuration
-- **Fly.io** — Use provided Dockerfile
+- **Fly.io / Docker** — Use the per-app Dockerfiles in `apps/*/Dockerfile`
 - **Self-hosted** — Run `bun build` and serve the output
 
 ## 📚 Documentation
