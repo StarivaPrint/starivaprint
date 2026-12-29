@@ -1,4 +1,5 @@
 .editor {
+  position: relative;
   font: 500 14px/1.5 Manrope, sans-serif;
   * { margin: 0; padding: 0; border: 0 solid; }
   svg { display: block; vertical-align: middle; }
@@ -239,25 +240,55 @@
   .tools button:last-child {
     color: var(--primary);
   }
-  .tools i {
-    background: #d9dbd8;
-    border-radius: 20px;
-    padding: 3px;
-    width: 34px;
+  .layers, .logoTools {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    font-size:13px;
   }
-  .tools i:before {
-    content: "";
-    display: block;
-    width: 14px;
-    height: 14px;
-    background: white;
-    border-radius: 100%;
+  .layers {
+    border-top:1px solid var(--line);
+    padding:10px 14px;
   }
-  .tools .on {
-    background: var(--primary);
+  .layers small {width:100%;}
+  .layers button, .tools button[aria-pressed="true"] {
+    padding:7px 10px;
+    border-radius:9px;
+    background:var(--surface);
   }
-  .on:before {
-    margin-left: auto;
+  .layers button[aria-pressed="true"], .tools button[aria-pressed="true"] {
+    background:var(--primary);
+    color:white;
+  }
+  .logoTools {
+    margin:16px 0 8px;
+  }
+  .step .logoTools label {
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    position:relative;
+    padding:10px 14px;
+    border:1px dashed #b7b7c0;
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .logoTools label:focus-within {outline:2px solid var(--primary);}
+  .logoTools input[type=file] {
+    position:absolute;
+    inset:0;
+    margin:0;
+    width:100%;
+    height:100%;
+    opacity:0;
+    cursor:pointer;
+  }
+  @media(max-width:649px) {
+    .download {display:none;}
+    .layers {font-size:11px;gap:4px;padding:7px;}
+    .layers button {padding:6px;}
   }
   .preview.zoom {
     position: fixed;
