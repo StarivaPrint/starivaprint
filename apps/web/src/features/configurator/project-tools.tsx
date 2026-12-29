@@ -35,6 +35,7 @@ export function ProjectTools({
 }) {
   const d = history.current;
   const dialog = useRef<HTMLDialogElement>(null);
+  const opening = useRef(0);
   const [mode, setMode] = useState<Mode>("Проекты");
   const [list, setList] = useState<Project[]>([]);
   const [name, setName] = useState("");
@@ -50,6 +51,7 @@ export function ProjectTools({
         .getElementById("design")
         ?.scrollIntoView({ behavior: "instant" });
     } catch {
+      opening.current++;
       report("Не удалось открыть макет. Проверьте ссылку.");
       setMode("Проекты");
       dialog.current?.showModal();
@@ -62,6 +64,7 @@ export function ProjectTools({
     return () => window.removeEventListener("hashchange", read);
   }, []);
   function show(next: Mode) {
+    opening.current++;
     setMode(next);
     setCopied(false);
     setName(d.text.slice(0, 60));
@@ -207,11 +210,16 @@ export function ProjectTools({
                 className={styles.primary}
                 type="button"
                 onClick={async () => {
+                  const request = opening.current;
                   try {
                     await navigator.clipboard.writeText(link);
+                    if (request !== opening.current || !dialog.current?.open)
+                      return;
                     setCopied(true);
                     report("");
                   } catch {
+                    if (request !== opening.current || !dialog.current?.open)
+                      return;
                     report("Выделите ссылку и скопируйте её вручную.");
                   }
                 }}

@@ -144,6 +144,7 @@ export default function Configurator({
   const d = history.current;
   const [layer, edit] = useState<Layer>();
   const [logoError, reportLogo] = useState("");
+  const [readingLogo, setReadingLogo] = useState(false);
   const [panel, selectPanel] = useState(0),
     [scale, toggle] = useState(false),
     [zoom, expand] = useState(false),
@@ -156,8 +157,12 @@ export default function Configurator({
   useLayoutEffect(() => {
     latest.current = d;
   }, [d]);
-  function switchDesign(next: Design, tab = 0) {
+  function cancelLogoRead() {
     upload.current++;
+    setReadingLogo(false);
+  }
+  function switchDesign(next: Design, tab = 0) {
+    cancelLogoRead();
     drafts.current.set(d.cat, d);
     change(next);
     selectPanel(tab);
@@ -169,7 +174,7 @@ export default function Configurator({
   function step(action: "undo" | "redo") {
     const next = action === "undo" ? history.past.at(-1) : history.future[0];
     if (!next) return;
-    upload.current++;
+    cancelLogoRead();
     if (next.cat !== d.cat) drafts.current.set(d.cat, d);
     if (!next.logo && layer === "logoOffset") edit("lettering");
     reportLogo("");
@@ -228,6 +233,7 @@ export default function Configurator({
   const { discountedUnit, total, next, discount, savings, orderFee } = price(d);
   const offer = next ? { qty: next[0], ...price({ ...d, q: next[0] }) } : null;
   async function exportImage(add: boolean) {
+    if (busy || readingLogo) return;
     wait(true);
     try {
       const image = await png(d, scale);
@@ -396,7 +402,7 @@ export default function Configurator({
                 </button>
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || readingLogo}
                   onClick={() => exportImage(false)}
                 >
                   <Download size={18} />
@@ -550,6 +556,7 @@ export default function Configurator({
                           e.target.value = "";
                           if (!file) return;
                           const request = ++upload.current;
+                          setReadingLogo(true);
                           reportLogo("");
                           try {
                             const logo = await readLogo(file);
@@ -565,6 +572,9 @@ export default function Configurator({
                                 ? error.message
                                 : "Не удалось прочитать изображение.",
                             );
+                          } finally {
+                            if (request === upload.current)
+                              setReadingLogo(false);
                           }
                         }}
                       />
@@ -573,7 +583,7 @@ export default function Configurator({
                       <button
                         type="button"
                         onClick={() => {
-                          upload.current++;
+                          cancelLogoRead();
                           set({ logo: undefined, logoOffset: undefined });
                           edit(undefined);
                           reportLogo("");
@@ -743,7 +753,7 @@ export default function Configurator({
                 <button
                   type="button"
                   className={styles.cta}
-                  disabled={busy || !!invalid}
+                  disabled={busy || readingLogo || !!invalid}
                   onClick={() => exportImage(true)}
                 >
                   <ShoppingCart size={21} />В корзину

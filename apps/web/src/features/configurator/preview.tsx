@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { files } from "./fonts";
@@ -71,6 +72,46 @@ const art = [
   "M12 23V13Q2 14 2 4Q12 4 12 13Q12 2 23 2Q23 13 12 13",
   "M18 7Q20 1 23 1M1 22Q12 17 12 9C20 -3 32 20 1 22Z",
 ];
+// Cache the face by geometry: moving either layer does not change its outline.
+let cachedOutline:
+  | { key: string; contains: ReturnType<typeof outlineMask> }
+  | undefined;
+
+function outlineMask(path: string, w: number, h: number, custom: boolean) {
+  const canvas = document.createElement("canvas");
+  const width = (canvas.width = Math.ceil(w));
+  const height = (canvas.height = Math.ceil(h));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Canvas unavailable");
+  if (!custom) ctx.scale(w / 100, h / 100);
+  ctx.fill(new Path2D(path));
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+
+  // Count pixels that are not fully inside the face, so a rectangle can
+  // be tested in constant time even when it crosses a concave edge.
+  const stride = width + 1;
+  const outside = new Uint32Array(stride * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let row = 0;
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * 4 + 3] !== 255) row++;
+      outside[(y + 1) * stride + x + 1] =
+        row + (outside[y * stride + x + 1] ?? 0);
+    }
+  }
+  return (left: number, top: number, right: number, bottom: number) => {
+    const x0 = Math.floor(left);
+    const y0 = Math.floor(top);
+    const x1 = Math.ceil(right);
+    const y1 = Math.ceil(bottom);
+    if (x0 < 0 || y0 < 0 || x1 > width || y1 > height) return false;
+    return (
+      (outside[y1 * stride + x1] ?? 0) + (outside[y0 * stride + x0] ?? 0) ===
+      (outside[y0 * stride + x1] ?? 0) + (outside[y1 * stride + x0] ?? 0)
+    );
+  };
+}
+
 function layout(d: Design) {
   const { cat: c, shape: s, mount: m } = d,
     [a, b = a, r = a] = products[c]!.mm[d.size]!,
@@ -82,8 +123,9 @@ function layout(d: Design) {
   const base = palette[d.bg]![1],
     ink = palette[d.fg]![1],
     custom = !c && s < 2;
-  const path = custom ? rect(w, h, s ? 32 : 4) : shapes[c]![s];
-  const holes =
+  const path = custom ? rect(w, h, s ? 32 : 4) : (shapes[c]?.[s] ?? "");
+  if (!path) throw new Error("Unknown print outline");
+  const holes: (readonly [number, number])[] =
     c === 1 && s === 4
       ? [[w / 2, 30]]
       : c
@@ -97,16 +139,22 @@ function layout(d: Design) {
                   : s === 0 || s === 1
                     ? [0.09, 0.91]
                     : [0.22, 0.78]
-              ).map((x) => [w * x, h * y]),
+              ).map((x): [number, number] => [w * x, h * y]),
             )
           : m === 3
             ? []
             : [
                 [0.087 * w, h * (s === 5 ? 0.38 : 0.5)],
                 ...(m === 0
-                  ? [[w * (s === 4 ? 0.74 : 0.913), h * (s === 5 ? 0.38 : 0.5)]]
+                  ? ([
+                      [
+                        w * (s === 4 ? 0.74 : 0.913),
+                        h * (s === 5 ? 0.38 : 0.5),
+                      ],
+                    ] as const)
                   : []),
               ];
+  const holeRadius = c ? 11 : 13;
   const note = d.year ? year : d.note,
     x = w * (s === 4 && !c ? 0.42 : c === 2 && s === 4 ? 0.59 : 0.5),
     y =
@@ -176,20 +224,59 @@ function layout(d: Design) {
     offset: Offset = { x: 0, y: 0 },
   ) {
     const box = bounds[layer];
-    const clamp = (value: number, min: number, max: number) =>
-      Math.round(Math.max(Math.min(0, min), Math.min(Math.max(0, max), value)));
+    const minX = Math.min(0, Math.max(-260, box.halfWidth + 16 - box.x));
+    const maxX = Math.max(0, Math.min(260, w - box.x - box.halfWidth - 16));
+    const minY = Math.min(0, Math.max(-180, box.halfHeight + 16 - box.y));
+    const maxY = Math.max(0, Math.min(180, h - box.y - box.halfHeight - 16));
     const delta = {
-      x: clamp(
-        offset.x,
-        Math.max(-260, box.halfWidth + 16 - box.x),
-        Math.min(260, w - box.x - box.halfWidth - 16),
-      ),
-      y: clamp(
-        offset.y,
-        Math.max(-180, box.halfHeight + 16 - box.y),
-        Math.min(180, h - box.y - box.halfHeight - 16),
-      ),
+      x: Math.round(Math.max(minX, Math.min(maxX, offset.x))),
+      y: Math.round(Math.max(minY, Math.min(maxY, offset.y))),
     };
+    if (layer === "logoOffset" && d.logo) {
+      const key = `${w}:${h}:${custom}:${path}`;
+      if (cachedOutline?.key !== key) {
+        cachedOutline = { key, contains: outlineMask(path, w, h, custom) };
+      }
+      const { contains } = cachedOutline;
+      const fits = (dx: number, dy: number) => {
+        const cx = box.x + dx;
+        const cy = box.y + dy;
+        const left = cx - box.halfWidth;
+        const right = cx + box.halfWidth;
+        const top = cy - box.halfHeight;
+        const bottom = cy + box.halfHeight;
+        return (
+          contains(left, top, right, bottom) &&
+          holes.every(
+            ([hx, hy]) =>
+              Math.hypot(
+                Math.max(left - hx, 0, hx - right),
+                Math.max(top - hy, 0, hy - bottom),
+              ) >= holeRadius,
+          )
+        );
+      };
+      if (fits(delta.x, delta.y)) return delta;
+      for (let step = 19; step >= 0; step--) {
+        const dx = Math.round((delta.x * step) / 20);
+        const dy = Math.round((delta.y * step) / 20);
+        if (fits(dx, dy)) return { x: dx, y: dy };
+      }
+      // Some shapes put the default logo position outside the face.
+      // Find the closest legal placement when the segment to it never fits.
+      let closest = { x: 0, y: 0 };
+      let distance = Infinity;
+      for (let dy = Math.round(minY); dy <= Math.round(maxY); dy++) {
+        for (let dx = Math.round(minX); dx <= Math.round(maxX); dx++) {
+          const candidate = (dx - delta.x) ** 2 + (dy - delta.y) ** 2;
+          if (candidate < distance && fits(dx, dy)) {
+            closest = { x: dx, y: dy };
+            distance = candidate;
+          }
+        }
+      }
+      return closest;
+    }
     // Keep the anchor on the printed face even for concave silhouettes.
     if (!custom && (delta.x || delta.y)) {
       const outline = new Path2D(path);
@@ -239,6 +326,7 @@ function layout(d: Design) {
     custom,
     path,
     holes,
+    holeRadius,
     style,
     lines,
     bounds,
@@ -268,6 +356,7 @@ export function printMasks(d: Design) {
     path,
     custom,
     holes,
+    holeRadius,
     stakes,
     lines,
     style,
@@ -308,7 +397,7 @@ export function printMasks(d: Design) {
   for (const [x, y] of holes) {
     if (x === undefined || y === undefined) continue;
     ctx.beginPath();
-    ctx.arc(x, y, d.cat ? 11 : 13, 0, Math.PI * 2);
+    ctx.arc(x, y, holeRadius, 0, Math.PI * 2);
     ctx.fill();
   }
   const body = pixels();
@@ -350,8 +439,29 @@ export function Preview({
 }: {
   d: Design;
   scale: boolean;
-  edit?: { layer: Layer; move: (offset: Offset, commit: boolean) => void };
+  edit?: { layer: Layer; move: (offset: Offset) => void };
 }) {
+  const layer = edit?.layer;
+  const [pending, setPending] = useState<{
+    design: Design;
+    layer: Layer;
+    offset: Offset;
+  }>();
+  const revision = useRef<{ design: Design; layer?: Layer; stop?: () => void }>(
+    undefined,
+  );
+  useLayoutEffect(() => {
+    const current: NonNullable<typeof revision.current> = { design: d, layer };
+    revision.current = current;
+    return () => {
+      revision.current = undefined;
+      current.stop?.();
+    };
+  }, [d, layer]);
+  const displayed =
+    pending && pending.design === d && pending.layer === layer
+      ? { ...d, [pending.layer]: pending.offset }
+      : d;
   const c = d.cat;
   const {
     w,
@@ -363,6 +473,7 @@ export function Preview({
     custom,
     path,
     holes,
+    holeRadius,
     style,
     lines,
     iconX,
@@ -373,7 +484,7 @@ export function Preview({
     constrain,
     shift,
     mark,
-  } = layout(d);
+  } = layout(displayed);
   const selected = edit && bounds[edit.layer];
   const offset = edit?.layer === "logoOffset" ? mark : shift;
   const body = (
@@ -439,7 +550,7 @@ export function Preview({
         <mask id="cut">
           <rect x="-2" y="-2" width={w + 4} height={h + 12} fill="white" />
           {holes.map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={c ? 11 : 13} />
+            <circle key={i} cx={x} cy={y} r={holeRadius} />
           ))}
         </mask>
       </defs>
@@ -482,7 +593,7 @@ export function Preview({
                 key={i}
                 cx={x}
                 cy={y}
-                r={c ? 11 : 13}
+                r={holeRadius}
                 fill="none"
                 stroke="#0003"
                 strokeWidth="4"
@@ -557,29 +668,48 @@ export function Preview({
                   event.clientX,
                   event.clientY,
                 ).matrixTransform(matrix);
-                target.setPointerCapture(event.pointerId);
-                const move = (e: PointerEvent, commit = false) => {
+                const current = revision.current;
+                if (current?.design !== d || current.layer !== edit.layer)
+                  return;
+                current.stop?.();
+                const id = event.pointerId;
+                target.setPointerCapture(id);
+                const stop = () => {
+                  if (current.stop !== stop) return;
+                  current.stop = undefined;
+                  target.onpointermove = null;
+                  target.onpointerup = null;
+                  target.onpointercancel = null;
+                  target.onlostpointercapture = null;
+                  if (target.hasPointerCapture(id))
+                    target.releasePointerCapture(id);
+                  setPending(undefined);
+                };
+                const move = (e: PointerEvent, commit: boolean) => {
+                  if (e.pointerId !== id || current.stop !== stop) return;
                   const point = new DOMPoint(
                     e.clientX,
                     e.clientY,
                   ).matrixTransform(matrix);
-                  edit.move(
-                    constrain(edit.layer, {
-                      x: offset.x + point.x - start.x,
-                      y: offset.y + point.y - start.y,
-                    }),
-                    commit,
-                  );
+                  const next = constrain(edit.layer, {
+                    x: offset.x + point.x - start.x,
+                    y: offset.y + point.y - start.y,
+                  });
+                  if (commit) {
+                    stop();
+                    edit.move(next);
+                  } else {
+                    setPending({ design: d, layer: edit.layer, offset: next });
+                  }
                 };
-                target.onpointermove = (e) => move(e);
+                const cancel = (e: PointerEvent) => {
+                  if (e.pointerId === id) stop();
+                };
+                current.stop = stop;
+                target.onpointermove = (e) => move(e, false);
                 target.onpointerup = (e) => move(e, true);
-                target.onpointercancel = () => edit.move(offset, true);
-                target.onlostpointercapture = () => {
-                  target.onpointermove =
-                    target.onpointerup =
-                    target.onpointercancel =
-                      null;
-                };
+                target.onpointercancel = cancel;
+                target.onlostpointercapture = cancel;
               }}
             />
           </g>

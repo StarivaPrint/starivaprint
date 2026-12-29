@@ -2,7 +2,7 @@ import { Minus, Plus, Rotate3D, Scan, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./configurator.module.css";
 import { type Layer, Preview } from "./preview";
-import { type Design, fonts, type Offset, weights } from "./pricing";
+import { type Design, fonts, weights } from "./pricing";
 import type { createPrintScene } from "./print-scene";
 
 const home = { x: -0.37, y: -0.24, zoom: 1 };
@@ -18,7 +18,6 @@ export function Viewport({
   layer?: Layer;
   set: (patch: Partial<Design>) => void;
 }) {
-  const [pending, move] = useState<Offset>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<ReturnType<typeof createPrintScene>>();
   const [failed, fail] = useState(false);
@@ -140,16 +139,13 @@ export function Viewport({
       />
       {!interactive && (
         <Preview
-          d={layer && pending ? { ...d, [layer]: pending } : d}
+          d={d}
           scale={scale}
           edit={
             layer
               ? {
                   layer,
-                  move: (offset, commit) => {
-                    move(commit ? undefined : offset);
-                    if (commit) set({ [layer]: offset });
-                  },
+                  move: (offset) => set({ [layer]: offset }),
                 }
               : undefined
           }
