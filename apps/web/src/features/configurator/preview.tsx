@@ -69,7 +69,7 @@ const art = [
   "M12 23V13Q2 14 2 4Q12 4 12 13Q12 2 23 2Q23 13 12 13",
   "M18 7Q20 1 23 1M1 22Q12 17 12 9C20 -3 32 20 1 22Z",
 ];
-export function Preview({ d, scale }: { d: Design; scale: boolean }) {
+function layout(d: Design) {
   const { cat: c, shape: s, mount: m } = d,
     [a, b = a, r = a] = products[c]!.mm[d.size]!,
     round = !c && (s === 3 || s === 5);
@@ -81,9 +81,6 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
     ink = palette[d.fg]![1],
     custom = !c && s < 2;
   const path = custom ? rect(w, h, s ? 32 : 4) : shapes[c]![s];
-  const body = (
-    <path d={path} transform={custom ? "" : `scale(${w / 100} ${h / 100})`} />
-  );
   const holes =
     c === 1 && s === 4
       ? [[w / 2, 30]]
@@ -148,6 +145,114 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
     h * (c === 2 ? 0.16 : note ? 0.31 : 0.46),
     available - (d.icon ? 46 : 0),
   );
+  const lines = [
+    {
+      text: d.text,
+      x: x + (d.icon ? 23 : 0),
+      y: y + fs * 0.32 - (note ? 17 : 0),
+      size: fs,
+    },
+    ...(note
+      ? [{ text: note, x, y: y + 34, size: length(note, 26, available) }]
+      : []),
+  ];
+  return {
+    w,
+    h,
+    H,
+    mm,
+    base,
+    ink,
+    custom,
+    path,
+    holes,
+    style,
+    lines,
+    iconX: x - available / 2,
+    iconY: y - 19,
+    stakes: c === 1 && s !== 4 ? (m ? [115, 255] : [185]) : [],
+  };
+}
+
+// Two masks share the SVG layout: solid plastic and the raised print.
+export function printMasks(d: Design) {
+  const { w, h, H, path, custom, holes, stakes, lines, style, iconX, iconY } =
+    layout(d);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(w) + 8;
+  canvas.height = Math.ceil(H) + 48;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Canvas unavailable");
+  const pixels = () => ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  ctx.translate(4, 40);
+  const outline = new Path2D(path);
+  const plate = (frame: boolean) => {
+    ctx.save();
+    if (frame) {
+      ctx.translate(14, 14);
+      ctx.scale(1 - 28 / w, 1 - 28 / h);
+      ctx.lineWidth = custom ? 5 : 1.55;
+    }
+    if (!custom) ctx.scale(w / 100, h / 100);
+    if (frame) ctx.stroke(outline);
+    else ctx.fill(outline);
+    ctx.restore();
+  };
+  for (const v of stakes)
+    ctx.fill(new Path2D(`M${v - 16} 100v290l16 50 16 -50V100Z`));
+  if (d.cat === 2) {
+    ctx.beginPath();
+    ctx.arc(190, -8, 24, 0, Math.PI * 2);
+    ctx.lineWidth = 14;
+    ctx.stroke();
+  }
+  plate(false);
+  ctx.globalCompositeOperation = "destination-out";
+  for (const [x, y] of holes) {
+    if (x === undefined || y === undefined) continue;
+    ctx.beginPath();
+    ctx.arc(x, y, d.cat ? 11 : 13, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const body = pixels();
+  ctx.clearRect(-4, -40, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = "source-over";
+  if (d.frame) plate(true);
+  ctx.textAlign = "center";
+  for (const line of lines) {
+    ctx.font = `${style.fontWeight} ${line.size}px "${style.fontFamily}"`;
+    ctx.fillText(line.text, line.x, line.y);
+  }
+  if (d.icon) {
+    ctx.translate(iconX, iconY);
+    ctx.scale(1.6, 1.6);
+    ctx.lineWidth = 2;
+    ctx.stroke(new Path2D(art[d.icon]));
+  }
+  return { width: canvas.width, height: canvas.height, body, relief: pixels() };
+}
+
+export function Preview({ d, scale }: { d: Design; scale: boolean }) {
+  const c = d.cat;
+  const {
+    w,
+    h,
+    H,
+    mm,
+    base,
+    ink,
+    custom,
+    path,
+    holes,
+    style,
+    lines,
+    iconX,
+    iconY,
+    stakes,
+  } = layout(d);
+  const body = (
+    <path d={path} transform={custom ? "" : `scale(${w / 100} ${h / 100})`} />
+  );
   const grid = mm < 5 ? 10 : 5;
   return (
     <svg
@@ -211,16 +316,14 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
         transform={`rotate(${scale ? 0 : c ? -4 : -9}) translate(${-w / 2} ${-H / 2})`}
       >
         <g filter="url(#shadow)" fill={base}>
-          {c === 1 &&
-            s !== 4 &&
-            (m ? [115, 255] : [185]).map((v) => (
-              <path
-                key={v}
-                d={`M${v - 16} 100v290l16 50 16 -50V100Z`}
-                stroke="#0002"
-                strokeWidth="3"
-              />
-            ))}
+          {stakes.map((v) => (
+            <path
+              key={v}
+              d={`M${v - 16} 100v290l16 50 16 -50V100Z`}
+              stroke="#0002"
+              strokeWidth="3"
+            />
+          ))}
           {c === 2 && (
             <circle
               cx="190"
@@ -269,7 +372,7 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
           )}
           {d.icon > 0 && (
             <path
-              transform={`translate(${x - available / 2} ${y - 19}) scale(1.6)`}
+              transform={`translate(${iconX} ${iconY}) scale(1.6)`}
               d={art[d.icon]}
               fill="none"
               stroke={ink}
@@ -277,18 +380,11 @@ export function Preview({ d, scale }: { d: Design; scale: boolean }) {
             />
           )}
           <g style={style} textAnchor="middle">
-            <text
-              x={x + (d.icon ? 23 : 0)}
-              y={y + fs * 0.32 - (note ? 17 : 0)}
-              fontSize={fs}
-            >
-              {d.text}
-            </text>
-            {note && (
-              <text x={x} y={y + 34} fontSize={length(note, 26, available)}>
-                {note}
+            {lines.map((line) => (
+              <text key={line.y} x={line.x} y={line.y} fontSize={line.size}>
+                {line.text}
               </text>
-            )}
+            ))}
           </g>
         </g>
         {scale && (
