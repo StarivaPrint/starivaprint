@@ -13,18 +13,10 @@ function Brand() {
         aria-hidden="true"
         width="36"
         height="36"
-        viewBox="-24 -24 48 48"
+        viewBox="0 0 36 36"
         fill="currentColor"
       >
-        {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((angle) => (
-          <ellipse
-            key={angle}
-            transform={`rotate(${angle})`}
-            cy="-14"
-            rx="4"
-            ry="9"
-          />
-        ))}
+        <path d="M1 11 18 2l17 9-17 9zM1 18l4.5-2.4L18 22.2l12.5-6.6L35 18l-17 9zM1 25l4.5-2.4L18 29.2l12.5-6.6L35 25l-17 9z" />
       </svg>
       StarivaPrint
     </span>
@@ -40,8 +32,16 @@ function Cover() {
         aria-hidden="true"
         viewBox="-260 -260 520 520"
         fill="none"
-        stroke="currentColor"
+        stroke="url(#spectrum)"
       >
+        <defs>
+          <linearGradient id="spectrum" x2="30%" y2="100%">
+            <stop stopColor="#ff942c" />
+            <stop offset=".4" stopColor="#ff2579" />
+            <stop offset=".72" stopColor="#7155ff" />
+            <stop offset="1" stopColor="#26edff" />
+          </linearGradient>
+        </defs>
         {Array.from({ length: 42 }, (_, i) => i + 1).map((layer) => (
           <path
             key={layer}
@@ -50,7 +50,7 @@ function Cover() {
           />
         ))}
       </svg>
-      <p className="relative font-serif text-3xl sm:text-4xl">
+      <p className="relative font-semibold tracking-tight text-3xl sm:text-4xl">
         Мастерская 3D-печати
       </p>
     </div>
@@ -84,7 +84,9 @@ async function Panel({ searchParams }: PageProps) {
         <Cover />
         <div className="grid place-items-center px-6 py-10">
           <div className="w-full max-w-sm">
-            <h1 className="font-serif text-4xl">Вход в мастерскую</h1>
+            <h1 className="font-semibold tracking-tight text-4xl">
+              Вход в мастерскую
+            </h1>
             {env.WORKSHOP_ADMIN_EMAILS.length ? (
               <Login />
             ) : (

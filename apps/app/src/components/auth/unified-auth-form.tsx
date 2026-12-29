@@ -22,6 +22,7 @@ import {
   TabsTrigger,
 } from "@acme/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { IconArrowRight, IconKey, IconMail } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -136,18 +137,142 @@ export function UnifiedAuthForm({
 
   return (
     <Card {...props}>
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">
-          {mode === "signup" ? "Создать аккаунт" : "С возвращением"}
+      <CardHeader>
+        <CardTitle>
+          <h1>{mode === "signup" ? "Создать аккаунт" : "С возвращением"}</h1>
         </CardTitle>
         <CardDescription>
           {mode === "signup"
-            ? "Выберите удобный способ регистрации"
-            : "Выберите удобный способ входа"}
+            ? "Создайте кабинет для заказов вашей компании"
+            : "Войдите в кабинет для управления тиражами"}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
+        <div className="space-y-6">
+          <Tabs defaultValue="password" className="w-full gap-6">
+            <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl p-1">
+              <TabsTrigger className="rounded-lg" value="password">
+                <IconKey />
+                Пароль
+              </TabsTrigger>
+              <TabsTrigger className="rounded-lg" value="otp">
+                <IconMail />
+                Код из письма
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="password">
+              <Form {...passwordForm}>
+                <form
+                  onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
+                  className="space-y-5"
+                >
+                  <FormField
+                    control={passwordForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Электронная почта</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="name@company.ru"
+                            autoComplete="email"
+                            spellCheck={false}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={passwordForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Пароль</FormLabel>
+                          {mode === "signin" && (
+                            <Link
+                              href={paths.auth.forgotPassword}
+                              className="text-[13px] text-muted-foreground hover:text-foreground"
+                            >
+                              Забыли пароль?
+                            </Link>
+                          )}
+                        </div>
+                        <FormControl>
+                          <PasswordInput
+                            placeholder={
+                              mode === "signup"
+                                ? "Не менее 8 символов"
+                                : "••••••••"
+                            }
+                            autoComplete={
+                              mode === "signup"
+                                ? "new-password"
+                                : "current-password"
+                            }
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading
+                      ? mode === "signup"
+                        ? "Создание аккаунта…"
+                        : "Вход…"
+                      : mode === "signup"
+                        ? "Создать аккаунт"
+                        : "Войти"}
+                    <IconArrowRight aria-hidden="true" />
+                  </Button>
+                </form>
+              </Form>
+            </TabsContent>
+
+            <TabsContent value="otp">
+              <Form {...otpForm}>
+                <form
+                  onSubmit={otpForm.handleSubmit(onOtpSubmit)}
+                  className="space-y-5"
+                >
+                  <FormField
+                    control={otpForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Электронная почта</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="name@company.ru"
+                            autoComplete="email"
+                            spellCheck={false}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? "Отправка кода…" : "Отправить код"}
+                  </Button>
+                </form>
+              </Form>
+            </TabsContent>
+          </Tabs>
+
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <span className="grow border-t" />
+            или
+            <span className="grow border-t" />
+          </div>
           <Button
             variant="outline"
             className="w-full"
@@ -179,132 +304,13 @@ export function UnifiedAuthForm({
             Продолжить через Google
           </Button>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                Или
-              </span>
-            </div>
-          </div>
-
-          <Tabs defaultValue="password" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="password">Пароль</TabsTrigger>
-              <TabsTrigger value="otp">Код из письма</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="password" className="space-y-4">
-              <Form {...passwordForm}>
-                <form
-                  onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
-                  className="space-y-4"
-                >
-                  <FormField
-                    control={passwordForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Электронная почта</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="m@example.com"
-                            autoComplete="email"
-                            spellCheck={false}
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={passwordForm.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Пароль</FormLabel>
-                        <FormControl>
-                          <PasswordInput
-                            placeholder="••••••••"
-                            autoComplete={
-                              mode === "signup"
-                                ? "new-password"
-                                : "current-password"
-                            }
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  {mode === "signin" && (
-                    <div className="text-right">
-                      <Link
-                        href={paths.auth.forgotPassword}
-                        className="text-sm text-primary underline-offset-4 hover:underline"
-                      >
-                        Забыли пароль?
-                      </Link>
-                    </div>
-                  )}
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading
-                      ? mode === "signup"
-                        ? "Создание аккаунта…"
-                        : "Вход…"
-                      : mode === "signup"
-                        ? "Создать аккаунт"
-                        : "Войти"}
-                  </Button>
-                </form>
-              </Form>
-            </TabsContent>
-
-            <TabsContent value="otp" className="space-y-4">
-              <Form {...otpForm}>
-                <form
-                  onSubmit={otpForm.handleSubmit(onOtpSubmit)}
-                  className="space-y-4"
-                >
-                  <FormField
-                    control={otpForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Электронная почта</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="m@example.com"
-                            autoComplete="email"
-                            spellCheck={false}
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? "Отправка кода…" : "Отправить код"}
-                  </Button>
-                </form>
-              </Form>
-            </TabsContent>
-          </Tabs>
-
-          <div className="text-center text-sm">
+          <div className="text-center text-sm text-muted-foreground">
             {mode === "signup" ? (
               <>
                 Уже есть аккаунт?{" "}
                 <Link
                   href={paths.auth.login}
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Войти
                 </Link>
@@ -314,7 +320,7 @@ export function UnifiedAuthForm({
                 Нет аккаунта?{" "}
                 <Link
                   href={paths.auth.signup}
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Зарегистрироваться
                 </Link>

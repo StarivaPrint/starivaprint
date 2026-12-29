@@ -1,16 +1,11 @@
 import { unitPrice } from "@acme/catalog";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  WandSparkles,
-} from "lucide-react";
+import { ArrowRight, Box, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCatalog } from "./catalog-context";
 import { money } from "./products";
 
 const slides = [
+  { src: "/spectrum.webp", alt: "Спектр — послойная модель", ids: [] },
   { src: "/hero.webp", alt: "Фактурные бирки и снежинка", ids: [0, 1] },
   { src: "/2.webp", alt: "Табличка для мяты", ids: [2] },
   { src: "/1.webp", alt: "Украшение на ёлку", ids: [1] },
@@ -41,33 +36,20 @@ export function StorefrontHero({
       aria-roledescription="карусель"
     >
       <div className="intro wrap">
-        <div className="eyebrow">
-          <svg aria-hidden="true" viewBox="-24 -24 48 48" fill="currentColor">
-            {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((angle) => (
-              <ellipse
-                key={angle}
-                transform={`rotate(${angle})`}
-                cy="-14"
-                rx="4"
-                ry="9"
-              />
-            ))}
-          </svg>
-          Мастерская 3D-печати
-        </div>
+        <div className="eyebrow">Мастерская 3D-печати</div>
         <h1>
-          3D-декор и бирки
+          Ваш дизайн
           <br />
-          <em>с характером</em>
+          <em>в объёме</em>
         </h1>
         <p>
-          Добавьте имя на бирку, подпишите любимые травы или создайте украшение
-          для ёлки. Выберите форму и цвет — сразу увидите макет и цену.
+          Создайте бирку, табличку или украшение. Выберите форму, цвет и надпись
+          — сразу увидите 3D-модель и цену.
         </p>
         <div className="actions">
           <button type="button" className="primary" onClick={onDesign}>
-            <WandSparkles />
-            Создать свой дизайн
+            <Box />
+            Создать макет
           </button>
           <button type="button" className="secondary" onClick={onCatalog}>
             В каталог <ArrowRight />
@@ -89,7 +71,7 @@ export function StorefrontHero({
         </div>
       </div>
       <div
-        className="slider"
+        className={slide === 0 ? "slider sculpture" : "slider"}
         onTouchStart={({ touches }) => {
           const point = touches[0];
           touch.current =
@@ -116,6 +98,9 @@ export function StorefrontHero({
         <span className="visually-hidden" aria-live="polite" aria-atomic="true">
           {slide + 1} из {slides.length}. {active.alt}
         </span>
+        {slide === 0 && (
+          <span className="model-label">FIG. 01 &nbsp; / &nbsp; SPECTRUM</span>
+        )}
         <img
           key={active.src}
           src={active.src}

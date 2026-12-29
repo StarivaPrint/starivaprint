@@ -11,12 +11,9 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@acme/ui";
-import {
-  IconDashboard,
-  IconInnerShadowTop,
-  IconSettings,
-} from "@tabler/icons-react";
+import { IconDashboard, IconSettings } from "@tabler/icons-react";
 import type * as React from "react";
+import { PrintMark } from "~/components/print-mark";
 import { NavMain, NavSecondary, NavUser } from "~/components/sidebar";
 
 const data = {
@@ -53,10 +50,10 @@ export function AppSidebar({
               size="lg"
               render={<a href={paths.dashboard.root} />}
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <IconInnerShadowTop className="size-4" />
+              <div className="shrink-0">
+                <PrintMark />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className="grid flex-1 text-left text-lg leading-tight tracking-tight">
                 <span className="truncate font-semibold">
                   {APP_CONFIG.name}
                 </span>

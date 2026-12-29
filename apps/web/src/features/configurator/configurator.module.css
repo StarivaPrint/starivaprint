@@ -1,7 +1,4 @@
 .editor {
-  --green: #405c46;
-  --line: #eae6df;
-  --gold: #c89b6e;
   font: 500 14px/1.5 Manrope, sans-serif;
   * { margin: 0; padding: 0; border: 0 solid; }
   svg { display: block; vertical-align: middle; }
@@ -28,20 +25,20 @@
     transition: 0.18s;
   }
   button:hover {
-    color: var(--green);
-    border-color: var(--green);
+    color: var(--primary);
+    border-color: var(--primary);
   }
   button:disabled {
     opacity: 0.5;
     cursor: default;
   }
   .tools button[aria-pressed="true"] {
-    color: var(--green);
+    color: var(--primary);
   }
   .choices b {
     display: grid;
     place-items: center;
-    background: var(--green);
+    background: var(--primary);
     color: white;
     border-radius: 100%;
     width: 21px;
@@ -52,21 +49,21 @@
 
     gap: 4px;
     width: 100%;
-    background: #f6f2e9;
-    border-radius: 26px;
+    background: var(--surface);
+    border-radius: 14px;
     padding: 5px;
   }
   .categories button {
     flex: 1;
     font-size: 11px;
     padding: 8px 3px;
-    border-radius: 24px;
+    border-radius: 10px;
     flex-direction: column;
     gap: 4px;
     line-height: 1.2;
   }
   .categories button[aria-pressed="true"] {
-    background: var(--green);
+    background: var(--primary);
     color: white;
     box-shadow: 0 2px 4px #3332;
   }
@@ -112,8 +109,8 @@
     height: clamp(145px, 26svh, 310px);
     position: relative;
     background:
-      linear-gradient(#fff5, #fff2),
-      url(/linen.webp) center/cover;
+      radial-gradient(#0002 .7px, transparent .9px) center / 17px 17px,
+      linear-gradient(110deg, #fafafb, #eeeef1);
   }
   .measure {
     position: absolute;
@@ -135,7 +132,7 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     border-bottom: 1px solid var(--line);
-    background: #fcfbf7;
+    background: #fff;
   }
   .tabs button {
     font-size: clamp(10px, 2.9vw, 13px);
@@ -146,13 +143,13 @@
     border-bottom: 3px solid transparent;
   }
   .tabs button[aria-pressed="true"] {
-    color: var(--green);
-    background: #edf2e9;
-    border-color: var(--green);
+    color: var(--primary);
+    background: var(--surface);
+    border-color: var(--primary);
   }
   .tabs button:hover {
-    color: var(--green);
-    background: #f3f5ef;
+    color: var(--primary);
+    background: var(--surface);
   }
   .tabs button:focus-visible {
     outline-offset: -4px;
@@ -188,7 +185,7 @@
     font-size: 12px;
   }
   .tools button:last-child {
-    color: var(--green);
+    color: var(--primary);
   }
   .tools i {
     background: #d9dbd8;
@@ -205,7 +202,7 @@
     border-radius: 100%;
   }
   .tools .on {
-    background: var(--green);
+    background: var(--primary);
   }
   .on:before {
     margin-left: auto;
@@ -276,18 +273,18 @@
   .choices button[aria-pressed="true"],
   .chip[aria-pressed="true"],
   .quantities > button[aria-pressed="true"] {
-    border-color: var(--green);
-    background: #f0f5ef;
-    color: var(--green);
-    box-shadow: inset 0 0 0 0.6px var(--green);
+    border-color: var(--primary);
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 0.6px var(--primary);
   }
   .choices button[aria-pressed="true"] > svg {
-    color: var(--green);
+    color: var(--primary);
   }
   .choices button:hover,
   .chip:hover,
   .quantities > button:hover {
-    border-color: var(--green);
+    border-color: var(--primary);
   }
   .sizes button {
     gap: 4px;
@@ -312,7 +309,7 @@
     margin-top: 8px;
     font-weight: 500;
     background: white;
-    outline-color: var(--green);
+    outline-color: var(--primary);
   }
   select {
     appearance: none;
@@ -325,7 +322,7 @@
     pointer-events: none;
   }
   input[type="checkbox"] {
-    accent-color: var(--green);
+    accent-color: var(--primary);
     vertical-align: middle;
     width: 18px;
     height: 18px;
@@ -347,7 +344,7 @@
     box-shadow: inset 0 0 0 1px #0001;
   }
   .color[aria-pressed="true"]::before {
-    outline: 2px solid var(--green);
+    outline: 2px solid var(--primary);
     outline-offset: 3px;
   }
   .color:hover::before {
@@ -387,7 +384,7 @@
     font-size: 28px;
   }
   .savings {
-    color: var(--green);
+    color: var(--primary);
     font-size: 13px;
     font-weight: 700;
     margin-top: 6px;
@@ -400,8 +397,8 @@
     text-align: left;
     border: 1px solid var(--line);
     border-radius: 14px;
-    background: #edf4ec;
-    color: var(--green);
+    background: var(--surface);
+    color: var(--primary);
     font-size: 13px;
     line-height: 1.5;
   }
@@ -416,15 +413,15 @@
     text-underline-offset: 3px;
   }
   .cta {
-    background: var(--green);
-    border-radius: 28px;
+    background: var(--primary);
+    border-radius: 12px;
     color: white;
     font-size: 16px;
     min-height: 52px;
     padding: 0 15px;
   }
   .cta:hover {
-    background: #314b37;
+    background: #37373d;
     color: white;
   }
   .totals .cta {
@@ -432,8 +429,8 @@
   }
   .discount,
   .notice {
-    background: #edf4ec;
-    color: var(--green);
+    background: var(--surface);
+    color: var(--primary);
     padding: 6px 10px;
     border-radius: 10px;
     font-size: 12px;
@@ -522,7 +519,7 @@
     .summary strong {
       width: 100%;
       font-size: 16px;
-      color: var(--green);
+      color: var(--primary);
     }
     .step {
       min-height: 308px;
@@ -659,7 +656,7 @@
     }
     .currentSize {
       display: block;
-      color: var(--green);
+      color: var(--primary);
       font-weight: 700;
       font-size: 12px;
     }

@@ -1,20 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #fcfbf6;
+  --color-background: #f7f7f8;
   --color-card: #fff;
-  --color-primary: #294738;
-  --color-primary-foreground: #fffdf4;
-  --color-muted: #f1f2eb;
-  --color-muted-foreground: #566259;
-  --font-serif: Georgia, "Times New Roman", serif;
+  --color-primary: #161619;
+  --color-primary-foreground: #fff;
+  --color-muted: #eeeef1;
+  --color-muted-foreground: #60606a;
   --font-sans: "Segoe UI", "Trebuchet MS", sans-serif;
 }
 
 @layer base {
-  * { border-color: #d2dacf; }
-  body { background: var(--color-background); color: #202f27; }
-  :focus-visible { outline: 3px solid #bc7738; outline-offset: 3px; }
+  * { border-color: #dedee4; }
+  body { background: var(--color-background); color: var(--color-primary); }
+  :focus-visible { outline: 3px solid #e85a23; outline-offset: 3px; }
   button, summary { cursor:pointer; }
   button:disabled { cursor:wait; opacity:0.6; }
 }
@@ -23,7 +22,8 @@
   display:grid;
   min-height:100svh;
   grid-template-columns: minmax(0, 1fr) minmax(480px, 1fr);
-  background: radial-gradient(ellipse at 90% 90%, #f0e9db, transparent 60%);
+  background: white;
+  padding: 16px;
 }
 .cover {
   display:flex;
@@ -34,7 +34,8 @@
   overflow:hidden;
   padding:clamp(32px,5vw,90px);
   color:var(--color-primary-foreground);
-  background:radial-gradient(ellipse at 70% 40%, #41624e, #1d382b);
+  border-radius:24px;
+  background:radial-gradient(ellipse at 30% 25%, #242429, #0c0c0f);
 }
 .relief {
   position:absolute;
@@ -43,7 +44,6 @@
   top:50%;
   left:50%;
   transform:translate(-50%,-50%);
-  color:#e1c598;
   stroke-width:1.35;
 }
 @media(max-width:760px){

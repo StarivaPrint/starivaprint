@@ -9,6 +9,7 @@ import {
   BreadcrumbSeparator,
   Separator,
   SidebarTrigger,
+  ThemeToggle,
 } from "@acme/ui";
 
 interface SiteHeaderProps {
@@ -17,7 +18,7 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ title = "Документы" }: SiteHeaderProps) {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+    <header className="flex h-16 shrink-0 items-center justify-between border-b pr-5">
       <div className="flex items-center gap-2 px-4">
         <SidebarTrigger className="-ml-1" />
         <Separator
@@ -27,7 +28,7 @@ export function SiteHeader({ title = "Документы" }: SiteHeaderProps) {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink href="#">Панель управления</BreadcrumbLink>
+              <BreadcrumbLink href="/">Панель управления</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem>
@@ -36,6 +37,7 @@ export function SiteHeader({ title = "Документы" }: SiteHeaderProps) {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
+      <ThemeToggle />
     </header>
   );
 }

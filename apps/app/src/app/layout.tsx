@@ -1,5 +1,5 @@
 import { APP_CONFIG } from "@acme/config";
-import { cn, ThemeProvider, ThemeToggle, Toaster } from "@acme/ui";
+import { cn, ThemeProvider, Toaster } from "@acme/ui";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -8,7 +8,7 @@ import { ORPCReactProvider } from "~/orpc/react";
 
 import "~/app/styles.css";
 
-const description = `Личный кабинет ${APP_CONFIG.name}. Управление профилем и настройками безопасности.`;
+const description = `Кабинет ${APP_CONFIG.name} для бизнеса. Заказывайте тиражи, согласовывайте стоимость и следите за производством.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 };
 
 const geistSans = Geist({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-sans",
 });
 const geistMono = Geist_Mono({
@@ -53,9 +53,6 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       >
         <ThemeProvider>
           <ORPCReactProvider>{props.children}</ORPCReactProvider>
-          <div className="absolute right-4 bottom-4">
-            <ThemeToggle />
-          </div>
           <Toaster />
         </ThemeProvider>
         <Analytics />

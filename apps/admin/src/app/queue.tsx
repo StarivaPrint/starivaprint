@@ -52,7 +52,7 @@ export function Queue({
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-4xl">Производство</h1>
+        <h1 className="font-semibold tracking-tight text-4xl">Производство</h1>
         <select
           className="max-w-full rounded-xl border bg-card px-4 py-3"
           value={machine}
