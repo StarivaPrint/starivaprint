@@ -1,4 +1,5 @@
 .track-page {
+  --track-accent-text: #b43b10;
   min-height: 100vh;
   background:
     radial-gradient(1100px 500px at 85% -10%, #405c4612, transparent 60%),
@@ -58,7 +59,7 @@
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--track-accent-text);
   margin: 0 0 8px;
 }
 .track-hero h1 {
@@ -215,9 +216,6 @@
   font-size: 12px;
   color: var(--muted-ink);
 }
-.track-flow li[data-state="next"] {
-  opacity: 0.55;
-}
 
 .track-cancelled {
   display: flex;
@@ -281,7 +279,7 @@
 .edit-link {
   font-size: 13px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--track-accent-text);
   gap: 5px;
   justify-content: flex-start;
 }

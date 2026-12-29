@@ -1,6 +1,6 @@
 import { test } from "bun:test";
 import assert from "node:assert/strict";
-import type { StoredOrder } from "@acme/orders";
+import type { Invoice, StoredOrder } from "@acme/orders";
 import { initial } from "@acme/orders";
 import { progress, trackPayload } from "./track";
 
@@ -55,24 +55,27 @@ test("Этапы производства выстраиваются в шкал
 });
 
 test("Статус оплаты и B2B-запрос попадают в карточку заказа", () => {
-  const payload = trackPayload(
-    order({
-      business: { company: "ООО Ромашка", quantity: 500 },
-      record: {
-        ...initial,
-        stage: "Новая",
-        invoice: {
-          key: "0f0f0f0f-1234-4abc-8def-000000000001",
-          created: "2026-01-10T12:00:00.000Z",
-          shop: "test",
-          returnUrl: "https://example.org/back",
-          goods: 100,
-          shipping: 0,
-          status: "succeeded",
+  const invoice: Invoice = {
+    key: "0f0f0f0f-1234-4abc-8def-000000000001",
+    created: "2026-01-10T12:00:00.000Z",
+    shop: "test",
+    returnUrl: "https://example.org/back",
+    goods: 100,
+    shipping: 0,
+    status: "succeeded",
+  };
+  for (const sandbox of [undefined, false, true]) {
+    const payload = trackPayload(
+      order({
+        business: { company: "ООО Ромашка", quantity: 500 },
+        record: {
+          ...initial,
+          invoice: { ...invoice, test: sandbox },
         },
-      },
-    }),
-  );
-  assert.equal(payload.payment, "succeeded");
-  assert.equal(payload.business?.company, "ООО Ромашка");
+      }),
+    );
+    assert.equal(payload.payment, "succeeded");
+    assert.equal(payload.paymentTest, sandbox || undefined);
+    assert.equal(payload.business?.company, "ООО Ромашка");
+  }
 });

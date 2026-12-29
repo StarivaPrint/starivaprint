@@ -24,10 +24,11 @@ const steps = [
   { label: "Выдано", hint: "Заказ у вас", icon: PackageOpen },
 ];
 
-const paymentLabel: Record<string, string> = {
+const PAYMENT_LABEL: Record<NonNullable<TrackPayload["payment"]>, string> = {
   creating: "Ожидает оплаты",
   pending: "Ожидает оплаты",
   succeeded: "Оплачен",
+  canceled: "Платёж отменён",
 };
 
 function editLink(input: unknown) {
@@ -37,11 +38,12 @@ function editLink(input: unknown) {
   return hash ? "/" + hash : undefined;
 }
 
-const date = (iso: string) =>
+const date = (iso: string, timeZone?: "UTC") =>
   new Date(iso).toLocaleDateString("ru-RU", {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone,
   });
 
 type State =
@@ -97,6 +99,7 @@ export function Tracking({ id }: { id: string }) {
   const updated = state.kind === "ready" ? state.updated : undefined;
   const step = order ? progress(order.stage) : 0;
   const cancelled = order?.stage === "Отменена";
+  const paid = order?.payment === "succeeded" && !order.paymentTest;
 
   return (
     <div className="track-wrap">
@@ -147,15 +150,15 @@ export function Tracking({ id }: { id: string }) {
               </h1>
               <div className="track-chips">
                 {order.due && !cancelled && step < 3 && (
-                  <span className="chip">Готовность до {date(order.due)}</span>
+                  <span className="chip">
+                    Готовность до {date(order.due, "UTC")}
+                  </span>
                 )}
-                {order.payment && paymentLabel[order.payment] && (
-                  <span
-                    className={
-                      order.payment === "succeeded" ? "chip paid" : "chip"
-                    }
-                  >
-                    {paymentLabel[order.payment]}
+                {order.payment && (
+                  <span className={paid ? "chip paid" : "chip"}>
+                    {order.payment === "succeeded" && order.paymentTest
+                      ? "Тестовый платёж выполнен"
+                      : PAYMENT_LABEL[order.payment]}
                   </span>
                 )}
                 <button
@@ -282,11 +285,13 @@ export function Tracking({ id }: { id: string }) {
               <p className="track-b2b">
                 {order.business.company} · {order.business.quantity} шт.
                 {order.business.requestedDate &&
-                  ` · желаемая дата ${date(order.business.requestedDate)}`}
+                  ` · желаемая дата ${date(order.business.requestedDate, "UTC")}`}
               </p>
-              <p className="track-note-inline">
-                Мы готовим расчёт и свяжемся с вами.
-              </p>
+              {order.stage === "Новая" && (
+                <p className="track-note-inline">
+                  Мы готовим расчёт и свяжемся с вами.
+                </p>
+              )}
             </section>
           )}
 
