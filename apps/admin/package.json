@@ -16,6 +16,7 @@
     "@starivaprint/db": "workspace:*",
     "@starivaprint/jobs": "workspace:*",
     "@starivaprint/orders": "workspace:*",
+    "@starivaprint/products": "workspace:*",
     "@starivaprint/storage": "workspace:*",
     "@t3-oss/env-nextjs": "0.13.11",
     "next": "16.5.3",

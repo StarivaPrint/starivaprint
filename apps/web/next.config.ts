@@ -9,6 +9,7 @@ const config: NextConfig = {
   transpilePackages: [
     "@starivaprint/catalog",
     "@starivaprint/orders",
+    "@starivaprint/products",
     "@starivaprint/web-api",
   ],
   /** `Link href` / `router.push` are checked against the app's routes. */

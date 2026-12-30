@@ -49,6 +49,12 @@ CI fails if `src/schema` has changes with no committed migration.
 ## Layout
 
 ```
+apps/web            Public storefront (port 3101) — configurator, cart, orders.
+                    Custom CSS (no tailwind/shadcn), direct DB access via
+                    @starivaprint/catalog + @starivaprint/orders, not oRPC.
+apps/admin          Workshop admin (port 3002) — orders, finance, inventory,
+                    catalog editors. Server actions + getOwner() auth
+                    (WORKSHOP_ADMIN_EMAILS), direct DB access, no oRPC.
 apps/app            Next.js 16 App Router (RSC). Serves the API itself.
   src/app/api/orpc  oRPC HTTP handler    src/app/api/auth  Better Auth handler
   src/orpc/server.ts  RSC caller `api` (server-only)
@@ -61,6 +67,12 @@ packages/db         Drizzle schema, env-aware client (node-postgres / Neon HTTP)
 packages/emails     React Email templates + send (Yandex Postbox → Resend)
 packages/storage    Object storage — Yandex Cloud (primary), S3/MinIO fallback
 packages/jobs       Hatchet tasks + worker (background jobs, emails)
+packages/catalog    Handmade-listings catalog (position-based, single photo)
+                    shared by apps/web + apps/admin
+packages/orders     shop_orders store: createOrder/readOrder, production
+                    records, notification claim/finish
+packages/products   Ozon-migrated catalog: products/images/categories tables,
+                    Seller API client + sync (see apps/admin «Ozon» section)
 packages/ui         shadcn/ui components (Base UI), `cn`
 packages/validators shared Zod form schemas (+ bun:test tests)
 tooling/*           shared tsconfig, tailwind theme, GitHub Action setup
@@ -157,7 +169,13 @@ and run `tsc` by hand, build them first.
   v2 docs: https://orpc.dev. `RPCLink` takes `origin` + path-only `url`, and
   `RPCHandler` rejects GET by default. v1 clients can't talk to a v2 server.
 - `README.md` mentions `apps/app-server` and `apps/docs`; they are not in this
-  repo. `CONTRIBUTING.md` still says tRPC in places — the API is oRPC.
+  repo.
+- The production Neon database is only reachable over HTTPS from some
+  networks (TCP 5432 gets reset mid-handshake); `bun db:migrate` may fail
+  locally with ECONNRESET while working fine from CI/servers.
+- Migrations bookkeeping in the shared Neon database was realigned in
+  December 2026 — all entries 0000–0007 are recorded, so plain
+  `bun db:migrate` picks up only newer migrations. `CONTRIBUTING.md` still says tRPC in places — the API is oRPC.
 - Windows dev machine is common here: prefer cross-platform scripts (Bun/TS)
   over bash-only one-liners in package scripts and hooks.
 - Bun uses the **isolated** linker (`bunfig.toml`): a package can only import

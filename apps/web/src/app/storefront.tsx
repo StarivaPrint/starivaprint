@@ -535,11 +535,18 @@ export default function Storefront() {
     if (n) return browseCategory([0, 0, 3, 2, 1][n]!);
     document.getElementById("design")?.scrollIntoView();
   }
-  const nav = links.map((l, n) => (
+  const nav: ReactNode[] = links.map((l, n) => (
     <button type="button" key={l} onClick={() => navigate(n)}>
       {l}
     </button>
   ));
+  nav.splice(
+    2,
+    0,
+    <Link key="shop-catalog" href="/catalog">
+      Готовые изделия
+    </Link>,
+  );
   function viewProduct(id: number) {
     setView({ id, back: modal });
     open("Об изделии");
