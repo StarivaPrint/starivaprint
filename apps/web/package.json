@@ -24,6 +24,7 @@
     "@orpc/tanstack-query": "2.0.0-beta.55",
     "@starivaprint/catalog": "workspace:*",
     "@starivaprint/orders": "workspace:*",
+    "@starivaprint/products": "workspace:*",
     "@starivaprint/storage": "workspace:*",
     "@starivaprint/web-api": "workspace:*",
     "@t3-oss/env-nextjs": "0.13.11",

@@ -21,6 +21,7 @@
         "@starivaprint/db": "workspace:*",
         "@starivaprint/jobs": "workspace:*",
         "@starivaprint/orders": "workspace:*",
+        "@starivaprint/products": "workspace:*",
         "@starivaprint/storage": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "next": "16.5.3",
@@ -102,6 +103,10 @@
         "@orpc/tanstack-query": "2.0.0-beta.55",
         "@starivaprint/catalog": "workspace:*",
         "@starivaprint/orders": "workspace:*",
+<<<<<<< HEAD
+=======
+        "@starivaprint/products": "workspace:*",
+>>>>>>> 54b7d3ac2a06c61eea6548c997708cf550ac0265
         "@starivaprint/storage": "workspace:*",
         "@starivaprint/web-api": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
@@ -256,6 +261,20 @@
       "name": "@starivaprint/orders",
       "dependencies": {
         "@starivaprint/db": "workspace:*",
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@starivaprint/tsconfig": "workspace:*",
+        "@types/node": "26.6.12",
+        "typescript": "7.1.2",
+      },
+    },
+    "packages/products": {
+      "name": "@starivaprint/products",
+      "dependencies": {
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -1077,6 +1096,11 @@
 
     "@starivaprint/orders": ["@starivaprint/orders@workspace:packages/orders"],
 
+<<<<<<< HEAD
+=======
+    "@starivaprint/products": ["@starivaprint/products@workspace:packages/products"],
+
+>>>>>>> 54b7d3ac2a06c61eea6548c997708cf550ac0265
     "@starivaprint/storage": ["@starivaprint/storage@workspace:packages/storage"],
 
     "@starivaprint/tailwind-config": ["@starivaprint/tailwind-config@workspace:tooling/tailwind"],

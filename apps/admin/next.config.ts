@@ -12,6 +12,7 @@ const config: NextConfig = {
     "@starivaprint/catalog",
     "@starivaprint/jobs",
     "@starivaprint/orders",
+    "@starivaprint/products",
   ],
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {

@@ -26,7 +26,6 @@ async function AccountFormWithData() {
     <AccountForm
       initialData={{
         name: user?.name || "",
-        language: user?.language || "ru",
       }}
     />
   );

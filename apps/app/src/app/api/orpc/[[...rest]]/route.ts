@@ -36,8 +36,9 @@ async function handleRequest(request: Request) {
   return response ?? new Response("Not found", { status: 404 });
 }
 
-export const HEAD = handleRequest;
-export const GET = handleRequest;
+// RPCHandler only accepts POST/PUT/PATCH/DELETE by default; GET and HEAD are
+// treated as unmatched (and enabling them is unsafe with cookie-based auth),
+// so they are not exported here.
 export const POST = handleRequest;
 export const PUT = handleRequest;
 export const PATCH = handleRequest;

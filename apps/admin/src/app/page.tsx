@@ -4,6 +4,8 @@ import { getOwner } from "~/auth";
 import { env } from "~/env";
 import { CatalogEditor } from "./catalog-editor";
 import { Login, Logout } from "./login";
+import { Ozon } from "./ozon";
+import { Products } from "./products";
 import { Workshop } from "./workshop";
 
 function Brand() {
@@ -62,6 +64,8 @@ const sections = [
   ["orders", "Заказы"],
   ["business", "B2B"],
   ["catalog", "Каталог"],
+  ["products", "Товары"],
+  ["ozon", "Ozon"],
   ["queue", "Производство"],
   ["clients", "Клиенты"],
   ["finance", "Финансы"],
@@ -73,6 +77,7 @@ type PageProps = {
     section?: string | string[];
     order?: string | string[];
     price?: string | string[];
+    product?: string | string[];
   }>;
 };
 
@@ -99,7 +104,7 @@ async function Panel({ searchParams }: PageProps) {
         </div>
       </main>
     );
-  const { section: requested, order, price } = await searchParams;
+  const { section: requested, order, price, product } = await searchParams;
   const suggestion =
     typeof price === "string" &&
     /^[1-9]\d{0,8}$/.test(price) &&
@@ -133,6 +138,12 @@ async function Panel({ searchParams }: PageProps) {
       </nav>
       {active === "catalog" ? (
         <CatalogEditor catalog={await readCatalog()} suggestion={suggestion} />
+      ) : active === "products" ? (
+        <Products
+          productKey={typeof product === "string" ? product : undefined}
+        />
+      ) : active === "ozon" ? (
+        <Ozon />
       ) : (
         <Workshop
           section={active}
