@@ -52,7 +52,7 @@ function extrude(masks: Masks, raised: boolean) {
   const shapes = polygons.coordinates.flatMap(([outline, ...holes]) => {
     if (!outline) return [];
     const shape = new Shape(ring(outline));
-    shape.holes = holes.map((hole) => new Path(ring(hole)));
+    for (const hole of holes) shape.holes.push(new Path(ring(hole)));
     return [shape];
   });
   const bevel = raised ? 0.38 : 1.1;
