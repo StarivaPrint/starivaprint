@@ -14,6 +14,7 @@ export const byId = adminProcedure
   .handler(async ({ context, input, errors }) => {
     const found = await context.db.query.user.findFirst({
       where: eq(user.id, input.id),
+      columns: { language: false },
     });
 
     if (!found) {

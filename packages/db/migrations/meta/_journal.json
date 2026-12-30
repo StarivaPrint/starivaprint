@@ -50,6 +50,13 @@
       "when": 1798522313672,
       "tag": "0006_shop_catalog_workshop",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798612920875,
+      "tag": "0007_ozon_products",
+      "breakpoints": true
     }
   ]
 }

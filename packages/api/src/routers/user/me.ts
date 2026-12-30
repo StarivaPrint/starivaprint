@@ -8,5 +8,6 @@ import { protectedProcedure } from "../../orpc";
 export const me = protectedProcedure.handler(async ({ context }) => {
   return context.db.query.user.findFirst({
     where: eq(user.id, context.session.user.id),
+    columns: { language: false },
   });
 });

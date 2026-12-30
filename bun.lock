@@ -21,6 +21,7 @@
         "@starivaprint/db": "workspace:*",
         "@starivaprint/jobs": "workspace:*",
         "@starivaprint/orders": "workspace:*",
+        "@starivaprint/products": "workspace:*",
         "@starivaprint/storage": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "next": "16.5.3",
@@ -45,13 +46,6 @@
     "apps/app": {
       "name": "@starivaprint/app",
       "dependencies": {
-        "@starivaprint/api": "workspace:*",
-        "@starivaprint/auth": "workspace:*",
-        "@starivaprint/config": "workspace:*",
-        "@starivaprint/db": "workspace:*",
-        "@starivaprint/jobs": "workspace:*",
-        "@starivaprint/ui": "workspace:*",
-        "@starivaprint/validators": "workspace:*",
         "@hookform/resolvers": "^7.1.0",
         "@opentelemetry/api": "1.10.0",
         "@opentelemetry/instrumentation": "0.303.0",
@@ -60,6 +54,13 @@
         "@orpc/opentelemetry": "2.0.0-beta.55",
         "@orpc/server": "2.0.0-beta.55",
         "@orpc/tanstack-query": "2.0.0-beta.55",
+        "@starivaprint/api": "workspace:*",
+        "@starivaprint/auth": "workspace:*",
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/jobs": "workspace:*",
+        "@starivaprint/ui": "workspace:*",
+        "@starivaprint/validators": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "@tabler/icons-react": "^3.64.0",
         "@tanstack/react-query": "^5.109.0",
@@ -76,9 +77,9 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
+        "@playwright/test": "1.66.1",
         "@starivaprint/tailwind-config": "workspace:*",
         "@starivaprint/tsconfig": "workspace:*",
-        "@playwright/test": "1.66.1",
         "@tailwindcss/postcss": "4.3.5",
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",
@@ -92,10 +93,6 @@
     "apps/web": {
       "name": "@starivaprint/web",
       "dependencies": {
-        "@starivaprint/catalog": "workspace:*",
-        "@starivaprint/orders": "workspace:*",
-        "@starivaprint/storage": "workspace:*",
-        "@starivaprint/web-api": "workspace:*",
         "@fontsource/caveat": "^6.0.1",
         "@fontsource/montserrat": "^6.0.1",
         "@fontsource/pacifico": "^6.0.1",
@@ -104,6 +101,11 @@
         "@orpc/client": "2.0.0-beta.55",
         "@orpc/server": "2.0.0-beta.55",
         "@orpc/tanstack-query": "2.0.0-beta.55",
+        "@starivaprint/catalog": "workspace:*",
+        "@starivaprint/orders": "workspace:*",
+        "@starivaprint/products": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
+        "@starivaprint/web-api": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "@tanstack/react-query": "^5.109.0",
         "d3-contour": "4",
@@ -132,12 +134,12 @@
     "packages/api": {
       "name": "@starivaprint/api",
       "dependencies": {
+        "@orpc/server": "2.0.0-beta.55",
         "@starivaprint/auth": "workspace:*",
         "@starivaprint/config": "workspace:*",
         "@starivaprint/db": "workspace:*",
         "@starivaprint/storage": "workspace:*",
         "@starivaprint/validators": "workspace:*",
-        "@orpc/server": "2.0.0-beta.55",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -155,8 +157,8 @@
         "better-auth": "1.7.32",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@better-auth/cli": "1.4.21",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
@@ -184,8 +186,8 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@opentelemetry/context-async-hooks": "3.2.0",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "tsdown": "0.23.13",
@@ -195,8 +197,8 @@
     "packages/db": {
       "name": "@starivaprint/db",
       "dependencies": {
-        "@starivaprint/config": "workspace:*",
         "@neondatabase/serverless": "^1.2.2",
+        "@starivaprint/config": "workspace:*",
         "drizzle-orm": "0.45.4",
         "drizzle-zod": "0.8.3",
         "pg": "^8.23.1",
@@ -204,8 +206,8 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@electric-sql/pglite": "^0.6.4",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "@types/pg": "^8.23.1",
@@ -218,10 +220,10 @@
       "name": "@starivaprint/emails",
       "version": "1.0.0",
       "dependencies": {
-        "@starivaprint/config": "workspace:*",
         "@aws-sdk/client-sesv2": "3.1197.0",
         "@radix-ui/colors": "3.0.0",
         "@react-email/components": "1.0.12",
+        "@starivaprint/config": "workspace:*",
         "nodemailer": "^11.4.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -229,8 +231,8 @@
         "resend": "^6.51.2",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@react-email/preview-server": "5.2.10",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/node": "26.6.12",
         "@types/nodemailer": "^8.0.2",
         "@types/react": "19.3.4",
@@ -242,9 +244,9 @@
     "packages/jobs": {
       "name": "@starivaprint/jobs",
       "dependencies": {
+        "@hatchet-dev/typescript-sdk": "1.53.1",
         "@starivaprint/config": "workspace:*",
         "@starivaprint/emails": "workspace:*",
-        "@hatchet-dev/typescript-sdk": "1.53.1",
       },
       "devDependencies": {
         "@starivaprint/tsconfig": "workspace:*",
@@ -264,13 +266,27 @@
         "typescript": "7.1.2",
       },
     },
+    "packages/products": {
+      "name": "@starivaprint/products",
+      "dependencies": {
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@starivaprint/tsconfig": "workspace:*",
+        "@types/node": "26.6.12",
+        "typescript": "7.1.2",
+      },
+    },
     "packages/storage": {
       "name": "@starivaprint/storage",
       "version": "0.1.0",
       "dependencies": {
-        "@starivaprint/config": "workspace:*",
         "@aws-sdk/client-s3": "3.1197.0",
         "@aws-sdk/s3-request-presigner": "3.1197.0",
+        "@starivaprint/config": "workspace:*",
       },
       "devDependencies": {
         "@starivaprint/tsconfig": "workspace:*",
@@ -355,42 +371,6 @@
     },
   },
   "packages": {
-    "@starivaprint/admin": ["@starivaprint/admin@workspace:apps/admin"],
-
-    "@starivaprint/api": ["@starivaprint/api@workspace:packages/api"],
-
-    "@starivaprint/app": ["@starivaprint/app@workspace:apps/app"],
-
-    "@starivaprint/auth": ["@starivaprint/auth@workspace:packages/auth"],
-
-    "@starivaprint/catalog": ["@starivaprint/catalog@workspace:packages/catalog"],
-
-    "@starivaprint/config": ["@starivaprint/config@workspace:packages/config"],
-
-    "@starivaprint/db": ["@starivaprint/db@workspace:packages/db"],
-
-    "@starivaprint/emails": ["@starivaprint/emails@workspace:packages/emails"],
-
-    "@starivaprint/github": ["@starivaprint/github@workspace:tooling/github"],
-
-    "@starivaprint/jobs": ["@starivaprint/jobs@workspace:packages/jobs"],
-
-    "@starivaprint/orders": ["@starivaprint/orders@workspace:packages/orders"],
-
-    "@starivaprint/storage": ["@starivaprint/storage@workspace:packages/storage"],
-
-    "@starivaprint/tailwind-config": ["@starivaprint/tailwind-config@workspace:tooling/tailwind"],
-
-    "@starivaprint/tsconfig": ["@starivaprint/tsconfig@workspace:tooling/typescript"],
-
-    "@starivaprint/ui": ["@starivaprint/ui@workspace:packages/ui"],
-
-    "@starivaprint/validators": ["@starivaprint/validators@workspace:packages/validators"],
-
-    "@starivaprint/web": ["@starivaprint/web@workspace:apps/web"],
-
-    "@starivaprint/web-api": ["@starivaprint/web-api@workspace:packages/web-api"],
-
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
 
     "@aws-sdk/checksums": ["@aws-sdk/checksums@3.1003.1", "", { "dependencies": { "@aws-sdk/core": "^3.982.3", "@aws-sdk/types": "^3.975.3", "@smithy/core": "^3.44.0", "@smithy/types": "^4.22.0", "tslib": "^2.6.2" } }, "sha512-FOQsfz1EBR4ridNAYCPWoDKIjQ50gBw08HApYozqp6c9ZeBBjS9ZXGapxKhXZ+sDrB7npbI3tIXIAq4tSrt2Cg=="],
@@ -1090,6 +1070,44 @@
     "@standard-server/peer": ["@standard-server/peer@0.16.0", "", { "dependencies": { "@standard-server/core": "0.16.0", "@standard-server/shared": "0.16.0" } }, "sha512-EGUuLbTpa4XvRRqoncpuv09q1t02TMplejN8qGEAVvm+AmdjjAfZz5NqLifKcw+PCwxnoBVb/HOKKDDbOCfN1w=="],
 
     "@standard-server/shared": ["@standard-server/shared@0.16.0", "", {}, "sha512-biBTEcL1dbAOW8ou5DorzWNPmMZyXmu9CpxHd724RbrKvqo91fpzrJrS8QoyGUIr7hbgR8xHqejL6GYM6za6Dw=="],
+
+    "@starivaprint/admin": ["@starivaprint/admin@workspace:apps/admin"],
+
+    "@starivaprint/api": ["@starivaprint/api@workspace:packages/api"],
+
+    "@starivaprint/app": ["@starivaprint/app@workspace:apps/app"],
+
+    "@starivaprint/auth": ["@starivaprint/auth@workspace:packages/auth"],
+
+    "@starivaprint/catalog": ["@starivaprint/catalog@workspace:packages/catalog"],
+
+    "@starivaprint/config": ["@starivaprint/config@workspace:packages/config"],
+
+    "@starivaprint/db": ["@starivaprint/db@workspace:packages/db"],
+
+    "@starivaprint/emails": ["@starivaprint/emails@workspace:packages/emails"],
+
+    "@starivaprint/github": ["@starivaprint/github@workspace:tooling/github"],
+
+    "@starivaprint/jobs": ["@starivaprint/jobs@workspace:packages/jobs"],
+
+    "@starivaprint/orders": ["@starivaprint/orders@workspace:packages/orders"],
+
+    "@starivaprint/products": ["@starivaprint/products@workspace:packages/products"],
+
+    "@starivaprint/storage": ["@starivaprint/storage@workspace:packages/storage"],
+
+    "@starivaprint/tailwind-config": ["@starivaprint/tailwind-config@workspace:tooling/tailwind"],
+
+    "@starivaprint/tsconfig": ["@starivaprint/tsconfig@workspace:tooling/typescript"],
+
+    "@starivaprint/ui": ["@starivaprint/ui@workspace:packages/ui"],
+
+    "@starivaprint/validators": ["@starivaprint/validators@workspace:packages/validators"],
+
+    "@starivaprint/web": ["@starivaprint/web@workspace:apps/web"],
+
+    "@starivaprint/web-api": ["@starivaprint/web-api@workspace:packages/web-api"],
 
     "@swc/helpers": ["@swc/helpers@0.5.24", "", {}, "sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg=="],
 

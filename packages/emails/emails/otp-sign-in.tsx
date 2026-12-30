@@ -1,18 +1,7 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Link,
-  Preview,
-  Tailwind,
-  Text,
-} from "@react-email/components";
-import { APP_CONFIG, env } from "@starivaprint/config";
+import { Section, Text } from "@react-email/components";
+import { APP_CONFIG } from "@starivaprint/config";
 
-import { emailTailwindConfig } from "../tailwind";
+import { EmailLayout } from "./components/email-layout";
 
 export default function OtpSignInEmail({
   otp = "123456",
@@ -21,46 +10,38 @@ export default function OtpSignInEmail({
   otp: string;
   isSignUp?: boolean;
 }) {
-  const action = isSignUp ? "Регистрация" : "Вход";
   const actionGenitive = isSignUp ? "регистрации" : "входа";
+  const actionAccusative = isSignUp ? "регистрацию" : "вход";
 
   return (
-    <Html lang="ru">
-      <Head />
-      <Preview>{`Ваш код для ${actionGenitive} - ${APP_CONFIG.shortName}`}</Preview>
-      <Tailwind config={emailTailwindConfig}>
-        <Body className="mx-auto my-auto bg-white font-sans">
-          <Container className="mx-auto my-[40px] w-[465px] rounded border border-solid border-[#eaeaea] p-[20px]">
-            <Heading className="mx-0 my-[30px] p-0 text-center text-[24px] font-normal text-black">
-              {action} в{" "}
-              <Link href={env.APP_URL} className="text-black">
-                <strong>{APP_CONFIG.shortName}</strong>
-              </Link>
-            </Heading>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Здравствуйте!
-            </Text>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Ваш одноразовый код для {actionGenitive}:
-            </Text>
-            <Text className="my-[20px] text-center text-[24px] font-bold">
-              {otp}
-            </Text>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Введите этот код, чтобы завершить процесс {actionGenitive}. Код
-              действителен в течение 10 минут.
-            </Text>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Если вы не запрашивали этот код, просто проигнорируйте это письмо.
-            </Text>
-            <Hr className="mx-0 my-[26px] w-full border border-solid border-[#eaeaea]" />
-            <Text className="text-[12px] leading-[24px] text-[#666666]">
-              Это автоматическое сообщение от {APP_CONFIG.shortName}.
-              Пожалуйста, не отвечайте на него.
-            </Text>
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+    <EmailLayout
+      preview={`Ваш код для ${actionGenitive} — ${APP_CONFIG.shortName}`}
+      eyebrow={isSignUp ? "Подтверждение почты" : "Быстрый вход"}
+      title={isSignUp ? "Завершите регистрацию" : "Ваш код уже здесь"}
+      footerNote="Если вы не запрашивали этот код, просто проигнорируйте письмо — никаких действий не требуется."
+    >
+      <Text className="m-0 text-[15px] leading-[24px] text-[#56565f]">
+        {`Здравствуйте! Введите одноразовый код, чтобы безопасно завершить ${actionAccusative}. Никому не передавайте его — даже сотрудникам поддержки.`}
+      </Text>
+
+      <Section className="my-[26px] rounded-[22px] bg-[#161619] px-[24px] py-[24px] text-center">
+        <Text className="m-0 text-[11px] font-extrabold uppercase leading-[15px] tracking-[2px] text-[#aaaab2]">
+          Одноразовый код
+        </Text>
+        <Text className="mb-0 mt-[12px] text-center text-[36px] font-extrabold leading-[42px] tracking-[8px] text-white">
+          {otp}
+        </Text>
+        <Text className="m-0 mt-[16px] inline-block rounded-full bg-[#26262c] px-[12px] py-[5px] text-[12px] font-bold leading-[16px] text-[#f4f4f6]">
+          Действует 10 минут
+        </Text>
+      </Section>
+
+      <Section className="rounded-[18px] bg-[#fff8f4] px-[18px] py-[15px]">
+        <Text className="m-0 text-[13px] leading-[20px] text-[#7b4a32]">
+          Код можно ввести только в окне, которое вы уже открыли. Если оно
+          закрыто, запросите новый код на сайте.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
