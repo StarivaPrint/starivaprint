@@ -1,20 +1,8 @@
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Link,
-  Preview,
-  Section,
-  Tailwind,
-  Text,
-} from "@react-email/components";
+import { Link, Section, Text } from "@react-email/components";
 import { APP_CONFIG, env } from "@starivaprint/config";
 
-import { emailTailwindConfig } from "../tailwind";
+import { EmailLayout } from "./components/email-layout";
+import { EmailButton } from "./components/email-ui";
 
 export default function ResetPasswordEmail({
   resetLink = `${env.APP_URL}/auth/reset-password?token=abc123`,
@@ -22,57 +10,43 @@ export default function ResetPasswordEmail({
   resetLink?: string;
 }) {
   return (
-    <Html lang="ru">
-      <Head />
-      <Preview>Сброс пароля - {APP_CONFIG.shortName}</Preview>
-      <Tailwind config={emailTailwindConfig}>
-        <Body className="mx-auto my-auto bg-white font-sans">
-          <Container className="mx-auto my-[40px] w-[465px] rounded border border-solid border-[#eaeaea] p-[20px]">
-            <Heading className="mx-0 my-[30px] p-0 text-center text-[24px] font-normal text-black">
-              Сброс пароля в{" "}
-              <Link href={env.APP_URL} className="text-black">
-                <strong>{APP_CONFIG.shortName}</strong>
-              </Link>
-            </Heading>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Здравствуйте!
-            </Text>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Мы получили запрос на сброс вашего пароля. Нажмите кнопку ниже,
-              чтобы задать новый пароль:
-            </Text>
-            <Section className="my-[32px] text-center">
-              <Button
-                className="rounded bg-[#000000] px-[20px] py-[12px] text-center text-[14px] font-semibold text-white no-underline"
-                href={resetLink}
-              >
-                Сбросить пароль
-              </Button>
-            </Section>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Или скопируйте и вставьте эту ссылку в браузер:
-            </Text>
-            <Link
-              href={resetLink}
-              className="text-[14px] text-blue-600 no-underline"
-            >
-              {resetLink}
-            </Link>
-            <Text className="text-[14px] leading-[24px] text-black">
-              В целях безопасности ссылка действительна в течение 1 часа.
-            </Text>
-            <Text className="text-[14px] leading-[24px] text-black">
-              Если вы не запрашивали сброс пароля, проигнорируйте это письмо или
-              свяжитесь со службой поддержки, если у вас есть опасения.
-            </Text>
-            <Hr className="mx-0 my-[26px] w-full border border-solid border-[#eaeaea]" />
-            <Text className="text-[12px] leading-[24px] text-[#666666]">
-              Это автоматическое сообщение от {APP_CONFIG.shortName}.
-              Пожалуйста, не отвечайте на него.
-            </Text>
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+    <EmailLayout
+      preview={`Ссылка для сброса пароля — ${APP_CONFIG.shortName}`}
+      eyebrow="Безопасность аккаунта"
+      title="Новый пароль — почти готов"
+      footerNote="Если вы не запрашивали сброс пароля, проигнорируйте письмо: текущий пароль останется прежним."
+    >
+      <Text className="m-0 text-[15px] leading-[24px] text-[#56565f]">
+        Здравствуйте! Мы получили запрос на сброс пароля. Нажмите кнопку ниже и
+        придумайте новый пароль — это займёт меньше минуты.
+      </Text>
+
+      <EmailButton href={resetLink}>Выбрать новый пароль</EmailButton>
+
+      <Section className="my-[24px] rounded-[18px] bg-[#f7f7f9] px-[18px] py-[16px]">
+        <Text className="m-0 text-[12px] font-bold uppercase leading-[16px] tracking-[1px] text-[#8a8a92]">
+          Если кнопка не сработала
+        </Text>
+        <Text className="mb-0 mt-[8px] text-[13px] leading-[20px] text-[#56565f]">
+          Скопируйте ссылку и откройте её в браузере:
+        </Text>
+        <Link
+          href={resetLink}
+          className="break-all text-[13px] font-semibold leading-[20px] text-[#c53b04] no-underline"
+        >
+          {resetLink}
+        </Link>
+      </Section>
+
+      <Section className="mt-[24px] border-l-[4px] border-solid border-[#ff642c] pl-[14px]">
+        <Text className="m-0 text-[14px] font-extrabold leading-[20px] text-[#161619]">
+          Ссылка действует 1 час
+        </Text>
+        <Text className="mb-0 mt-[4px] text-[13px] leading-[20px] text-[#686872]">
+          После этого можно запросить новую ссылку. Для безопасности мы никогда
+          не спрашиваем пароль по email.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
