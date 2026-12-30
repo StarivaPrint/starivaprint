@@ -38,6 +38,18 @@ export type SyncStats = {
   imageErrors: number;
 };
 
+/** Ozon sometimes leaves `images` empty and exposes only `primary_image`. */
+export function ozonImageUrls(
+  item: Pick<OzonInfoItem, "images" | "primary_image">,
+) {
+  const primary = Array.isArray(item.primary_image)
+    ? item.primary_image
+    : item.primary_image
+      ? [item.primary_image]
+      : [];
+  return [...new Set([...primary, ...item.images])].filter(Boolean);
+}
+
 async function downloadImage(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -50,7 +62,7 @@ async function downloadImage(url: string) {
   return { bytes, contentType };
 }
 
-async function syncProductImages(
+export async function syncProductImages(
   database: Database,
   productId: string,
   ozonImages: string[],
@@ -76,46 +88,78 @@ async function syncProductImages(
   for (const image of synced) {
     if (image.sourceUrl && !ozonImages.includes(image.sourceUrl)) {
       await database.delete(productImage).where(eq(productImage.id, image.id));
+      if (!image.storageKey) continue;
       const { deleteObject } = await import("@starivaprint/storage");
       await deleteObject(image.storageKey).catch(() => {});
     }
   }
 
   // Download and attach new ones, keeping the Ozon order.
-  const kept = synced.filter(
+  const current = synced.filter(
     (image) => image.sourceUrl && ozonImages.includes(image.sourceUrl),
   );
   const byUrl = new Map(
-    kept.map((image) => [image.sourceUrl as string, image]),
+    current
+      .filter((image) => image.storageKey)
+      .map((image) => [image.sourceUrl as string, image]),
+  );
+  const referenceByUrl = new Map(
+    current
+      .filter((image) => !image.storageKey)
+      .map((image) => [image.sourceUrl as string, image]),
   );
   const ordered: { id: string; url: string | null }[] = [];
+  let nextPosition =
+    Math.max(-1, ...existing.map((image) => image.position)) + 1;
+
   for (const url of ozonImages) {
     const row = byUrl.get(url);
     if (row) {
       ordered.push({ id: row.id, url });
       continue;
     }
+
+    const reference = referenceByUrl.get(url);
+    let downloaded: Awaited<ReturnType<typeof downloadImage>>;
     try {
-      const { bytes, contentType } = await downloadImage(url);
-      const id = crypto.randomUUID();
-      const ext = contentType.includes("png")
-        ? "png"
-        : contentType.includes("webp")
-          ? "webp"
-          : "jpg";
-      await upload(keyFor(id, ext), bytes, contentType);
-      const rows = await database
-        .insert(productImage)
-        .values({
+      downloaded = await downloadImage(url);
+    } catch (error) {
+      errors++;
+      logger.warn("ozon.sync_image_failed", {
+        productId,
+        url,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      if (reference) ordered.push({ id: reference.id, url });
+      continue;
+    }
+
+    const { bytes, contentType } = downloaded;
+    const id = reference?.id ?? crypto.randomUUID();
+    const ext = contentType.includes("png")
+      ? "png"
+      : contentType.includes("webp")
+        ? "webp"
+        : "jpg";
+    const storageKey = keyFor(id, ext);
+    try {
+      await upload(storageKey, bytes, contentType);
+      if (reference) {
+        await database
+          .update(productImage)
+          .set({ storageKey, contentType })
+          .where(eq(productImage.id, reference.id));
+      } else {
+        await database.insert(productImage).values({
           id,
           productId,
-          storageKey: keyFor(id, ext),
+          storageKey,
           contentType,
           sourceUrl: url,
-          position: 0,
-        })
-        .returning();
-      if (rows[0]) ordered.push({ id: rows[0].id, url });
+          position: nextPosition++,
+        });
+      }
+      ordered.push({ id, url });
       added++;
     } catch (error) {
       errors++;
@@ -124,11 +168,31 @@ async function syncProductImages(
         url,
         error: error instanceof Error ? error.message : String(error),
       });
+      if (reference) {
+        ordered.push({ id: reference.id, url });
+      } else {
+        await database.insert(productImage).values({
+          id,
+          productId,
+          storageKey: "",
+          contentType,
+          sourceUrl: url,
+          position: nextPosition++,
+        });
+        ordered.push({ id, url });
+      }
     }
   }
 
   // Compact positions: Ozon order first, manual uploads after.
   const sequence = [...ordered, ...manual.map((image) => ({ id: image.id }))];
+  const temporaryBase =
+    nextPosition + ozonImages.length + manual.length + sequence.length + 1;
+  for (const [index, entry] of sequence.entries())
+    await database
+      .update(productImage)
+      .set({ position: temporaryBase + index })
+      .where(eq(productImage.id, entry.id));
   for (const [index, entry] of sequence.entries())
     await database
       .update(productImage)
@@ -148,7 +212,14 @@ async function ensureCategory(
     .from(productCategory)
     .where(eq(productCategory.ozonCategoryId, ozonCategoryId))
     .limit(1);
-  if (rows[0]) return rows[0].id;
+  if (rows[0]) {
+    if (rows[0].name !== name)
+      await database
+        .update(productCategory)
+        .set({ name })
+        .where(eq(productCategory.id, rows[0].id));
+    return rows[0].id;
+  }
   const slug = `${slugify(name) || "kategoriya"}-${ozonCategoryId}`;
   const inserted = await database
     .insert(productCategory)
@@ -227,6 +298,14 @@ export async function executeOzonSync(
         item.stocks?.stocks?.reduce((sum, entry) => sum + entry.present, 0) ??
         0;
 
+      const syncedCategoryId = item.description_category_id
+        ? await ensureCategory(
+            database,
+            item.description_category_id,
+            categoryNames.get(item.description_category_id) ??
+              `Категория ${item.description_category_id}`,
+          )
+        : null;
       const existing = await database
         .select()
         .from(product)
@@ -237,16 +316,7 @@ export async function executeOzonSync(
       let productId: string;
       if (row) {
         // Keep the local category assignment and slug; mirror the rest.
-        const categoryId =
-          row.categoryId ??
-          (item.description_category_id
-            ? await ensureCategory(
-                database,
-                item.description_category_id,
-                categoryNames.get(item.description_category_id) ??
-                  `Категория ${item.description_category_id}`,
-              )
-            : null);
+        const categoryId = row.categoryId ?? syncedCategoryId;
         await database
           .update(product)
           .set({
@@ -269,14 +339,7 @@ export async function executeOzonSync(
         productId = row.id;
         stats.updated++;
       } else {
-        const categoryId = item.description_category_id
-          ? await ensureCategory(
-              database,
-              item.description_category_id,
-              categoryNames.get(item.description_category_id) ??
-                `Категория ${item.description_category_id}`,
-            )
-          : null;
+        const categoryId = syncedCategoryId;
         const base = slugify(item.name) || offerId;
         let slug = base.slice(0, 180);
         for (let attempt = 0; attempt < 20; attempt++) {
@@ -314,7 +377,7 @@ export async function executeOzonSync(
         stats.created++;
       }
 
-      imageJobs.push([productId, item.images.filter(Boolean)]);
+      imageJobs.push([productId, ozonImageUrls(item)]);
     }
 
     // Images fan out across products — the slowest part of the sync.

@@ -7,6 +7,7 @@ import {
   addProductImage,
   deleteProduct,
   hasRunningSync,
+  publishProductsWithImages,
   readCredentials,
   removeProductImage,
   saveCredentials,
@@ -75,6 +76,20 @@ export async function saveProductAction(
   }
   revalidatePath("/");
   return "";
+}
+
+export async function publishReadyProductsAction(): Promise<string> {
+  if (!(await getOwner())) return "Нет доступа к мастерской.";
+  try {
+    const count = await publishProductsWithImages();
+    revalidatePath("/");
+    return count
+      ? `Опубликовано товаров: ${count}.`
+      : "Нет неопубликованных товаров с фотографиями.";
+  } catch {
+    logger.error("products.bulk_publish_failed");
+    return "Не удалось опубликовать товары.";
+  }
 }
 
 export async function deleteProductAction(

@@ -1,9 +1,11 @@
 import { afterAll, describe, expect, it } from "bun:test";
+import { productImage } from "@starivaprint/db";
 import { createTestDb } from "@starivaprint/db/testing";
 import { rubleStringToCents, slugify } from "./index";
 import {
   listProducts,
   publishedProducts,
+  publishProductsWithImages,
   readCredentials,
   saveCredentials,
   saveProduct,
@@ -82,6 +84,31 @@ describe("saveProduct", () => {
     const rows = await publishedProducts(db);
     expect(rows.map((row) => row.id)).toContain(created?.id);
     expect(rows.every((row) => row.priceCents > 0)).toBe(true);
+  });
+
+  it("bulk publishes drafts that have photos", async () => {
+    const withImage = await saveProduct(
+      { ...input, offerId: "BULK-1" },
+      null,
+      db,
+    );
+    const withoutImage = await saveProduct(
+      { ...input, offerId: "BULK-2" },
+      null,
+      db,
+    );
+    await db.insert(productImage).values({
+      productId: withImage?.id ?? "",
+      storageKey: "test/bulk.jpg",
+    });
+
+    await publishProductsWithImages(db);
+
+    const rows = await listProducts(db);
+    expect(rows.find((row) => row.id === withImage?.id)?.published).toBe(true);
+    expect(rows.find((row) => row.id === withoutImage?.id)?.published).toBe(
+      false,
+    );
   });
 });
 

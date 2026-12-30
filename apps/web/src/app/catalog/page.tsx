@@ -1,14 +1,15 @@
-import { rubles } from "@starivaprint/products";
 import { publishedProducts } from "@starivaprint/products/store";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import { CatalogBrowser } from "../catalog-browser";
 
 export const metadata: Metadata = {
-  title: "Каталог — StarivaPrint",
+  title: "Каталог готовых изделий — StarivaPrint",
   description:
-    "Готовые изделия мастерской StarivaPrint: бирки, украшения и товары для дома и сада с доставкой через Ozon.",
+    "Готовые изделия мастерской StarivaPrint: новогодние украшения и товары для дома с доставкой в пункт выдачи Ozon.",
 };
 
 async function getProducts() {
@@ -17,77 +18,57 @@ async function getProducts() {
   return publishedProducts();
 }
 
-type Row = Awaited<ReturnType<typeof publishedProducts>>[number];
-
-function Card({ row }: { row: Row }) {
-  return (
-    <Link href={`/catalog/${row.slug}`} className="shop-card">
-      {row.imageId ? (
-        <img
-          src={`/api/product-image/${row.imageId}`}
-          alt={row.name}
-          loading="lazy"
-        />
-      ) : (
-        <span className="shop-nophoto">фото скоро</span>
-      )}
-      <strong>{row.name}</strong>
-      <span className="shop-price">
-        {rubles(row.priceCents)}
-        {row.oldPriceCents ? <s>{rubles(row.oldPriceCents)}</s> : null}
-      </span>
-      {row.stock === 0 && <span className="shop-outstock">под заказ</span>}
-    </Link>
-  );
-}
-
 export const instant = false;
 
 export default async function CatalogPage() {
   await connection();
   const products = await getProducts().catch(() => []);
-
-  const groups = new Map<string, Row[]>();
-  for (const row of products) {
-    const key = row.categoryName ?? "";
-    groups.set(key, [...(groups.get(key) ?? []), row]);
-  }
-  const sections = [...groups.entries()].sort(([a], [b]) =>
-    a === "" ? 1 : b === "" ? -1 : a.localeCompare(b, "ru"),
-  );
+  const inStock = products.filter((row) => row.stock > 0).length;
 
   return (
     <main className="shop-catalog">
       <header className="shop-head">
         <a className="logo" href="/">
-          <img src="/mark.svg" alt="" />
+          <Image src="/mark.svg" alt="" width={34} height={34} />
           Stariva<span>Print</span>
         </a>
-        <a className="shop-back" href="/">
+        <Link className="shop-back" href="/">
           Конфигуратор и индивидуальный заказ
-        </a>
+        </Link>
       </header>
-      <h1>Каталог готовых изделий</h1>
-      <p className="shop-lead">
-        Печатаем и отправляем в пункт выдачи Ozon. Выберите товар, чтобы увидеть
-        фотографии и оформить заказ.
-      </p>
+
+      <section className="shop-hero">
+        <div>
+          <span className="shop-eyebrow">Готовые изделия мастерской</span>
+          <h1>Выберите украшение — мы бережно напечатаем и отправим</h1>
+          <p className="shop-lead">
+            Каталог перенесён из Ozon: актуальные цены и остатки, фотографии
+            каждой модели, доставка в удобный пункт выдачи Ozon.
+          </p>
+        </div>
+        <div className="shop-stats">
+          <div>
+            <strong>{products.length}</strong>
+            <span>моделей</span>
+          </div>
+          <div>
+            <strong>{inStock}</strong>
+            <span>в наличии</span>
+          </div>
+          <div>
+            <strong>2–4</strong>
+            <span>дня под заказ</span>
+          </div>
+        </div>
+      </section>
+
       {!products.length ? (
         <p className="shop-empty">
           Каталог наполняется — загляните чуть позже или соберите своё изделие в{" "}
           <Link href="/">конфигураторе</Link>.
         </p>
       ) : (
-        sections.map(([category, rows]) => (
-          <section key={category || "misc"} className="shop-section">
-            <h2>{category || "Разное"}</h2>
-            <div className="shop-grid">
-              {rows.map((row) => (
-                <Card key={row.id} row={row} />
-              ))}
-            </div>
-          </section>
-        ))
+        <CatalogBrowser products={products} />
       )}
     </main>
   );

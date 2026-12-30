@@ -343,6 +343,28 @@ export async function publishedProducts(database: Database = defaultDb) {
   }));
 }
 
+export async function publishProductsWithImages(
+  database: Database = defaultDb,
+) {
+  const images = await database
+    .select({ productId: productImage.productId })
+    .from(productImage);
+  const ids = [...new Set(images.map((image) => image.productId))];
+  if (!ids.length) return 0;
+  const rows = await database
+    .update(product)
+    .set({ published: true, updatedAt: new Date() })
+    .where(
+      and(
+        eq(product.published, false),
+        eq(product.archived, false),
+        inArray(product.id, ids),
+      ),
+    )
+    .returning({ id: product.id });
+  return rows.length;
+}
+
 export async function productBySlug(
   slug: string,
   database: Database = defaultDb,
@@ -377,7 +399,7 @@ export async function productBySlug(
   return { ...row, images, category: category ?? null };
 }
 
-/** Stream a product image out of object storage (admin or public). */
+/** Serve a product image from object storage, falling back to the source CDN. */
 export async function productImageResponse(
   id: string,
   admin = false,
@@ -401,18 +423,44 @@ export async function productImageResponse(
     if (!owner[0]?.published || owner[0].archived)
       return new Response(null, { status: 404 });
   }
-  try {
-    const object = await downloadObject(image.storageKey);
-    return new Response(new Uint8Array(object.body), {
-      headers: {
-        "Content-Type": image.contentType,
-        "Cache-Control": admin
-          ? "private, no-cache"
-          : "public, max-age=3600, stale-while-revalidate=86400",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
-  } catch {
-    return new Response(null, { status: 502 });
-  }
+  const sourceRedirect = () => {
+    try {
+      const url = new URL(image.sourceUrl ?? "");
+      if (url.protocol !== "https:") return null;
+      const segments = url.pathname.split("/");
+      if (
+        url.hostname === "ir.ozone.ru" &&
+        segments[1] === "s3" &&
+        !segments.some((segment) => /^wc\d+$/.test(segment))
+      )
+        segments.splice(-1, 0, "wc1000");
+      url.pathname = segments.join("/");
+      return new Response(null, {
+        status: 307,
+        headers: {
+          Location: url.toString(),
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    } catch {
+      return null;
+    }
+  };
+  if (image.storageKey)
+    try {
+      const object = await downloadObject(image.storageKey);
+      return new Response(new Uint8Array(object.body), {
+        headers: {
+          "Content-Type": image.contentType,
+          "Cache-Control": admin
+            ? "private, no-cache"
+            : "public, max-age=3600, stale-while-revalidate=86400",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    } catch {
+      const redirect = sourceRedirect();
+      if (redirect) return redirect;
+    }
+  return sourceRedirect() ?? new Response(null, { status: 502 });
 }

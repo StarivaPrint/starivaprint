@@ -2,10 +2,12 @@
 
 import type { ProductListItem } from "@starivaprint/products";
 import { rubles } from "@starivaprint/products";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useState, useTransition } from "react";
 import {
   deleteImageAction,
   deleteProductAction,
+  publishReadyProductsAction,
   saveProductAction,
   uploadImageAction,
 } from "./products-actions";
@@ -272,7 +274,10 @@ export function ProductsEditor({
   categories: Category[];
   expanded: Expanded | null;
 }) {
+  const router = useRouter();
   const [search, setSearch] = useState("");
+  const [publishMessage, setPublishMessage] = useState("");
+  const [publishing, startPublishing] = useTransition();
   const query = search.trim().toLowerCase();
   const visible = query
     ? products.filter((row) =>
@@ -283,6 +288,17 @@ export function ProductsEditor({
     : products;
   const published = products.filter((row) => row.published).length;
   const archived = products.filter((row) => row.archived).length;
+  const readyDrafts = products.filter(
+    (row) => !row.published && !row.archived && row.imageId,
+  ).length;
+
+  function publishReady() {
+    setPublishMessage("");
+    startPublishing(async () => {
+      setPublishMessage(await publishReadyProductsAction());
+      router.refresh();
+    });
+  }
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 pb-16 md:px-8">
@@ -340,13 +356,30 @@ export function ProductsEditor({
         </section>
       )}
 
-      <input
-        type="search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Поиск по названию, артикулу, категории"
-        className="h-11 w-full rounded-lg border bg-white p-2 text-sm"
-      />
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Поиск по названию, артикулу, категории"
+          className="h-11 min-w-64 flex-1 rounded-lg border bg-white p-2 text-sm"
+        />
+        <button
+          type="button"
+          disabled={publishing || !readyDrafts}
+          onClick={publishReady}
+          className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+        >
+          {publishing
+            ? "Публикуем…"
+            : `Опубликовать товары с фото (${readyDrafts})`}
+        </button>
+      </div>
+      {publishMessage && (
+        <p role="status" className="text-sm text-emerald-700">
+          {publishMessage}
+        </p>
+      )}
 
       <div className="space-y-2">
         {visible.map((row) => (
