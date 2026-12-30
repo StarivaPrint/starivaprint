@@ -1,22 +1,22 @@
 import { publishedCatalog } from "@starivaprint/catalog/store";
+import { cacheLife } from "next/cache";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { CatalogContext } from "./catalog-context";
 import Storefront from "./storefront";
 
-async function CatalogStorefront() {
-  await connection();
-  return (
-    <CatalogContext value={await publishedCatalog()}>
-      <Storefront />
-    </CatalogContext>
-  );
+async function getPublishedCatalog() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 30, expire: 240 });
+  return publishedCatalog();
 }
 
-export default function Page() {
+export const instant = false;
+
+export default async function Page() {
+  await connection();
   return (
-    <Suspense fallback={<p className="wrap">Загружаем каталог…</p>}>
-      <CatalogStorefront />
-    </Suspense>
+    <CatalogContext value={await getPublishedCatalog()}>
+      <Storefront />
+    </CatalogContext>
   );
 }
