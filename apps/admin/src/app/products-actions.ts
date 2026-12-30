@@ -7,6 +7,7 @@ import {
   addProductImage,
   deleteProduct,
   hasRunningSync,
+  publishProductsWithImages,
   readCredentials,
   removeProductImage,
   saveCredentials,
@@ -63,7 +64,9 @@ export async function saveProductAction(
   )
     return "Зачёркнутая цена должна быть больше цены продажи.";
   try {
-    const row = await saveProduct(parsed.data, id);
+    const row = await saveProduct(parsed.data, id, undefined, {
+      publishedBase: form.get("publishedBase") === "true",
+    });
     if (!row) return "Товар не найден. Обновите страницу.";
   } catch (error) {
     if (isUniqueViolation(error, "products_offer_id_unique"))
@@ -75,6 +78,20 @@ export async function saveProductAction(
   }
   revalidatePath("/");
   return "";
+}
+
+export async function publishReadyProductsAction(): Promise<string> {
+  if (!(await getOwner())) return "Нет доступа к мастерской.";
+  try {
+    const count = await publishProductsWithImages();
+    revalidatePath("/");
+    return count
+      ? `Опубликовано товаров: ${count}.`
+      : "Нет неопубликованных товаров с фотографиями.";
+  } catch {
+    logger.error("products.bulk_publish_failed");
+    return "Не удалось опубликовать товары.";
+  }
 }
 
 export async function deleteProductAction(
