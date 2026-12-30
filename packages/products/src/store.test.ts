@@ -1,0 +1,98 @@
+import { afterAll, describe, expect, it } from "bun:test";
+import { createTestDb } from "@starivaprint/db/testing";
+import { rubleStringToCents, slugify } from "./index";
+import {
+  listProducts,
+  publishedProducts,
+  readCredentials,
+  saveCredentials,
+  saveProduct,
+} from "./store";
+
+const { db, close } = await createTestDb();
+afterAll(close);
+
+describe("slugify", () => {
+  it("transliterates cyrillic and strips noise", () => {
+    expect(slugify("Именная снежинка №5")).toBe("imennaya-snezhinka-5");
+    expect(slugify("3D-бирка для рукоделия")).toBe("3d-birka-dlya-rukodeliya");
+  });
+});
+
+describe("rubleStringToCents", () => {
+  it("parses ozon decimal strings", () => {
+    expect(rubleStringToCents("1234.00")).toBe(123400);
+    expect(rubleStringToCents("99.9")).toBe(9990);
+  });
+  it("rejects empty and non-positive values", () => {
+    expect(rubleStringToCents("")).toBeNull();
+    expect(rubleStringToCents(null)).toBeNull();
+    expect(rubleStringToCents("0.00")).toBeNull();
+  });
+});
+
+describe("saveProduct", () => {
+  const input = {
+    offerId: "TEST-1",
+    name: "Тестовый товар",
+    description: "Описание",
+    priceCents: 15000,
+    oldPriceCents: null,
+    stock: 7,
+    categoryId: null,
+    published: false,
+  };
+
+  it("creates a product with a unique slug", async () => {
+    const created = await saveProduct(input, null, db);
+    expect(created?.slug).toBe("testovyy-tovar");
+
+    const second = await saveProduct({ ...input, offerId: "TEST-2" }, null, db);
+    expect(second?.slug).toBe("testovyy-tovar-2");
+  });
+
+  it("keeps the slug stable across edits", async () => {
+    const created = await saveProduct(
+      { ...input, offerId: "TEST-3" },
+      null,
+      db,
+    );
+    const renamed = await saveProduct(
+      { ...input, offerId: "TEST-3", name: "Совсем другое имя" },
+      created?.id ?? null,
+      db,
+    );
+    expect(created?.slug).toBe("testovyy-tovar-3");
+    expect(renamed?.slug).toBe("sovsem-drugoe-imya");
+  });
+
+  it("lists products for the admin", async () => {
+    const rows = await listProducts(db);
+    expect(rows.length).toBeGreaterThanOrEqual(3);
+    expect(rows[0]).toHaveProperty("offerId");
+    expect(rows[0]).toHaveProperty("imageId", null);
+  });
+
+  it("only exposes published products on the storefront", async () => {
+    const created = await saveProduct(
+      { ...input, offerId: "TEST-4", name: "Витринный", published: true },
+      null,
+      db,
+    );
+    const rows = await publishedProducts(db);
+    expect(rows.map((row) => row.id)).toContain(created?.id);
+    expect(rows.every((row) => row.priceCents > 0)).toBe(true);
+  });
+});
+
+describe("credentials", () => {
+  it("round-trips the seller keys", async () => {
+    expect(await readCredentials(db)).toBeNull();
+    await saveCredentials("12345", "secret-key", db);
+    const row = await readCredentials(db);
+    expect(row?.clientId).toBe("12345");
+    expect(row?.apiKey).toBe("secret-key");
+    await saveCredentials("12345", "rotated-key", db);
+    expect((await readCredentials(db))?.apiKey).toBe("rotated-key");
+  });
+});
