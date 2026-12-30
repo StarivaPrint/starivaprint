@@ -1,36 +1,30 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1
 
-FROM oven/bun:1.5.0 AS build
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS base
 WORKDIR /repo
 
+FROM base AS pruner
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 make g++ \
+    && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      mawk \
     && rm -rf /var/lib/apt/lists/*
 
-COPY package.json bun.lock bunfig.toml turbo.json ./
-COPY apps/admin/package.json apps/admin/package.json
-COPY apps/app/package.json apps/app/package.json
-COPY apps/web/package.json apps/web/package.json
-COPY packages/api/package.json packages/api/package.json
-COPY packages/auth/package.json packages/auth/package.json
-COPY packages/catalog/package.json packages/catalog/package.json
-COPY packages/config/package.json packages/config/package.json
-COPY packages/db/package.json packages/db/package.json
-COPY packages/emails/package.json packages/emails/package.json
-COPY packages/jobs/package.json packages/jobs/package.json
-COPY packages/orders/package.json packages/orders/package.json
-COPY packages/products/package.json packages/products/package.json
-COPY packages/storage/package.json packages/storage/package.json
-COPY packages/ui/package.json packages/ui/package.json
-COPY packages/validators/package.json packages/validators/package.json
-COPY packages/web-api/package.json packages/web-api/package.json
-COPY tooling/github/package.json tooling/github/package.json
-COPY tooling/tailwind/package.json tooling/tailwind/package.json
-COPY tooling/typescript/package.json tooling/typescript/package.json
-
-RUN bun install --frozen-lockfile
+COPY package.json scripts/install-turbo.sh /tmp/
+ARG TURBO_VERSION
+RUN sh /tmp/install-turbo.sh "${TURBO_VERSION}"
 
 COPY . .
+RUN turbo prune @starivaprint/web --docker
+
+FROM base AS builder
+COPY --from=pruner /repo/out/json/ .
+RUN --mount=type=cache,sharing=locked,target=/cache/bun \
+    bun install --frozen-lockfile --ignore-scripts --cache-dir /cache/bun
+
+COPY --from=pruner /repo/out/full/ .
+COPY .env.example .env
 
 ARG WEB_ORIGIN=https://starivaprint.ru
 ARG APP_ORIGIN=https://app.starivaprint.ru
@@ -43,18 +37,18 @@ ENV CI=true \
     WEB_API_ALLOWED_ORIGINS=${WEB_ORIGIN} \
     YOOKASSA_RETURN_URL=${WEB_ORIGIN}/
 
-RUN cp .env.example .env \
-    && bun turbo run build -F @starivaprint/web
+RUN --mount=type=cache,sharing=locked,target=/repo/.turbo \
+    bun turbo run build -F @starivaprint/web
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe AS runtime
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 WORKDIR /repo
 
-COPY --from=build --chown=65532:65532 /repo/apps/web/.next/standalone /repo/apps/web/.next/standalone
-COPY --from=build --chown=65532:65532 /repo/apps/web/.next/static /repo/apps/web/.next/standalone/apps/web/.next/static
-COPY --from=build --chown=65532:65532 /repo/apps/web/public /repo/apps/web/.next/standalone/apps/web/public
+COPY --from=builder --chown=65532:65532 /repo/apps/web/.next/standalone /repo/apps/web/.next/standalone
+COPY --from=builder --chown=65532:65532 /repo/apps/web/.next/static /repo/apps/web/.next/standalone/apps/web/.next/static
+COPY --from=builder --chown=65532:65532 /repo/apps/web/public /repo/apps/web/.next/standalone/apps/web/public
 
 USER 65532
 EXPOSE 3000

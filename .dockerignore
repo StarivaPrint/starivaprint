@@ -3,6 +3,8 @@
 .kiro
 .turbo
 .vscode
+.tmp
+out
 
 **/.cache
 **/.next
