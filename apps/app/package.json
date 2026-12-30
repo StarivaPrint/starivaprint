@@ -35,7 +35,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/otel": "^2.3.0",
     "better-auth": "1.7.32",
-    "lucide-react": "^1.96.0",
+    "lucide-react": "^1.97.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

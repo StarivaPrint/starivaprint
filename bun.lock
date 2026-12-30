@@ -45,13 +45,6 @@
     "apps/app": {
       "name": "@starivaprint/app",
       "dependencies": {
-        "@starivaprint/api": "workspace:*",
-        "@starivaprint/auth": "workspace:*",
-        "@starivaprint/config": "workspace:*",
-        "@starivaprint/db": "workspace:*",
-        "@starivaprint/jobs": "workspace:*",
-        "@starivaprint/ui": "workspace:*",
-        "@starivaprint/validators": "workspace:*",
         "@hookform/resolvers": "^7.1.0",
         "@opentelemetry/api": "1.10.0",
         "@opentelemetry/instrumentation": "0.303.0",
@@ -60,13 +53,20 @@
         "@orpc/opentelemetry": "2.0.0-beta.55",
         "@orpc/server": "2.0.0-beta.55",
         "@orpc/tanstack-query": "2.0.0-beta.55",
+        "@starivaprint/api": "workspace:*",
+        "@starivaprint/auth": "workspace:*",
+        "@starivaprint/config": "workspace:*",
+        "@starivaprint/db": "workspace:*",
+        "@starivaprint/jobs": "workspace:*",
+        "@starivaprint/ui": "workspace:*",
+        "@starivaprint/validators": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "@tabler/icons-react": "^3.64.0",
         "@tanstack/react-query": "^5.109.0",
         "@vercel/analytics": "^2.0.1",
         "@vercel/otel": "^2.3.0",
         "better-auth": "1.7.32",
-        "lucide-react": "^1.96.0",
+        "lucide-react": "^1.97.0",
         "next": "16.5.3",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -76,9 +76,9 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
+        "@playwright/test": "1.66.1",
         "@starivaprint/tailwind-config": "workspace:*",
         "@starivaprint/tsconfig": "workspace:*",
-        "@playwright/test": "1.66.1",
         "@tailwindcss/postcss": "4.3.5",
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",
@@ -92,10 +92,6 @@
     "apps/web": {
       "name": "@starivaprint/web",
       "dependencies": {
-        "@starivaprint/catalog": "workspace:*",
-        "@starivaprint/orders": "workspace:*",
-        "@starivaprint/storage": "workspace:*",
-        "@starivaprint/web-api": "workspace:*",
         "@fontsource/caveat": "^6.0.1",
         "@fontsource/montserrat": "^6.0.1",
         "@fontsource/pacifico": "^6.0.1",
@@ -104,26 +100,30 @@
         "@orpc/client": "2.0.0-beta.55",
         "@orpc/server": "2.0.0-beta.55",
         "@orpc/tanstack-query": "2.0.0-beta.55",
+        "@starivaprint/catalog": "workspace:*",
+        "@starivaprint/orders": "workspace:*",
+        "@starivaprint/storage": "workspace:*",
+        "@starivaprint/web-api": "workspace:*",
         "@t3-oss/env-nextjs": "0.13.11",
         "@tanstack/react-query": "^5.109.0",
-        "d3-contour": "4",
-        "lucide-react": "^1.96.0",
+        "d3-contour": "4.0.3",
+        "lucide-react": "^1.97.0",
         "next": "16.5.3",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "server-only": "0.0.1",
-        "three": "0.180.0",
+        "three": "0.188.0",
         "zod": "4.6.7",
       },
       "devDependencies": {
         "@starivaprint/tailwind-config": "workspace:*",
         "@starivaprint/tsconfig": "workspace:*",
         "@tailwindcss/postcss": "4.3.5",
-        "@types/d3-contour": "3",
+        "@types/d3-contour": "3.0.6",
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
-        "@types/three": "0.180.0",
+        "@types/three": "0.188.0",
         "babel-plugin-react-compiler": "1.0.0",
         "tailwindcss": "4.3.5",
         "typescript": "7.1.2",
@@ -132,12 +132,12 @@
     "packages/api": {
       "name": "@starivaprint/api",
       "dependencies": {
+        "@orpc/server": "2.0.0-beta.55",
         "@starivaprint/auth": "workspace:*",
         "@starivaprint/config": "workspace:*",
         "@starivaprint/db": "workspace:*",
         "@starivaprint/storage": "workspace:*",
         "@starivaprint/validators": "workspace:*",
-        "@orpc/server": "2.0.0-beta.55",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -155,8 +155,8 @@
         "better-auth": "1.7.32",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@better-auth/cli": "1.4.21",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "typescript": "7.1.2",
@@ -184,8 +184,8 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@opentelemetry/context-async-hooks": "3.2.0",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "tsdown": "0.23.13",
@@ -195,8 +195,8 @@
     "packages/db": {
       "name": "@starivaprint/db",
       "dependencies": {
-        "@starivaprint/config": "workspace:*",
         "@neondatabase/serverless": "^1.2.2",
+        "@starivaprint/config": "workspace:*",
         "drizzle-orm": "0.45.4",
         "drizzle-zod": "0.8.3",
         "pg": "^8.23.1",
@@ -204,8 +204,8 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@electric-sql/pglite": "^0.6.4",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/bun": "1.5.0",
         "@types/node": "26.6.12",
         "@types/pg": "^8.23.1",
@@ -218,10 +218,10 @@
       "name": "@starivaprint/emails",
       "version": "1.0.0",
       "dependencies": {
-        "@starivaprint/config": "workspace:*",
         "@aws-sdk/client-sesv2": "3.1197.0",
         "@radix-ui/colors": "3.0.0",
         "@react-email/components": "1.0.12",
+        "@starivaprint/config": "workspace:*",
         "nodemailer": "^11.4.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -229,8 +229,8 @@
         "resend": "^6.51.2",
       },
       "devDependencies": {
-        "@starivaprint/tsconfig": "workspace:*",
         "@react-email/preview-server": "5.2.10",
+        "@starivaprint/tsconfig": "workspace:*",
         "@types/node": "26.6.12",
         "@types/nodemailer": "^8.0.2",
         "@types/react": "19.3.4",
@@ -242,9 +242,9 @@
     "packages/jobs": {
       "name": "@starivaprint/jobs",
       "dependencies": {
+        "@hatchet-dev/typescript-sdk": "1.53.1",
         "@starivaprint/config": "workspace:*",
         "@starivaprint/emails": "workspace:*",
-        "@hatchet-dev/typescript-sdk": "1.53.1",
       },
       "devDependencies": {
         "@starivaprint/tsconfig": "workspace:*",
@@ -268,9 +268,9 @@
       "name": "@starivaprint/storage",
       "version": "0.1.0",
       "dependencies": {
-        "@starivaprint/config": "workspace:*",
         "@aws-sdk/client-s3": "3.1197.0",
         "@aws-sdk/s3-request-presigner": "3.1197.0",
+        "@starivaprint/config": "workspace:*",
       },
       "devDependencies": {
         "@starivaprint/tsconfig": "workspace:*",
@@ -292,7 +292,7 @@
         "class-variance-authority": "^0.7.1",
         "date-fns": "^4.4.0",
         "input-otp": "^1.5.0",
-        "lucide-react": "^1.96.0",
+        "lucide-react": "^1.97.0",
         "react-day-picker": "^10.0.3",
         "react-hook-form": "^7.94.0",
         "recharts": "^3.11.3",
@@ -355,42 +355,6 @@
     },
   },
   "packages": {
-    "@starivaprint/admin": ["@starivaprint/admin@workspace:apps/admin"],
-
-    "@starivaprint/api": ["@starivaprint/api@workspace:packages/api"],
-
-    "@starivaprint/app": ["@starivaprint/app@workspace:apps/app"],
-
-    "@starivaprint/auth": ["@starivaprint/auth@workspace:packages/auth"],
-
-    "@starivaprint/catalog": ["@starivaprint/catalog@workspace:packages/catalog"],
-
-    "@starivaprint/config": ["@starivaprint/config@workspace:packages/config"],
-
-    "@starivaprint/db": ["@starivaprint/db@workspace:packages/db"],
-
-    "@starivaprint/emails": ["@starivaprint/emails@workspace:packages/emails"],
-
-    "@starivaprint/github": ["@starivaprint/github@workspace:tooling/github"],
-
-    "@starivaprint/jobs": ["@starivaprint/jobs@workspace:packages/jobs"],
-
-    "@starivaprint/orders": ["@starivaprint/orders@workspace:packages/orders"],
-
-    "@starivaprint/storage": ["@starivaprint/storage@workspace:packages/storage"],
-
-    "@starivaprint/tailwind-config": ["@starivaprint/tailwind-config@workspace:tooling/tailwind"],
-
-    "@starivaprint/tsconfig": ["@starivaprint/tsconfig@workspace:tooling/typescript"],
-
-    "@starivaprint/ui": ["@starivaprint/ui@workspace:packages/ui"],
-
-    "@starivaprint/validators": ["@starivaprint/validators@workspace:packages/validators"],
-
-    "@starivaprint/web": ["@starivaprint/web@workspace:apps/web"],
-
-    "@starivaprint/web-api": ["@starivaprint/web-api@workspace:packages/web-api"],
-
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
 
     "@aws-sdk/checksums": ["@aws-sdk/checksums@3.1003.1", "", { "dependencies": { "@aws-sdk/core": "^3.982.3", "@aws-sdk/types": "^3.975.3", "@smithy/core": "^3.44.0", "@smithy/types": "^4.22.0", "tslib": "^2.6.2" } }, "sha512-FOQsfz1EBR4ridNAYCPWoDKIjQ50gBw08HApYozqp6c9ZeBBjS9ZXGapxKhXZ+sDrB7npbI3tIXIAq4tSrt2Cg=="],
@@ -569,7 +533,7 @@
 
     "@date-fns/tz": ["@date-fns/tz@1.5.0", "", {}, "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="],
 
-    "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.12.0", "", {}, "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow=="],
+    "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.21.0", "", {}, "sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA=="],
 
     "@dnd-kit/accessibility": ["@dnd-kit/accessibility@3.1.1", "", { "dependencies": { "tslib": "^2.0.0" }, "peerDependencies": { "react": ">=16.8.0" } }, "sha512-2P+YgaXF+gRsIihwwY1gCsQSYnu9Zyj2py8kY5fFvUM1qm2WA2u639R6YNVfU4GWr+ZM5mqEsfHZZLoRONbemw=="],
 
@@ -1091,6 +1055,42 @@
 
     "@standard-server/shared": ["@standard-server/shared@0.16.0", "", {}, "sha512-biBTEcL1dbAOW8ou5DorzWNPmMZyXmu9CpxHd724RbrKvqo91fpzrJrS8QoyGUIr7hbgR8xHqejL6GYM6za6Dw=="],
 
+    "@starivaprint/admin": ["@starivaprint/admin@workspace:apps/admin"],
+
+    "@starivaprint/api": ["@starivaprint/api@workspace:packages/api"],
+
+    "@starivaprint/app": ["@starivaprint/app@workspace:apps/app"],
+
+    "@starivaprint/auth": ["@starivaprint/auth@workspace:packages/auth"],
+
+    "@starivaprint/catalog": ["@starivaprint/catalog@workspace:packages/catalog"],
+
+    "@starivaprint/config": ["@starivaprint/config@workspace:packages/config"],
+
+    "@starivaprint/db": ["@starivaprint/db@workspace:packages/db"],
+
+    "@starivaprint/emails": ["@starivaprint/emails@workspace:packages/emails"],
+
+    "@starivaprint/github": ["@starivaprint/github@workspace:tooling/github"],
+
+    "@starivaprint/jobs": ["@starivaprint/jobs@workspace:packages/jobs"],
+
+    "@starivaprint/orders": ["@starivaprint/orders@workspace:packages/orders"],
+
+    "@starivaprint/storage": ["@starivaprint/storage@workspace:packages/storage"],
+
+    "@starivaprint/tailwind-config": ["@starivaprint/tailwind-config@workspace:tooling/tailwind"],
+
+    "@starivaprint/tsconfig": ["@starivaprint/tsconfig@workspace:tooling/typescript"],
+
+    "@starivaprint/ui": ["@starivaprint/ui@workspace:packages/ui"],
+
+    "@starivaprint/validators": ["@starivaprint/validators@workspace:packages/validators"],
+
+    "@starivaprint/web": ["@starivaprint/web@workspace:apps/web"],
+
+    "@starivaprint/web-api": ["@starivaprint/web-api@workspace:packages/web-api"],
+
     "@swc/helpers": ["@swc/helpers@0.5.24", "", {}, "sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg=="],
 
     "@t3-oss/env-core": ["@t3-oss/env-core@0.13.11", "", { "peerDependencies": { "arktype": "^2.1.0", "typescript": ">=5.0.0", "valibot": "^1.0.0-beta.7 || ^1.0.0", "zod": "^3.24.0 || ^4.0.0" }, "optionalPeers": ["arktype", "typescript", "valibot", "zod"] }, "sha512-sM7GYY+KL7H/Hl0BE0inWfk3nRHZOLhmVn7sHGxaZt9FAR6KqREXAE+6TqKfiavfXmpRxO/OZ2QgKRd+oiBYRQ=="],
@@ -1203,7 +1203,7 @@
 
     "@types/stats.js": ["@types/stats.js@0.17.4", "", {}, "sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA=="],
 
-    "@types/three": ["@types/three@0.180.0", "", { "dependencies": { "@dimforge/rapier3d-compat": "~0.12.0", "@tweenjs/tween.js": "~23.1.3", "@types/stats.js": "*", "@types/webxr": "*", "@webgpu/types": "*", "fflate": "~0.8.2", "meshoptimizer": "~0.22.0" } }, "sha512-ykFtgCqNnY0IPvDro7h+9ZeLY+qjgUWv+qEvUt84grhenO60Hqd4hScHE7VTB9nOQ/3QM8lkbNE+4vKjEpUxKg=="],
+    "@types/three": ["@types/three@0.188.0", "", { "dependencies": { "@dimforge/rapier3d-compat": "~0.21.0", "@tweenjs/tween.js": "~23.1.3", "@types/stats.js": "*", "@types/webxr": ">=0.5.17", "fflate": "~0.8.3", "meshoptimizer": "~1.1.1" } }, "sha512-3X6QHg/isN1e9lCVKr2nrKGTSYQ20j2qRn1YMDOJi1RK2fIpGarD6X6T5+s+o4Tr7Dl6Y4GG6fLKzS70UQTJzw=="],
 
     "@types/webxr": ["@types/webxr@0.5.24", "", {}, "sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg=="],
 
@@ -1254,8 +1254,6 @@
     "@vercel/analytics": ["@vercel/analytics@2.0.1", "", { "peerDependencies": { "@remix-run/react": "^2", "@sveltejs/kit": "^1 || ^2", "next": ">= 13", "nuxt": ">= 3", "react": "^18 || ^19 || ^19.0.0-rc", "svelte": ">= 4", "vue": "^3", "vue-router": "^4" }, "optionalPeers": ["@remix-run/react", "@sveltejs/kit", "next", "nuxt", "react", "svelte", "vue", "vue-router"] }, "sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g=="],
 
     "@vercel/otel": ["@vercel/otel@2.3.0", "", { "peerDependencies": { "@opentelemetry/api": ">=1.9.0 <2.0.0", "@opentelemetry/api-logs": ">=0.200.0 <0.300.0", "@opentelemetry/instrumentation": ">=0.200.0 <0.300.0", "@opentelemetry/resources": ">=2.0.0 <3.0.0", "@opentelemetry/sdk-logs": ">=0.200.0 <0.300.0", "@opentelemetry/sdk-metrics": ">=2.0.0 <3.0.0", "@opentelemetry/sdk-trace-base": ">=2.0.0 <3.0.0" } }, "sha512-A9OSxGMeemIE2rUzw2zlj9dFXDCp54tzuY6kvKixR+WcxMDPSB/xVV4TDHkGqUXsHbKARR8aeenJm+Or/NSnTA=="],
-
-    "@webgpu/types": ["@webgpu/types@0.1.74", "", {}, "sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA=="],
 
     "@yuku-toolchain/darwin-arm64": ["@yuku-toolchain/darwin-arm64@0.30.2", "", { "os": "darwin", "cpu": "arm64" }, "sha512-OiAT1wBr+OE73Z4Q95CysZUwMhKPxhdJ5HpdmsUSjtbttTxgjebQb7KJFp6o4Zw0tkSDXkKLjnu8PajmG5aUdg=="],
 
@@ -1639,7 +1637,7 @@
 
     "lru-cache": ["lru-cache@5.1.1", "", { "dependencies": { "yallist": "^3.0.2" } }, "sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w=="],
 
-    "lucide-react": ["lucide-react@1.96.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw=="],
+    "lucide-react": ["lucide-react@1.97.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw=="],
 
     "magic-string": ["magic-string@1.5.4", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw=="],
 
@@ -1649,7 +1647,7 @@
 
     "mdn-data": ["mdn-data@2.27.1", "", {}, "sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ=="],
 
-    "meshoptimizer": ["meshoptimizer@0.22.0", "", {}, "sha512-IebiK79sqIy+E4EgOr+CAw+Ke8hAspXKzBd0JdgEmPHiAwmvEj2S4h1rfvo+o/BnfEYd/jAOg5IeeIjzlzSnDg=="],
+    "meshoptimizer": ["meshoptimizer@1.1.1", "", {}, "sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g=="],
 
     "mime": ["mime@4.1.2", "", { "bin": { "mime": "bin/cli.js" } }, "sha512-ikRzZ2RwbUVDyL9SsU0f2Phcmav4yq5r8faH5ZZKHtOZrMBLnrQOrj0uvqZ5R1uQnj+RO7Wcklw/lAf81mP9LQ=="],
 
@@ -1925,7 +1923,7 @@
 
     "tar-stream": ["tar-stream@2.2.0", "", { "dependencies": { "bl": "^4.0.3", "end-of-stream": "^1.4.1", "fs-constants": "^1.0.0", "inherits": "^2.0.3", "readable-stream": "^3.1.1" } }, "sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ=="],
 
-    "three": ["three@0.180.0", "", {}, "sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w=="],
+    "three": ["three@0.188.0", "", {}, "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg=="],
 
     "tiny-invariant": ["tiny-invariant@1.3.3", "", {}, "sha512-+FbBPE1o9QAYvviau/qC5SE3caw21q3xkvWKBtja5vgqOWIHHJ3ioaq1VPfn/Szqctz2bU/oYeKd9/z5BL+PVg=="],
 
