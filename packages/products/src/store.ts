@@ -315,7 +315,10 @@ export async function publishedProducts(database: Database = defaultDb) {
       priceCents: product.priceCents,
       oldPriceCents: product.oldPriceCents,
       stock: product.stock,
+      categoryId: productCategory.id,
       categoryName: productCategory.name,
+      categorySlug: productCategory.slug,
+      categoryPosition: productCategory.position,
     })
     .from(product)
     .leftJoin(productCategory, eq(product.categoryId, productCategory.id))
