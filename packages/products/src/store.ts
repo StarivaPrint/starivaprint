@@ -13,6 +13,7 @@ import {
   product,
   productCategory,
   productImage,
+  sql,
 } from "@starivaprint/db";
 import {
   deleteObject,
@@ -135,8 +136,19 @@ export async function saveProduct(
   input: ProductInput,
   id: string | null,
   database: Database = defaultDb,
+  options?: { publishedBase?: boolean },
 ) {
   const slug = await uniqueSlug(database, input.name, id ?? undefined);
+  const publishedBase = options?.publishedBase;
+  const published =
+    id && publishedBase !== undefined
+      ? sql`case
+          when ${product.published} <> ${publishedBase}
+            and ${input.published} = ${publishedBase}
+          then ${product.published}
+          else ${input.published}
+        end`
+      : input.published;
   const values = {
     offerId: input.offerId,
     slug,
@@ -146,7 +158,7 @@ export async function saveProduct(
     oldPriceCents: input.oldPriceCents,
     stock: input.stock,
     categoryId: input.categoryId,
-    published: input.published,
+    published,
     updatedAt: new Date(),
   };
   if (id) {

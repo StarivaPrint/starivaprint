@@ -59,6 +59,11 @@ function ProductForm({
   return (
     <form action={action} className="space-y-4" onInput={() => setSaved(false)}>
       <input type="hidden" name="id" value={entry?.id ?? ""} />
+      <input
+        type="hidden"
+        name="publishedBase"
+        value={String(entry?.published ?? false)}
+      />
       <fieldset
         disabled={pending}
         className={`grid gap-4 text-sm sm:grid-cols-2 ${inputClass}`}

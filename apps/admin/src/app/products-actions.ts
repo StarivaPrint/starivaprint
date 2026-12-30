@@ -64,7 +64,9 @@ export async function saveProductAction(
   )
     return "Зачёркнутая цена должна быть больше цены продажи.";
   try {
-    const row = await saveProduct(parsed.data, id);
+    const row = await saveProduct(parsed.data, id, undefined, {
+      publishedBase: form.get("publishedBase") === "true",
+    });
     if (!row) return "Товар не найден. Обновите страницу.";
   } catch (error) {
     if (isUniqueViolation(error, "products_offer_id_unique"))

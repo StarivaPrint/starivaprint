@@ -70,6 +70,35 @@ describe("saveProduct", () => {
     expect(renamed?.slug).toBe("sovsem-drugoe-imya");
   });
 
+  it("preserves publication changed after a stale form was rendered", async () => {
+    const created = await saveProduct(
+      { ...input, offerId: "STALE-1", published: false },
+      null,
+      db,
+    );
+    await saveProduct(
+      { ...input, offerId: "STALE-1", published: true },
+      created?.id ?? null,
+      db,
+    );
+
+    const staleSave = await saveProduct(
+      { ...input, offerId: "STALE-1", published: false },
+      created?.id ?? null,
+      db,
+      { publishedBase: false },
+    );
+    expect(staleSave?.published).toBe(true);
+
+    const intentionalSave = await saveProduct(
+      { ...input, offerId: "STALE-1", published: false },
+      created?.id ?? null,
+      db,
+      { publishedBase: true },
+    );
+    expect(intentionalSave?.published).toBe(false);
+  });
+
   it("lists products for the admin", async () => {
     const rows = await listProducts(db);
     expect(rows.length).toBeGreaterThanOrEqual(3);
