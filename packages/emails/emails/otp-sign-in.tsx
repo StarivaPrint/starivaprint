@@ -32,14 +32,15 @@ export default function OtpSignInEmail({
           {otp}
         </Text>
         <Text className="m-0 mt-[16px] inline-block rounded-full bg-[#26262c] px-[12px] py-[5px] text-[12px] font-bold leading-[16px] text-[#f4f4f6]">
-          Действует 10 минут
+          Действует 5 минут
         </Text>
       </Section>
 
       <Section className="rounded-[18px] bg-[#fff8f4] px-[18px] py-[15px]">
         <Text className="m-0 text-[13px] leading-[20px] text-[#7b4a32]">
-          Код можно ввести только в окне, которое вы уже открыли. Если оно
-          закрыто, запросите новый код на сайте.
+          Если вкладка закрылась, снова откройте страницу ввода кода на сайте —
+          этот код можно использовать, пока не истечёт срок его действия.
+          Запрашивайте новый код только после того, как он истечёт.
         </Text>
       </Section>
     </EmailLayout>

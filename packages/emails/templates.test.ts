@@ -18,6 +18,8 @@ describe("email templates", () => {
     expect(html).toContain("Stariva");
     expect(text).toContain("483920");
     expect(text).toContain("завершить вход");
+    expect(text).toContain("снова откройте страницу ввода кода");
+    expect(text).toContain("Действует 5 минут");
     expect(text).not.toContain("<html");
   });
 
