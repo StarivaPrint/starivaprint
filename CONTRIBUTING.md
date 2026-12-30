@@ -79,7 +79,7 @@ cp .env.example .env
 
 Edit `.env` and add required values:
 
-- `POSTGRES_URL` — Neon database URL
+- `POSTGRES_URL` — PostgreSQL connection URL
 - `BETTER_AUTH_SECRET` — authentication secret
 - `YANDEX_POSTBOX_ACCESS_KEY_ID` / `YANDEX_POSTBOX_SECRET_ACCESS_KEY` —
   Yandex Cloud Postbox static access key (primary email provider)

@@ -56,7 +56,7 @@ packages
   ├─ config
   │   └─ Type-safe env (@t3-oss/env-core) + structured logger
   ├─ db
-  │   └─ Drizzle ORM with an env-aware driver (node-postgres / Neon HTTP)
+  │   └─ Drizzle ORM over PostgreSQL (node-postgres)
   ├─ emails
   │   └─ Email templates with React Email + Yandex Postbox / Resend
   ├─ storage
@@ -86,7 +86,7 @@ tooling
 
 - **Bun Runtime** — Lightning-fast package management & bundling
 - **Turborepo** — Smart caching & parallel execution
-- **Edge-ready** — Optimized for Vercel Edge Runtime
+- **Node.js runtime** — Runs against self-hosted infrastructure
 
 ### Type Safety
 
@@ -111,7 +111,7 @@ tooling
 ### 💾 Database
 
 - **Drizzle ORM** — Type-safe SQL queries
-- **Env-aware driver** — `node-postgres` locally, Neon HTTP auto-detected in the cloud
+- **PostgreSQL** — `node-postgres` locally and in production
 - **Migrations** — Version-controlled schema changes (`db:generate` / `db:migrate`)
 
 ### 📧 Communication & Observability
@@ -162,7 +162,7 @@ bun install
 ### Setup
 
 > [!NOTE]
-> The database driver is selected automatically: a `*.neon.tech` URL uses the Neon HTTP driver, anything else (local Docker Postgres, Supabase, self-hosted) uses `node-postgres`. Override with `DB_DRIVER=node|neon-http`. A local Postgres, MinIO (S3) and inbucket (email) are provided via `docker-compose.yml`.
+> PostgreSQL is the only database backend. The app connects with `node-postgres` using `POSTGRES_URL`; use the local Docker Postgres in development and the self-hosted database in production. Local Postgres, MinIO (S3) and inbucket (email) are provided via `docker-compose.yml`.
 
 **Step 1: Install dependencies & configure environment**
 
@@ -174,7 +174,7 @@ bun install
 cp .env.example .env
 
 # Edit .env with your credentials
-# - POSTGRES_URL (local docker-compose Postgres, or get one from neon.tech)
+# - POSTGRES_URL (local docker-compose Postgres or your self-hosted database)
 # - AUTH_SECRET (generate with: openssl rand -base64 32)
 # - YANDEX_POSTBOX_ACCESS_KEY_ID / YANDEX_POSTBOX_SECRET_ACCESS_KEY
 #   (optional, primary email provider) or RESEND_API_KEY (optional, fallback)
@@ -275,7 +275,7 @@ bun turbo gen init
 
 - [oRPC](https://orpc.unnoq.com) — Type-safe APIs (RPC + OpenAPI)
 - [Drizzle ORM](https://orm.drizzle.team) — Database ORM
-- [Neon](https://neon.tech) / Postgres — Serverless or self-hosted
+- [PostgreSQL](https://www.postgresql.org/) — Self-hosted database
 - [Better Auth](https://better-auth.com) — Authentication
 - [Hono](https://hono.dev) — Optional standalone API server
 
@@ -325,8 +325,6 @@ This project is optimized for **zero-config deployment** on Vercel.
 ```bash
 # Database
 POSTGRES_URL=postgresql://user:pass@host/db
-# Optional: force a driver ("node" or "neon-http"); auto-detected otherwise
-# DB_DRIVER=
 
 # Authentication
 AUTH_SECRET=your-secret-key

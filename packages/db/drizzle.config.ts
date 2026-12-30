@@ -15,6 +15,5 @@ export default {
   out: "./migrations",
   dialect: "postgresql",
   casing: "snake_case",
-  // Use the direct (non-pooling) port for DDL on Supabase-style URLs.
-  ...(url && { dbCredentials: { url: url.replace(":6543", ":5432") } }),
+  ...(url && { dbCredentials: { url } }),
 } satisfies Config;
