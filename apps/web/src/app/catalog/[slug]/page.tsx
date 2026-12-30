@@ -74,7 +74,6 @@ export default async function ProductPage({ params }: Params) {
   if (!product) notFound();
 
   const description = plainText(product.description);
-  const meaningfulDescription = description.length > 12 ? description : "";
   const category = shortCategory(product.category?.name ?? null);
   const discount = discountPercent(product);
   const chips = productChips(product.name);
@@ -149,10 +148,10 @@ export default async function ProductPage({ params }: Params) {
           />
         </div>
       </div>
-      {meaningfulDescription && (
+      {description && (
         <section className="shop-description">
           <h2>Описание</h2>
-          <p>{meaningfulDescription}</p>
+          <p>{description}</p>
         </section>
       )}
       {related.length > 0 && (

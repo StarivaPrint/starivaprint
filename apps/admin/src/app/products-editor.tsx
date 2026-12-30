@@ -3,7 +3,7 @@
 import type { ProductListItem } from "@starivaprint/products";
 import { rubles } from "@starivaprint/products";
 import { useRouter } from "next/navigation";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   deleteImageAction,
   deleteProductAction,
@@ -48,6 +48,10 @@ function ProductForm({
   entry?: Expanded;
 }) {
   const [saved, setSaved] = useState(false);
+  const [published, setPublished] = useState(entry?.published ?? false);
+  useEffect(() => {
+    setPublished(entry?.published ?? false);
+  }, [entry?.published]);
   const [error, action, pending] = useActionState(
     async (previous: string, form: FormData) => {
       const result = await saveProductAction(previous, form);
@@ -136,7 +140,8 @@ function ProductForm({
           <input
             type="checkbox"
             name="published"
-            defaultChecked={entry?.published ?? false}
+            checked={published}
+            onChange={(event) => setPublished(event.target.checked)}
             className="size-5"
           />
           Показывать на витрине
@@ -277,7 +282,7 @@ export function ProductsEditor({
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [publishMessage, setPublishMessage] = useState("");
-  const [publishing, startPublishing] = useTransition();
+  const [publishing, setPublishing] = useState(false);
   const query = search.trim().toLowerCase();
   const visible = query
     ? products.filter((row) =>
@@ -293,11 +298,19 @@ export function ProductsEditor({
   ).length;
 
   function publishReady() {
+    if (publishing) return;
     setPublishMessage("");
-    startPublishing(async () => {
-      setPublishMessage(await publishReadyProductsAction());
-      router.refresh();
-    });
+    setPublishing(true);
+    void (async () => {
+      try {
+        setPublishMessage(await publishReadyProductsAction());
+        router.refresh();
+      } catch {
+        setPublishMessage("Не удалось опубликовать товары.");
+      } finally {
+        setPublishing(false);
+      }
+    })();
   }
 
   return (

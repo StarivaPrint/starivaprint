@@ -4,6 +4,7 @@ import { createTestDb } from "@starivaprint/db/testing";
 import { rubleStringToCents, slugify } from "./index";
 import {
   listProducts,
+  productImageResponse,
   publishedProducts,
   publishProductsWithImages,
   readCredentials,
@@ -84,6 +85,33 @@ describe("saveProduct", () => {
     const rows = await publishedProducts(db);
     expect(rows.map((row) => row.id)).toContain(created?.id);
     expect(rows.every((row) => row.priceCents > 0)).toBe(true);
+  });
+
+  it("redirects missing stored objects to a resized Ozon source image", async () => {
+    const created = await saveProduct(
+      { ...input, offerId: "IMAGE-1", published: true },
+      null,
+      db,
+    );
+    await db.insert(productImage).values({
+      productId: created?.id ?? "",
+      storageKey: "",
+      contentType: "image/jpeg",
+      sourceUrl: "https://ir.ozone.ru/s3/multimedia-1-x/123.jpg",
+    });
+    const images = await db.select().from(productImage);
+    const image = images.find((row) => row.productId === created?.id);
+
+    const response = await productImageResponse(image?.id ?? "", false, db);
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "https://ir.ozone.ru/s3/multimedia-1-x/wc1000/123.jpg",
+    );
+    expect(response.headers.get("cache-control")).toBe("public, max-age=300");
+
+    const adminResponse = await productImageResponse(image?.id ?? "", true, db);
+    expect(adminResponse.headers.get("cache-control")).toBe("no-store");
   });
 
   it("bulk publishes drafts that have photos", async () => {

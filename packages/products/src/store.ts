@@ -439,7 +439,7 @@ export async function productImageResponse(
         status: 307,
         headers: {
           Location: url.toString(),
-          "Cache-Control": "public, max-age=300",
+          "Cache-Control": admin ? "no-store" : "public, max-age=300",
         },
       });
     } catch {

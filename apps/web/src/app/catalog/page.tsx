@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { CatalogBrowser } from "../catalog-browser";
+import { pluralizeRu } from "../shop-utils";
 
 export const metadata: Metadata = {
   title: "Каталог готовых изделий — StarivaPrint",
@@ -49,7 +50,9 @@ export default async function CatalogPage() {
         <div className="shop-stats">
           <div>
             <strong>{products.length}</strong>
-            <span>моделей</span>
+            <span>
+              {pluralizeRu(products.length, "модель", "модели", "моделей")}
+            </span>
           </div>
           <div>
             <strong>{inStock}</strong>

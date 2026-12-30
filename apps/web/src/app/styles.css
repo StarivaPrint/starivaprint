@@ -2382,7 +2382,7 @@ dialog::backdrop {
   z-index: 1;
   padding: 5px 9px;
   border-radius: 999px;
-  background: var(--accent);
+  background: #c53b04;
   color: white;
   font-size: 12px;
   font-weight: 850;

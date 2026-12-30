@@ -9,6 +9,7 @@ import {
   colorLabel,
   discountPercent,
   normalizeText,
+  pluralizeRu,
   type ShopProduct,
   shortCategory,
 } from "./shop-utils";
@@ -172,7 +173,7 @@ export function CatalogBrowser({ products }: { products: ShopProduct[] }) {
       <div className="shop-resultline" aria-live="polite">
         <span>
           {sorted.length === products.length
-            ? `${products.length} товаров`
+            ? `${products.length} ${pluralizeRu(products.length, "товар", "товара", "товаров")}`
             : `Найдено: ${sorted.length} из ${products.length}`}
         </span>
         {hasFilters && (

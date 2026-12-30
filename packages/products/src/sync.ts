@@ -205,7 +205,7 @@ export async function syncProductImages(
 async function ensureCategory(
   database: Database,
   ozonCategoryId: number,
-  name: string,
+  remoteName: string | null,
 ) {
   const rows = await database
     .select()
@@ -213,13 +213,14 @@ async function ensureCategory(
     .where(eq(productCategory.ozonCategoryId, ozonCategoryId))
     .limit(1);
   if (rows[0]) {
-    if (rows[0].name !== name)
+    if (remoteName && rows[0].name !== remoteName)
       await database
         .update(productCategory)
-        .set({ name })
+        .set({ name: remoteName })
         .where(eq(productCategory.id, rows[0].id));
     return rows[0].id;
   }
+  const name = remoteName ?? `Категория ${ozonCategoryId}`;
   const slug = `${slugify(name) || "kategoriya"}-${ozonCategoryId}`;
   const inserted = await database
     .insert(productCategory)
@@ -302,8 +303,7 @@ export async function executeOzonSync(
         ? await ensureCategory(
             database,
             item.description_category_id,
-            categoryNames.get(item.description_category_id) ??
-              `Категория ${item.description_category_id}`,
+            categoryNames.get(item.description_category_id) ?? null,
           )
         : null;
       const existing = await database
