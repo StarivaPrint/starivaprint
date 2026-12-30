@@ -184,24 +184,32 @@ export async function addProductImage(
   const id = randomUUID();
   const key = imageKey(id, extFor(contentType));
   await uploadBufferToS3(key, bytes, contentType);
-  const positions = await database
-    .select({ position: productImage.position })
-    .from(productImage)
-    .where(eq(productImage.productId, productId))
-    .orderBy(desc(productImage.position))
-    .limit(1);
-  const position = (positions[0]?.position ?? -1) + 1;
-  const rows = await database
-    .insert(productImage)
-    .values({
-      id,
-      productId,
-      storageKey: key,
-      contentType,
-      position,
-      sourceUrl,
-    })
-    .returning();
+  const rows = await database.transaction(async (tx) => {
+    await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.id, productId))
+      .for("update")
+      .limit(1);
+    const positions = await tx
+      .select({ position: productImage.position })
+      .from(productImage)
+      .where(eq(productImage.productId, productId))
+      .orderBy(desc(productImage.position))
+      .limit(1);
+    const position = (positions[0]?.position ?? -1) + 1;
+    return tx
+      .insert(productImage)
+      .values({
+        id,
+        productId,
+        storageKey: key,
+        contentType,
+        position,
+        sourceUrl,
+      })
+      .returning();
+  });
   return rows[0];
 }
 
@@ -209,25 +217,43 @@ export async function removeProductImage(
   imageId: string,
   database: Database = defaultDb,
 ) {
-  const rows = await database
-    .delete(productImage)
-    .where(eq(productImage.id, imageId))
-    .returning();
-  const row = rows[0];
+  const row = await database.transaction(async (tx) => {
+    const existing = await tx
+      .select()
+      .from(productImage)
+      .where(eq(productImage.id, imageId))
+      .limit(1);
+    const current = existing[0];
+    if (!current) return null;
+    await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.id, current.productId))
+      .for("update")
+      .limit(1);
+    const deleted = await tx
+      .delete(productImage)
+      .where(eq(productImage.id, imageId))
+      .returning();
+    const row = deleted[0];
+    if (!row) return null;
+
+    // Compact positions so the first remaining image becomes the cover.
+    const rest = await tx
+      .select()
+      .from(productImage)
+      .where(eq(productImage.productId, row.productId))
+      .orderBy(asc(productImage.position));
+    for (const [index, image] of rest.entries())
+      if (image.position !== index)
+        await tx
+          .update(productImage)
+          .set({ position: index })
+          .where(eq(productImage.id, image.id));
+    return row;
+  });
   if (!row) return false;
   await deleteObject(row.storageKey).catch(() => {});
-  // Compact positions so the first remaining image becomes the cover.
-  const rest = await database
-    .select()
-    .from(productImage)
-    .where(eq(productImage.productId, row.productId))
-    .orderBy(asc(productImage.position));
-  for (const [index, image] of rest.entries())
-    if (image.position !== index)
-      await database
-        .update(productImage)
-        .set({ position: index })
-        .where(eq(productImage.id, image.id));
   return true;
 }
 

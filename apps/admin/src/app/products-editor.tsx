@@ -56,6 +56,7 @@ function ProductForm({
     async (previous: string, form: FormData) => {
       const result = await saveProductAction(previous, form);
       setSaved(!result);
+      if (!result && !form.get("id")) setPublished(false);
       return result;
     },
     "",

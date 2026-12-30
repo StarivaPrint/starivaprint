@@ -4,6 +4,7 @@ import {
   asc,
   type Database,
   db as defaultDb,
+  desc,
   eq,
   isNotNull,
   ne,
@@ -62,6 +63,68 @@ async function downloadImage(url: string) {
   return { bytes, contentType };
 }
 
+async function upsertSyncedImage(
+  database: Database,
+  input: {
+    id: string;
+    productId: string;
+    sourceUrl: string;
+    storageKey: string;
+    contentType: string;
+  },
+) {
+  return database.transaction(async (tx) => {
+    await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.id, input.productId))
+      .for("update")
+      .limit(1);
+    const existing = await tx
+      .select()
+      .from(productImage)
+      .where(
+        and(
+          eq(productImage.productId, input.productId),
+          eq(productImage.sourceUrl, input.sourceUrl),
+        ),
+      )
+      .limit(1);
+    const row = existing[0];
+    if (row) {
+      if (
+        input.storageKey &&
+        (row.storageKey !== input.storageKey ||
+          row.contentType !== input.contentType)
+      )
+        await tx
+          .update(productImage)
+          .set({
+            storageKey: input.storageKey,
+            contentType: input.contentType,
+          })
+          .where(eq(productImage.id, row.id));
+      return row.id;
+    }
+
+    const positions = await tx
+      .select({ position: productImage.position })
+      .from(productImage)
+      .where(eq(productImage.productId, input.productId))
+      .orderBy(desc(productImage.position))
+      .limit(1);
+    await tx.insert(productImage).values({
+      id: input.id,
+      productId: input.productId,
+      storageKey: input.storageKey,
+      contentType: input.contentType,
+      sourceUrl: input.sourceUrl,
+      position: (positions[0]?.position ?? -1) + 1,
+    });
+    return input.id;
+  });
+}
+
 export async function syncProductImages(
   database: Database,
   productId: string,
@@ -80,7 +143,6 @@ export async function syncProductImages(
     .orderBy(asc(productImage.position));
 
   const synced = existing.filter((image) => image.sourceUrl);
-  const manual = existing.filter((image) => !image.sourceUrl);
   let added = 0;
   let errors = 0;
 
@@ -108,14 +170,10 @@ export async function syncProductImages(
       .filter((image) => !image.storageKey)
       .map((image) => [image.sourceUrl as string, image]),
   );
-  const ordered: { id: string; url: string | null }[] = [];
-  let nextPosition =
-    Math.max(-1, ...existing.map((image) => image.position)) + 1;
 
   for (const url of ozonImages) {
     const row = byUrl.get(url);
     if (row) {
-      ordered.push({ id: row.id, url });
       continue;
     }
 
@@ -130,7 +188,6 @@ export async function syncProductImages(
         url,
         error: error instanceof Error ? error.message : String(error),
       });
-      if (reference) ordered.push({ id: reference.id, url });
       continue;
     }
 
@@ -144,22 +201,13 @@ export async function syncProductImages(
     const storageKey = keyFor(id, ext);
     try {
       await upload(storageKey, bytes, contentType);
-      if (reference) {
-        await database
-          .update(productImage)
-          .set({ storageKey, contentType })
-          .where(eq(productImage.id, reference.id));
-      } else {
-        await database.insert(productImage).values({
-          id,
-          productId,
-          storageKey,
-          contentType,
-          sourceUrl: url,
-          position: nextPosition++,
-        });
-      }
-      ordered.push({ id, url });
+      await upsertSyncedImage(database, {
+        id,
+        productId,
+        sourceUrl: url,
+        storageKey,
+        contentType,
+      });
       added++;
     } catch (error) {
       errors++;
@@ -168,36 +216,61 @@ export async function syncProductImages(
         url,
         error: error instanceof Error ? error.message : String(error),
       });
-      if (reference) {
-        ordered.push({ id: reference.id, url });
-      } else {
-        await database.insert(productImage).values({
+      if (!reference) {
+        await upsertSyncedImage(database, {
           id,
           productId,
+          sourceUrl: url,
           storageKey: "",
           contentType,
-          sourceUrl: url,
-          position: nextPosition++,
         });
-        ordered.push({ id, url });
       }
     }
   }
 
-  // Compact positions: Ozon order first, manual uploads after.
-  const sequence = [...ordered, ...manual.map((image) => ({ id: image.id }))];
-  const temporaryBase =
-    nextPosition + ozonImages.length + manual.length + sequence.length + 1;
-  for (const [index, entry] of sequence.entries())
-    await database
-      .update(productImage)
-      .set({ position: temporaryBase + index })
-      .where(eq(productImage.id, entry.id));
-  for (const [index, entry] of sequence.entries())
-    await database
-      .update(productImage)
-      .set({ position: index })
-      .where(eq(productImage.id, entry.id));
+  // Compact positions atomically: Ozon order first, manual uploads after.
+  await database.transaction(async (tx) => {
+    await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.id, productId))
+      .for("update")
+      .limit(1);
+    const currentImages = await tx
+      .select()
+      .from(productImage)
+      .where(eq(productImage.productId, productId))
+      .orderBy(asc(productImage.position));
+    const currentByUrl = new Map(
+      currentImages
+        .filter((image) => image.sourceUrl)
+        .map((image) => [image.sourceUrl as string, image]),
+    );
+    const ozonIds = ozonImages
+      .map((url) => currentByUrl.get(url)?.id)
+      .filter((id): id is string => Boolean(id));
+    const ozonIdSet = new Set(ozonIds);
+    const sequence = [
+      ...ozonIds,
+      ...currentImages
+        .filter((image) => !ozonIdSet.has(image.id))
+        .map((image) => image.id),
+    ];
+    const temporaryBase =
+      Math.max(-1, ...currentImages.map((image) => image.position)) +
+      sequence.length +
+      1;
+    for (const [index, id] of sequence.entries())
+      await tx
+        .update(productImage)
+        .set({ position: temporaryBase + index })
+        .where(eq(productImage.id, id));
+    for (const [index, id] of sequence.entries())
+      await tx
+        .update(productImage)
+        .set({ position: index })
+        .where(eq(productImage.id, id));
+  });
 
   return { added, errors };
 }

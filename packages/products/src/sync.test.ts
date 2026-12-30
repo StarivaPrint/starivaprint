@@ -120,6 +120,33 @@ describe("syncProductImages", () => {
     expect(images.map((image) => image.position)).toEqual([0, 1]);
   });
 
+  it("keeps manual uploads after the Ozon image order", async () => {
+    mockImageFetch();
+    const row = await createProduct("SYNC-MANUAL");
+    await db.insert(productImage).values({
+      productId: row.id,
+      storageKey: "manual/upload.jpg",
+      position: 0,
+    });
+
+    const result = await syncProductImages(
+      db,
+      row.id,
+      ["https://cdn.example/1.jpg", "https://cdn.example/2.jpg"],
+      async () => ({}),
+      (id, ext) => `test/${id}.${ext}`,
+    );
+
+    expect(result).toEqual({ added: 2, errors: 0 });
+    const images = await imagesFor(row.id);
+    expect(images.map((image) => image.position)).toEqual([0, 1, 2]);
+    expect(images.map((image) => image.sourceUrl)).toEqual([
+      "https://cdn.example/1.jpg",
+      "https://cdn.example/2.jpg",
+      null,
+    ]);
+  });
+
   it("keeps external references after an upload failure and repairs them later", async () => {
     mockImageFetch();
     const row = await createProduct("SYNC-3");
