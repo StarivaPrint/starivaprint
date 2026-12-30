@@ -5,8 +5,8 @@
     "": {
       "name": "@starivaprint/root",
       "devDependencies": {
-        "@biomejs/biome": "^2.6.12",
-        "knip": "^6.59.0",
+        "@biomejs/biome": "2.6.12",
+        "knip": "6.59.0",
         "sherif": "1.13.0",
         "turbo": "2.11.18",
         "typescript": "7.1.2",
@@ -46,7 +46,7 @@
     "apps/app": {
       "name": "@starivaprint/app",
       "dependencies": {
-        "@hookform/resolvers": "^7.1.0",
+        "@hookform/resolvers": "7.1.0",
         "@opentelemetry/api": "1.10.0",
         "@opentelemetry/instrumentation": "0.303.0",
         "@orpc/client": "2.0.0-beta.55",
@@ -73,7 +73,7 @@
         "react-dom": "19.3.1",
         "react-hook-form": "^7.94.0",
         "server-only": "0.0.1",
-        "sonner": "^2.0.8",
+        "sonner": "2.0.8",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -312,7 +312,7 @@
         "react-day-picker": "^10.0.3",
         "react-hook-form": "^7.94.0",
         "recharts": "^3.11.3",
-        "sonner": "^2.0.8",
+        "sonner": "2.0.8",
         "tailwind-merge": "^3.7.3",
         "vaul": "^1.1.2",
       },

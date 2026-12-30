@@ -31,7 +31,7 @@
     "react-day-picker": "^10.0.3",
     "react-hook-form": "^7.94.0",
     "recharts": "^3.11.3",
-    "sonner": "^2.0.8",
+    "sonner": "2.0.8",
     "tailwind-merge": "^3.7.3",
     "vaul": "^1.1.2"
   },
