@@ -120,6 +120,23 @@ describe("syncProductImages", () => {
     expect(images.map((image) => image.position)).toEqual([0, 1]);
   });
 
+  it("skips image insertion when the product was removed", async () => {
+    mockImageFetch();
+    const row = await createProduct("SYNC-DELETED");
+    await db.delete(product).where(eq(product.id, row.id));
+
+    const result = await syncProductImages(
+      db,
+      row.id,
+      ["https://cdn.example/1.jpg"],
+      async () => ({}),
+      (id, ext) => `test/${id}.${ext}`,
+    );
+
+    expect(result).toEqual({ added: 0, errors: 0 });
+    expect(await imagesFor(row.id)).toEqual([]);
+  });
+
   it("keeps manual uploads after the Ozon image order", async () => {
     mockImageFetch();
     const row = await createProduct("SYNC-MANUAL");

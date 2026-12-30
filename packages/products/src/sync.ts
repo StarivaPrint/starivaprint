@@ -74,12 +74,13 @@ async function upsertSyncedImage(
   },
 ) {
   return database.transaction(async (tx) => {
-    await tx
+    const products = await tx
       .select({ id: product.id })
       .from(product)
       .where(eq(product.id, input.productId))
       .for("update")
       .limit(1);
+    if (!products[0]) return null;
     const existing = await tx
       .select()
       .from(productImage)
@@ -201,13 +202,14 @@ export async function syncProductImages(
     const storageKey = keyFor(id, ext);
     try {
       await upload(storageKey, bytes, contentType);
-      await upsertSyncedImage(database, {
+      const imageId = await upsertSyncedImage(database, {
         id,
         productId,
         sourceUrl: url,
         storageKey,
         contentType,
       });
+      if (!imageId) continue;
       added++;
     } catch (error) {
       errors++;

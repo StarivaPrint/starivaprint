@@ -3,7 +3,7 @@
 import type { ProductListItem } from "@starivaprint/products";
 import { rubles } from "@starivaprint/products";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import {
   deleteImageAction,
   deleteProductAction,
@@ -48,15 +48,10 @@ function ProductForm({
   entry?: Expanded;
 }) {
   const [saved, setSaved] = useState(false);
-  const [published, setPublished] = useState(entry?.published ?? false);
-  useEffect(() => {
-    setPublished(entry?.published ?? false);
-  }, [entry?.published]);
   const [error, action, pending] = useActionState(
     async (previous: string, form: FormData) => {
       const result = await saveProductAction(previous, form);
       setSaved(!result);
-      if (!result && !form.get("id")) setPublished(false);
       return result;
     },
     "",
@@ -141,8 +136,8 @@ function ProductForm({
           <input
             type="checkbox"
             name="published"
-            checked={published}
-            onChange={(event) => setPublished(event.target.checked)}
+            key={String(entry?.published ?? false)}
+            defaultChecked={entry?.published ?? false}
             className="size-5"
           />
           Показывать на витрине
