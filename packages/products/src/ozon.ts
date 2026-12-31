@@ -224,7 +224,7 @@ export class OzonSeller {
       const parsed = z
         .looseObject({ result: z.array(treeNode) })
         .parse(
-          await this.post("/v2/description-category/tree", { language: "RU" }),
+          await this.post("/v1/description-category/tree", { language: "RU" }),
         );
       const walk = (nodes: OzonTreeNode[], prefix: string[]) => {
         for (const node of nodes) {

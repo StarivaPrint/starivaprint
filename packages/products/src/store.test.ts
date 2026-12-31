@@ -1,10 +1,14 @@
 import { afterAll, describe, expect, it } from "bun:test";
+import { productImage } from "@starivaprint/db";
 import { createTestDb } from "@starivaprint/db/testing";
 import { rubleStringToCents, slugify } from "./index";
 import {
   listProducts,
+  productImageResponse,
   publishedProducts,
+  publishProductsWithImages,
   readCredentials,
+  removeProductImage,
   saveCredentials,
   saveProduct,
 } from "./store";
@@ -66,6 +70,35 @@ describe("saveProduct", () => {
     expect(renamed?.slug).toBe("sovsem-drugoe-imya");
   });
 
+  it("preserves publication changed after a stale form was rendered", async () => {
+    const created = await saveProduct(
+      { ...input, offerId: "STALE-1", published: false },
+      null,
+      db,
+    );
+    await saveProduct(
+      { ...input, offerId: "STALE-1", published: true },
+      created?.id ?? null,
+      db,
+    );
+
+    const staleSave = await saveProduct(
+      { ...input, offerId: "STALE-1", published: false },
+      created?.id ?? null,
+      db,
+      { publishedBase: false },
+    );
+    expect(staleSave?.published).toBe(true);
+
+    const intentionalSave = await saveProduct(
+      { ...input, offerId: "STALE-1", published: false },
+      created?.id ?? null,
+      db,
+      { publishedBase: true },
+    );
+    expect(intentionalSave?.published).toBe(false);
+  });
+
   it("lists products for the admin", async () => {
     const rows = await listProducts(db);
     expect(rows.length).toBeGreaterThanOrEqual(3);
@@ -82,6 +115,88 @@ describe("saveProduct", () => {
     const rows = await publishedProducts(db);
     expect(rows.map((row) => row.id)).toContain(created?.id);
     expect(rows.every((row) => row.priceCents > 0)).toBe(true);
+  });
+
+  it("redirects missing stored objects to a resized Ozon source image", async () => {
+    const created = await saveProduct(
+      { ...input, offerId: "IMAGE-1", published: true },
+      null,
+      db,
+    );
+    await db.insert(productImage).values({
+      productId: created?.id ?? "",
+      storageKey: "",
+      contentType: "image/jpeg",
+      sourceUrl: "https://ir.ozone.ru/s3/multimedia-1-x/123.jpg",
+    });
+    const images = await db.select().from(productImage);
+    const image = images.find((row) => row.productId === created?.id);
+
+    const response = await productImageResponse(image?.id ?? "", false, db);
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "https://ir.ozone.ru/s3/multimedia-1-x/wc1000/123.jpg",
+    );
+    expect(response.headers.get("cache-control")).toBe("public, max-age=300");
+
+    const adminResponse = await productImageResponse(image?.id ?? "", true, db);
+    expect(adminResponse.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("removes an image and compacts the remaining positions", async () => {
+    const created = await saveProduct(
+      { ...input, offerId: "REMOVE-1" },
+      null,
+      db,
+    );
+    const inserted = await db
+      .insert(productImage)
+      .values(
+        [0, 1, 2].map((position) => ({
+          productId: created?.id ?? "",
+          storageKey: `test/remove-${position}.jpg`,
+          position,
+        })),
+      )
+      .returning();
+
+    expect(await removeProductImage(inserted[1]?.id ?? "", db)).toBe(true);
+
+    const images = await db.select().from(productImage);
+    const remaining = images
+      .filter((row) => row.productId === created?.id)
+      .sort((a, b) => a.position - b.position);
+    expect(remaining.map((row) => row.position)).toEqual([0, 1]);
+    expect(remaining.map((row) => row.storageKey)).toEqual([
+      "test/remove-0.jpg",
+      "test/remove-2.jpg",
+    ]);
+  });
+
+  it("bulk publishes drafts that have photos", async () => {
+    const withImage = await saveProduct(
+      { ...input, offerId: "BULK-1" },
+      null,
+      db,
+    );
+    const withoutImage = await saveProduct(
+      { ...input, offerId: "BULK-2" },
+      null,
+      db,
+    );
+    await db.insert(productImage).values({
+      productId: withImage?.id ?? "",
+      storageKey: "test/bulk.jpg",
+    });
+
+    await publishProductsWithImages(db);
+
+    const rows = await listProducts(db);
+    expect(rows.find((row) => row.id === withImage?.id)?.published).toBe(true);
+    expect(rows.find((row) => row.id === withoutImage?.id)?.published).toBe(
+      false,
+    );
   });
 });
 

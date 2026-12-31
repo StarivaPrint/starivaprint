@@ -1,19 +1,13 @@
 import { ArrowUpRight, Truck, WandSparkles } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-
-type HeaderCategory = {
-  id: string;
-  slug: string;
-  name: string;
-  shortName?: string;
-  count: number;
-};
+import type { CatalogCategory } from "./shop-utils";
 
 export function ShopHeader({
   categories,
   activeCategory,
 }: {
-  categories: HeaderCategory[];
+  categories: CatalogCategory[];
   activeCategory?: string;
 }) {
   return (
@@ -25,7 +19,7 @@ export function ShopHeader({
           aria-label="StarivaPrint — на главную"
         >
           <span className="shop-brand-mark">
-            <img src="/mark.svg" alt="" />
+            <Image src="/mark.svg" alt="" width={27} height={27} />
           </span>
           <span className="shop-brand-word">
             Stariva<span>Print</span>
@@ -75,7 +69,7 @@ export function ShopHeader({
                   activeCategory === category.slug ? "page" : undefined
                 }
               >
-                <span>{category.shortName ?? category.name}</span>
+                <span>{category.shortName}</span>
                 <small>{category.count}</small>
               </Link>
             ))}

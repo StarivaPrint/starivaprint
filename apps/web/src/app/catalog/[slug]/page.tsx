@@ -1,29 +1,27 @@
 import { rubles } from "@starivaprint/products";
-import { productBySlug } from "@starivaprint/products/store";
+import { productBySlug, publishedProducts } from "@starivaprint/products/store";
+import { CircleCheck, Layers, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { ProductGallery } from "../../product-gallery";
+import { ShopCard } from "../../shop-card";
+import { ShopHeader } from "../../shop-header";
 import {
   collectCategories,
-  getPublishedProducts,
-  splitCategoryName,
-} from "../../catalog-data";
-import { ShopHeader } from "../../shop-header";
-import { ShopImage } from "../../shop-image";
+  colorFamily,
+  discountPercent,
+  displayName,
+  productChips,
+  type ShopProduct,
+  shortCategory,
+  stockLabel,
+} from "../../shop-utils";
 import { OrderForm } from "./order-form";
 
 type Params = { params: Promise<{ slug: string }> };
-
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { slug } = await params;
-  const product = await productBySlug(slug).catch(() => null);
-  if (!product) return {};
-  return {
-    title: `${product.name} — StarivaPrint`,
-    description: product.description.slice(0, 160) || product.name,
-  };
-}
 
 /** Ozon descriptions may carry HTML markup; keep the text, drop the tags. */
 function plainText(html: string) {
@@ -41,6 +39,37 @@ function plainText(html: string) {
     .trim();
 }
 
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await productBySlug(slug).catch(() => null);
+  if (!product) return {};
+  return {
+    title: `${displayName(product.name)} — StarivaPrint`,
+    description:
+      plainText(product.description).slice(0, 160) ||
+      `${product.name}. Доставка в пункт выдачи Ozon.`,
+  };
+}
+
+async function getCatalogProducts() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 30, expire: 240 });
+  return publishedProducts();
+}
+
+function relatedProducts(rows: ShopProduct[], slug: string, family: string) {
+  return rows
+    .filter((row) => row.slug !== slug)
+    .sort(
+      (a, b) =>
+        Number(colorFamily(b.name) === family) -
+          Number(colorFamily(a.name) === family) ||
+        Number(b.stock > 0) - Number(a.stock > 0) ||
+        a.priceCents - b.priceCents,
+    )
+    .slice(0, 4);
+}
+
 export const instant = false;
 
 export default async function ProductPage({ params }: Params) {
@@ -48,88 +77,91 @@ export default async function ProductPage({ params }: Params) {
   const { slug } = await params;
   const [product, catalogProducts] = await Promise.all([
     productBySlug(slug).catch(() => null),
-    getPublishedProducts().catch(() => []),
+    getCatalogProducts().catch(() => []),
   ]);
   if (!product) notFound();
 
   const categories = collectCategories(catalogProducts);
-  const categoryParts = product.category
-    ? splitCategoryName(product.category.name)
-    : null;
   const description = plainText(product.description);
+  const category = shortCategory(product.category?.name ?? null);
+  const discount = discountPercent(product);
+  const chips = productChips(product.name);
+  const related = relatedProducts(
+    catalogProducts,
+    product.slug,
+    colorFamily(product.name),
+  );
+
   return (
     <>
       <ShopHeader
         categories={categories}
-        activeCategory={product.category?.slug}
+        activeCategory={product.category?.slug ?? undefined}
       />
       <main className="shop-catalog shop-product">
         <nav className="shop-crumbs" aria-label="Хлебные крошки">
           <Link href="/catalog">Каталог</Link>
-          {product.category && (
-            <Link
-              href={{
-                pathname: "/catalog",
-                query: { category: product.category.slug },
-              }}
-              prefetch={true}
-            >
-              {categoryParts?.shortName}
-            </Link>
-          )}
-          <span aria-current="page">{product.name}</span>
+          {category &&
+            (product.category ? (
+              <span>
+                <Link
+                  href={{
+                    pathname: "/catalog",
+                    query: { category: product.category.slug },
+                  }}
+                >
+                  {category}
+                </Link>
+              </span>
+            ) : (
+              <span>{category}</span>
+            ))}
         </nav>
         <div className="shop-detail">
-          <div className="shop-gallery">
-            {product.images.length ? (
-              <>
-                <ShopImage
-                  className="shop-main-photo"
-                  src={`/api/product-image/${product.images[0]?.id}`}
-                  alt={product.name}
-                  eager
-                />
-                {product.images.length > 1 && (
-                  <div className="shop-thumbs">
-                    {product.images.slice(1).map((image, index) => (
-                      <ShopImage
-                        key={image.id}
-                        src={`/api/product-image/${image.id}`}
-                        alt={`${product.name}, фото ${index + 2}`}
-                      />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <span className="shop-nophoto">фото скоро</span>
-            )}
-          </div>
+          <ProductGallery
+            images={product.images.map((image) => ({ id: image.id }))}
+            name={product.name}
+          />
           <div className="shop-info">
-            {product.category && (
-              <Link
-                className="shop-category"
-                href={{
-                  pathname: "/catalog",
-                  query: { category: product.category.slug },
-                }}
-                prefetch={true}
-              >
-                {categoryParts?.shortName}
-              </Link>
+            {category && <span className="shop-category">{category}</span>}
+            <h1>{displayName(product.name)}</h1>
+            {chips.length > 0 && (
+              <div className="shop-attribute-row">
+                {chips.map((chip) => (
+                  <span key={chip}>{chip}</span>
+                ))}
+              </div>
             )}
-            <h1>{product.name}</h1>
             <p className="shop-price-lg">
               {rubles(product.priceCents)}
               {product.oldPriceCents ? (
                 <s>{rubles(product.oldPriceCents)}</s>
               ) : null}
+              {discount > 0 && (
+                <span className="shop-discount">−{discount}%</span>
+              )}
             </p>
-            <p className="shop-stock">
-              {product.stock > 0
-                ? `В наличии: ${product.stock} шт.`
-                : "Печатаем под заказ — 2–4 дня"}
+            <p
+              className={
+                product.stock > 0 ? "shop-stock in-stock" : "shop-stock"
+              }
+            >
+              {stockLabel(product.stock)}
             </p>
+            <div className="shop-benefits">
+              <span>
+                <Layers aria-hidden />
+                Аккуратная 3D-печать и ручная проверка
+              </span>
+              <span>
+                <Truck aria-hidden />
+                Отправка в пункт выдачи Ozon
+              </span>
+              <span>
+                <CircleCheck aria-hidden />
+                Оплата после подтверждения заказа
+              </span>
+            </div>
             <OrderForm
               slug={product.slug}
               name={product.name}
@@ -142,6 +174,19 @@ export default async function ProductPage({ params }: Params) {
           <section className="shop-description">
             <h2>Описание</h2>
             <p>{description}</p>
+          </section>
+        )}
+        {related.length > 0 && (
+          <section className="shop-related">
+            <div className="shop-related-head">
+              <h2>Смотрите также</h2>
+              <Link href="/catalog">Весь каталог</Link>
+            </div>
+            <div className="shop-grid compact">
+              {related.map((row) => (
+                <ShopCard key={row.id} product={row} />
+              ))}
+            </div>
           </section>
         )}
         <p className="shop-article">Артикул: {product.offerId}</p>

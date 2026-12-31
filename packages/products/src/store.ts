@@ -13,6 +13,7 @@ import {
   product,
   productCategory,
   productImage,
+  sql,
 } from "@starivaprint/db";
 import {
   deleteObject,
@@ -135,8 +136,19 @@ export async function saveProduct(
   input: ProductInput,
   id: string | null,
   database: Database = defaultDb,
+  options?: { publishedBase?: boolean },
 ) {
   const slug = await uniqueSlug(database, input.name, id ?? undefined);
+  const publishedBase = options?.publishedBase;
+  const published =
+    id && publishedBase !== undefined
+      ? sql`case
+          when ${product.published} <> ${publishedBase}
+            and ${input.published} = ${publishedBase}
+          then ${product.published}
+          else ${input.published}
+        end`
+      : input.published;
   const values = {
     offerId: input.offerId,
     slug,
@@ -146,7 +158,7 @@ export async function saveProduct(
     oldPriceCents: input.oldPriceCents,
     stock: input.stock,
     categoryId: input.categoryId,
-    published: input.published,
+    published,
     updatedAt: new Date(),
   };
   if (id) {
@@ -184,24 +196,32 @@ export async function addProductImage(
   const id = randomUUID();
   const key = imageKey(id, extFor(contentType));
   await uploadBufferToS3(key, bytes, contentType);
-  const positions = await database
-    .select({ position: productImage.position })
-    .from(productImage)
-    .where(eq(productImage.productId, productId))
-    .orderBy(desc(productImage.position))
-    .limit(1);
-  const position = (positions[0]?.position ?? -1) + 1;
-  const rows = await database
-    .insert(productImage)
-    .values({
-      id,
-      productId,
-      storageKey: key,
-      contentType,
-      position,
-      sourceUrl,
-    })
-    .returning();
+  const rows = await database.transaction(async (tx) => {
+    await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.id, productId))
+      .for("update")
+      .limit(1);
+    const positions = await tx
+      .select({ position: productImage.position })
+      .from(productImage)
+      .where(eq(productImage.productId, productId))
+      .orderBy(desc(productImage.position))
+      .limit(1);
+    const position = (positions[0]?.position ?? -1) + 1;
+    return tx
+      .insert(productImage)
+      .values({
+        id,
+        productId,
+        storageKey: key,
+        contentType,
+        position,
+        sourceUrl,
+      })
+      .returning();
+  });
   return rows[0];
 }
 
@@ -209,25 +229,43 @@ export async function removeProductImage(
   imageId: string,
   database: Database = defaultDb,
 ) {
-  const rows = await database
-    .delete(productImage)
-    .where(eq(productImage.id, imageId))
-    .returning();
-  const row = rows[0];
+  const row = await database.transaction(async (tx) => {
+    const existing = await tx
+      .select()
+      .from(productImage)
+      .where(eq(productImage.id, imageId))
+      .limit(1);
+    const current = existing[0];
+    if (!current) return null;
+    await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(eq(product.id, current.productId))
+      .for("update")
+      .limit(1);
+    const deleted = await tx
+      .delete(productImage)
+      .where(eq(productImage.id, imageId))
+      .returning();
+    const row = deleted[0];
+    if (!row) return null;
+
+    // Compact positions so the first remaining image becomes the cover.
+    const rest = await tx
+      .select()
+      .from(productImage)
+      .where(eq(productImage.productId, row.productId))
+      .orderBy(asc(productImage.position));
+    for (const [index, image] of rest.entries())
+      if (image.position !== index)
+        await tx
+          .update(productImage)
+          .set({ position: index })
+          .where(eq(productImage.id, image.id));
+    return row;
+  });
   if (!row) return false;
   await deleteObject(row.storageKey).catch(() => {});
-  // Compact positions so the first remaining image becomes the cover.
-  const rest = await database
-    .select()
-    .from(productImage)
-    .where(eq(productImage.productId, row.productId))
-    .orderBy(asc(productImage.position));
-  for (const [index, image] of rest.entries())
-    if (image.position !== index)
-      await database
-        .update(productImage)
-        .set({ position: index })
-        .where(eq(productImage.id, image.id));
   return true;
 }
 
@@ -346,6 +384,28 @@ export async function publishedProducts(database: Database = defaultDb) {
   }));
 }
 
+export async function publishProductsWithImages(
+  database: Database = defaultDb,
+) {
+  const images = await database
+    .select({ productId: productImage.productId })
+    .from(productImage);
+  const ids = [...new Set(images.map((image) => image.productId))];
+  if (!ids.length) return 0;
+  const rows = await database
+    .update(product)
+    .set({ published: true, updatedAt: new Date() })
+    .where(
+      and(
+        eq(product.published, false),
+        eq(product.archived, false),
+        inArray(product.id, ids),
+      ),
+    )
+    .returning({ id: product.id });
+  return rows.length;
+}
+
 export async function productBySlug(
   slug: string,
   database: Database = defaultDb,
@@ -380,7 +440,7 @@ export async function productBySlug(
   return { ...row, images, category: category ?? null };
 }
 
-/** Stream a product image out of object storage (admin or public). */
+/** Serve a product image from object storage, falling back to the source CDN. */
 export async function productImageResponse(
   id: string,
   admin = false,
@@ -404,18 +464,44 @@ export async function productImageResponse(
     if (!owner[0]?.published || owner[0].archived)
       return new Response(null, { status: 404 });
   }
-  try {
-    const object = await downloadObject(image.storageKey);
-    return new Response(new Uint8Array(object.body), {
-      headers: {
-        "Content-Type": image.contentType,
-        "Cache-Control": admin
-          ? "private, no-cache"
-          : "public, max-age=3600, stale-while-revalidate=86400",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
-  } catch {
-    return new Response(null, { status: 502 });
-  }
+  const sourceRedirect = () => {
+    try {
+      const url = new URL(image.sourceUrl ?? "");
+      if (url.protocol !== "https:") return null;
+      const segments = url.pathname.split("/");
+      if (
+        url.hostname === "ir.ozone.ru" &&
+        segments[1] === "s3" &&
+        !segments.some((segment) => /^wc\d+$/.test(segment))
+      )
+        segments.splice(-1, 0, "wc1000");
+      url.pathname = segments.join("/");
+      return new Response(null, {
+        status: 307,
+        headers: {
+          Location: url.toString(),
+          "Cache-Control": admin ? "no-store" : "public, max-age=300",
+        },
+      });
+    } catch {
+      return null;
+    }
+  };
+  if (image.storageKey)
+    try {
+      const object = await downloadObject(image.storageKey);
+      return new Response(new Uint8Array(object.body), {
+        headers: {
+          "Content-Type": image.contentType,
+          "Cache-Control": admin
+            ? "private, no-cache"
+            : "public, max-age=3600, stale-while-revalidate=86400",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    } catch {
+      const redirect = sourceRedirect();
+      if (redirect) return redirect;
+    }
+  return sourceRedirect() ?? new Response(null, { status: 502 });
 }

@@ -17,6 +17,7 @@ export function OrderForm({ slug, name, priceCents, stock }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<Done | null>(null);
+  const maxQty = stock > 0 ? Math.min(stock, 10) : 10;
   // Client-generated idempotency key: resubmitting the same form instance
   // never creates a duplicate order.
   const orderId = useRef(crypto.randomUUID());
@@ -99,6 +100,7 @@ export function OrderForm({ slug, name, priceCents, stock }: Props) {
         <button
           type="button"
           aria-label="Уменьшить количество"
+          disabled={qty <= 1}
           onClick={() => setQty(Math.max(1, qty - 1))}
         >
           −
@@ -107,9 +109,8 @@ export function OrderForm({ slug, name, priceCents, stock }: Props) {
         <button
           type="button"
           aria-label="Увеличить количество"
-          onClick={() =>
-            setQty(Math.min(stock > 0 ? Math.max(stock, 10) : 10, qty + 1))
-          }
+          disabled={qty >= maxQty}
+          onClick={() => setQty(Math.min(maxQty, qty + 1))}
         >
           +
         </button>
