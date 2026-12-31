@@ -18,9 +18,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getSession } from "~/auth/server";
+import { requireDashboardSession } from "~/auth/server";
 import { SiteHeader } from "~/components/layout";
 import { AttachOrderForm } from "~/components/shop/attach-order-form";
 import { OrderCard } from "~/components/shop/order-card";
@@ -49,8 +48,7 @@ export default function Page() {
 }
 
 async function Dashboard() {
-  const session = await getSession();
-  if (!session?.user) redirect(paths.auth.login);
+  const session = await requireDashboardSession();
   const [shop, b2b] = await Promise.all([
     api.shop.overview(),
     api.b2b.overview(),
@@ -67,12 +65,12 @@ async function Dashboard() {
     ["new", "quoted", "approved", "production"].includes(request.status),
   ).length;
   const b2bStats = b2b.company
-    ? `${b2b.company.name}: ${activeB2B.toLocaleString("ru-RU")} ${pluralRu(
+    ? `${b2b.company.name} · последние 100 заявок: ${activeB2B.toLocaleString("ru-RU")} ${pluralRu(
         activeB2B,
         "активная заявка",
         "активные заявки",
         "активных заявок",
-      )}, всего ${b2b.requests.length.toLocaleString("ru-RU")} ${pluralRu(
+      )}, в выборке ${b2b.requests.length.toLocaleString("ru-RU")} ${pluralRu(
         b2b.requests.length,
         "заявка",
         "заявки",

@@ -113,8 +113,12 @@ export function Tracking({ id }: { id: string }) {
           Stariva<span>Print</span>
         </a>
         <div className="track-head-actions">
-          <a className="account-entry account-entry-wide" href={accountUrl}>
-            <UserRound size={15} />
+          <a
+            className="account-entry account-entry-wide"
+            href={accountUrl}
+            aria-label="Сохранить в кабинете"
+          >
+            <UserRound size={15} aria-hidden="true" />
             <span>Сохранить в кабинете</span>
           </a>
           <a className="track-back" href="/">

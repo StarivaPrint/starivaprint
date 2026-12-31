@@ -1,4 +1,3 @@
-import { paths } from "@starivaprint/config";
 import {
   Badge,
   Card,
@@ -6,9 +5,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@starivaprint/ui";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getSession } from "~/auth/server";
+import { requireDashboardSession } from "~/auth/server";
 import {
   ApproveRequestButton,
   B2BRequestForm,
@@ -57,8 +55,7 @@ export default function Page() {
 }
 
 async function Dashboard() {
-  const session = await getSession();
-  if (!session?.user) redirect(paths.auth.login);
+  await requireDashboardSession();
   const data = await api.b2b.overview();
 
   if (!data.company) {

@@ -1,4 +1,3 @@
-import { paths } from "@starivaprint/config";
 import {
   Sidebar,
   SidebarContent,
@@ -6,9 +5,8 @@ import {
   SidebarProvider,
   Skeleton,
 } from "@starivaprint/ui";
-import { redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
-import { getSession } from "~/auth/server";
+import { requireDashboardSession } from "~/auth/server";
 import { AppSidebar } from "~/components/sidebar";
 
 /**
@@ -29,9 +27,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 }
 
 async function SessionSidebar() {
-  const session = await getSession();
+  const session = await requireDashboardSession();
   // proxy.ts already redirects without a session cookie; this enforces it.
-  if (!session?.user) redirect(paths.auth.login);
 
   return (
     <AppSidebar

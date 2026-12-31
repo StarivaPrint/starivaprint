@@ -582,9 +582,6 @@
       grid-template-columns: minmax(0,1.23fr) minmax(420px,1fr);
       gap: 26px;
     }
-    aside {
-      top: 16px;
-    }
     .scene {
       height: clamp(410px, calc(100svh - 295px), 620px);
     }

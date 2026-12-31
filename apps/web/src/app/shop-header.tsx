@@ -41,6 +41,7 @@ export function ShopHeader({
             <div className="shop-actions">
               <a
                 href={env.NEXT_PUBLIC_APP_URL}
+                aria-label="Личный кабинет"
                 className="account-entry account-entry-wide"
               >
                 <UserRound size={16} aria-hidden="true" />

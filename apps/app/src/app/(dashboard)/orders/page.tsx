@@ -1,9 +1,9 @@
 import { paths } from "@starivaprint/config";
 import { Button, Card, CardContent } from "@starivaprint/ui";
 import { PackageSearch, ShoppingBag } from "lucide-react";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
-import { getSession } from "~/auth/server";
+import { requireDashboardSession } from "~/auth/server";
 import { SiteHeader } from "~/components/layout";
 import { AttachOrderForm } from "~/components/shop/attach-order-form";
 import { OrderCard } from "~/components/shop/order-card";
@@ -11,7 +11,10 @@ import { stripTrailingSlash } from "~/components/shop/order-utils";
 import { env } from "~/env";
 import { api } from "~/orpc/server";
 
-type SearchParams = Promise<{ attach?: string | string[] | undefined }>;
+type SearchParams = Promise<{
+  attach?: string | string[];
+  page?: string | string[];
+}>;
 
 export default function OrdersPage({
   searchParams,
@@ -29,9 +32,15 @@ export default function OrdersPage({
 }
 
 async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
-  const [params, session] = await Promise.all([searchParams, getSession()]);
-  if (!session?.user) redirect(paths.auth.login);
-  const data = await api.shop.overview();
+  const [params] = await Promise.all([searchParams, requireDashboardSession()]);
+  const pageNumber = typeof params.page === "string" ? Number(params.page) : 1;
+  const page =
+    Number.isSafeInteger(pageNumber) &&
+    pageNumber >= 1 &&
+    pageNumber <= 1_000_000_000
+      ? pageNumber
+      : 1;
+  const data = await api.shop.overview({ page });
   const initialReference = Array.isArray(params.attach)
     ? params.attach[0]
     : params.attach;
@@ -62,7 +71,14 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
 
       <AttachOrderForm initialReference={initialReference} />
 
-      {data.orders.length === 0 ? (
+      {page > data.totalPages ? (
+        <Button
+          nativeButton={false}
+          render={<Link href={paths.dashboard.orders} />}
+        >
+          К началу истории
+        </Button>
+      ) : data.orders.length === 0 ? (
         initialReference ? (
           <Card className="border-dashed py-8 text-center">
             <CardContent className="mx-auto grid max-w-md justify-items-center gap-3">
@@ -111,6 +127,49 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
             <OrderCard key={order.id} order={order} />
           ))}
         </section>
+      )}
+
+      {data.totalPages > 1 && page <= data.totalPages && (
+        <nav
+          aria-label="Страницы истории заказов"
+          className="flex flex-wrap items-center justify-between gap-3"
+        >
+          {page > 1 && (
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <Link
+                  href={{
+                    pathname: paths.dashboard.orders,
+                    query: { page: page - 1 },
+                  }}
+                />
+              }
+            >
+              Новее
+            </Button>
+          )}
+          <span className="text-sm text-muted-foreground">
+            Страница {page} из {data.totalPages}
+          </span>
+          {page < data.totalPages && (
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <Link
+                  href={{
+                    pathname: paths.dashboard.orders,
+                    query: { page: page + 1 },
+                  }}
+                />
+              }
+            >
+              Старее
+            </Button>
+          )}
+        </nav>
       )}
     </main>
   );

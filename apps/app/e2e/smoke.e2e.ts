@@ -3,7 +3,22 @@ import { expect, test } from "@playwright/test";
 test("redirects anonymous visitors to the login page", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveURL(/\/auth\/login$/);
+  await expect(page).toHaveURL(/\/auth\/login\?next=%2F$/);
+});
+
+test("preserves the order attachment URL when a session cookie is stale", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: "better-auth.session_token", value: "stale", url: baseURL },
+  ]);
+  const next = `/orders?attach=${crypto.randomUUID()}`;
+  await page.goto(next);
+
+  const query = new URLSearchParams({ next });
+  await expect(page).toHaveURL(`/auth/login?${query}`);
 });
 
 test("renders the login form", async ({ page }) => {
