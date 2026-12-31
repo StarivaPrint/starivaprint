@@ -1,12 +1,13 @@
 import type { Listing } from "@starivaprint/catalog";
 import {
   ArrowUpRight,
+  CircleCheck,
   Heart,
   PencilLine,
   ShoppingBag,
   Truck,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Quantity, Swatches } from "./designer";
 import { ProductPhoto } from "./product-photo";
 import { catalogDesign, colors, cost, type Item, money } from "./products";
@@ -59,7 +60,21 @@ export function Product({
 }: Props) {
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState(entry.sizes[0]);
+  const [added, setAdded] = useState(false);
+  const addedTimer = useRef<number>(null);
   const item = { id, color: selected, qty: expanded ? qty : 1, size };
+  useEffect(
+    () => () => {
+      if (addedTimer.current) window.clearTimeout(addedTimer.current);
+    },
+    [],
+  );
+  function addToCart() {
+    onAdd(item);
+    setAdded(true);
+    if (addedTimer.current) window.clearTimeout(addedTimer.current);
+    addedTimer.current = window.setTimeout(() => setAdded(false), 1800);
+  }
   const options = entry.colors;
   const name = entry.name;
   const personal = !entry.photo && !!catalogDesign(id, selected);
@@ -147,8 +162,13 @@ export function Product({
             )}
             {money(cost(item, entry))}
           </strong>
-          <button type="button" className="primary" onClick={() => onAdd(item)}>
-            <ShoppingBag />В корзину
+          <button
+            type="button"
+            className={added ? "primary added" : "primary"}
+            onClick={addToCart}
+          >
+            {added ? <CircleCheck /> : <ShoppingBag />}
+            {added ? "Добавлено" : "В корзину"}
           </button>
         </div>
         {expanded && personal && (

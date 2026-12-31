@@ -83,6 +83,15 @@ const benefits = [
     "Бережно упакуем и отправим в согласованный пункт выдачи Ozon.",
   ],
 ];
+
+type Notice = {
+  id: number;
+  tone: "cart" | "heart";
+  title: string;
+  text: string;
+  checkout?: boolean;
+};
+
 function Logo() {
   return (
     <a className="logo" href="#top">
@@ -139,8 +148,21 @@ function CheckoutForm({
 }) {
   const catalog = useCatalog();
   const [busy, set] = useState(false),
-    [error, fail] = useState("");
+    [error, fail] = useState(""),
+    [completion, setCompletion] = useState(0);
   const attempt = useRef<{ id: string; body: FormData; items: Item[] }>(null);
+  function measureCompletion(form: HTMLFormElement) {
+    const required = [
+      ["name", 1],
+      ["contact", 4],
+      ["pickupPoint", 4],
+    ] as const;
+    const filled = required.filter(([key, min]) => {
+      const input = form.elements.namedItem(key) as HTMLInputElement | null;
+      return (input?.value.trim().length ?? 0) >= min;
+    }).length;
+    setCompletion(filled / required.length);
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || !items.length) return;
@@ -199,6 +221,7 @@ function CheckoutForm({
       const receipt: Receipt = await r.json();
       attempt.current = null;
       form.reset();
+      setCompletion(0);
       done(receipt, submitted.items);
     } catch {
       fail("Не удалось получить ответ. Повторите отправку той же заявки.");
@@ -208,11 +231,20 @@ function CheckoutForm({
   }
   function edit(e: FormEvent<HTMLFormElement>) {
     if (e.target instanceof HTMLInputElement) e.target.setCustomValidity("");
+    measureCompletion(e.currentTarget);
     attempt.current = null;
     fail("");
   }
   const count = items.reduce((sum, i) => sum + i.qty, 0);
   const { savings, total } = cartSummary(items, catalog);
+  const completionPercent = Math.round(completion * 100);
+  const missingFields = Math.max(0, 3 - Math.round(completion * 3));
+  const completionHint =
+    completionPercent === 100
+      ? "Всё готово"
+      : missingFields === 1
+        ? "осталось 1 поле"
+        : `осталось ${missingFields} поля`;
   return (
     <form className="checkout" onSubmit={submit} onInput={edit}>
       <div className="checkout-scroll">
@@ -220,11 +252,24 @@ function CheckoutForm({
           {children}
         </fieldset>
         <fieldset disabled={busy} className="checkout-fields">
+          <div className="checkout-progress" aria-live="polite">
+            <div>
+              <span>Заполнено {completionPercent}%</span>
+              <span>{completionHint}</span>
+            </div>
+            <i aria-hidden="true">
+              <b style={{ width: `${completionPercent}%` }} />
+            </i>
+          </div>
           <h3>Оформление заказа</h3>
+          <p className="checkout-kicker">
+            Без регистрации · оплата только после согласования
+          </p>
           <label>
             Ваше имя
             <input
               autoComplete="name"
+              enterKeyHint="next"
               name="name"
               required
               maxLength={100}
@@ -237,6 +282,7 @@ function CheckoutForm({
               name="contact"
               autoComplete="tel"
               autoCapitalize="none"
+              enterKeyHint="next"
               spellCheck={false}
               required
               minLength={4}
@@ -248,6 +294,8 @@ function CheckoutForm({
             Город и адрес ПВЗ Ozon
             <input
               name="pickupPoint"
+              autoComplete="street-address"
+              enterKeyHint="next"
               required
               minLength={4}
               maxLength={240}
@@ -328,7 +376,12 @@ export default function Storefront() {
     [storageError, setStorageError] = useState(false),
     [order, setReceipt] = useState<Receipt>(),
     [retrying, setRetrying] = useState(false),
-    [photo, zoom] = useState(0);
+    [photo, zoom] = useState(0),
+    [notice, setNotice] = useState<Notice>(),
+    [showCartPill, setShowCartPill] = useState(false),
+    [cartPillDismissed, dismissCartPill] = useState(0),
+    [activeSection, setActiveSection] = useState("");
+  const noticeSerial = useRef(0);
   const [removed, remember] = useState<{ line: Item; index: number }>();
   function undoRemoval() {
     if (!removed) return;
@@ -336,6 +389,10 @@ export default function Storefront() {
     next.splice(removed.index, 0, removed.line);
     save(next);
     remember(undefined);
+  }
+  function notify(next: Omit<Notice, "id">) {
+    noticeSerial.current += 1;
+    setNotice({ ...next, id: noticeSerial.current });
   }
   const undo = removed && (
     <div className="undo between" role="status">
@@ -393,6 +450,77 @@ export default function Storefront() {
         ?.focus();
     } else dialog.current?.close();
   }, [modal]);
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(undefined), 4200);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.code === "KeyK") {
+        event.preventDefault();
+        open("Поиск");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setShowCartPill(window.scrollY > 120);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  useEffect(() => {
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLElement>("main > section, footer.wrap"),
+    );
+    if (!nodes.length) return;
+    for (const node of nodes) node.classList.add("reveal");
+    if (!("IntersectionObserver" in window)) {
+      for (const node of nodes) node.classList.add("is-visible");
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -5%", threshold: 0.03 },
+    );
+    for (const node of nodes) observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const sections = ["design", "catalog", "b2b", "idea"]
+      .map((id) => document.getElementById(id))
+      .filter((node): node is HTMLElement => Boolean(node));
+    if (!sections.length || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (current) setActiveSection(current.target.id);
+      },
+      { rootMargin: "-28% 0px -58% 0px", threshold: [0, 0.1, 0.3] },
+    );
+    for (const section of sections) observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   function add(i: Item) {
     remember(undefined);
     const n = cart.findIndex(
@@ -410,7 +538,12 @@ export default function Storefront() {
         ? [...cart, i]
         : cart.map((x, j) => (j === n ? { ...x, qty: x.qty + i.qty } : x)),
     );
-    open("Корзина");
+    notify({
+      tone: "cart",
+      title: "Добавлено в корзину",
+      text: `${title(i, catalog)} уже ждёт оформления.`,
+      checkout: true,
+    });
   }
   function browseCategory(category: number) {
     filter(category);
@@ -425,17 +558,26 @@ export default function Storefront() {
     if (n) return browseCategory([0, 0, 3, 2, 1][n]!);
     document.getElementById("design")?.scrollIntoView();
   }
-  const nav: ReactNode[] = links.map((l, n) =>
-    n === 6 ? (
-      <Link key={l} href="/b2b">
+  const nav: ReactNode[] = links.map((l, n) => {
+    const section =
+      n === 0 ? "design" : n === 1 ? "catalog" : n === 6 ? "b2b" : "";
+    const className =
+      section && activeSection === section ? "active-section" : undefined;
+    return n === 6 ? (
+      <Link key={l} href="/b2b" className={className}>
         {l}
       </Link>
     ) : (
-      <button type="button" key={l} onClick={() => navigate(n)}>
+      <button
+        type="button"
+        key={l}
+        className={className}
+        onClick={() => navigate(n)}
+      >
         {l}
       </button>
-    ),
-  );
+    );
+  });
   nav.splice(
     2,
     0,
@@ -458,13 +600,23 @@ export default function Storefront() {
         expanded={expanded}
         selected={selected[id]!}
         favorite={fav.includes(id)}
-        onFavorite={() =>
-          like(fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id])
-        }
+        onFavorite={() => {
+          const active = !fav.includes(id);
+          like(active ? [...fav, id] : fav.filter((x) => x !== id));
+          if (active)
+            notify({
+              tone: "heart",
+              title: "Сохранено в избранном",
+              text: "Вернуться к подборке можно в любой момент сверху.",
+            });
+        }}
         onColor={(v) =>
           color((current) => current.map((c, j) => (id === j ? v : c)))
         }
-        onAdd={add}
+        onAdd={(line) => {
+          add(line);
+          if (expanded) open("");
+        }}
         onView={() => viewProduct(id)}
         onCustomize={() => {
           const design = catalogDesign(id, selected[id]!);
@@ -542,7 +694,13 @@ export default function Storefront() {
     }
   }
   const ids = catalog.entries.flatMap((entry, id) => (entry ? [id] : []));
+  const counts = new Map<string, number>();
+  for (const id of ids) {
+    const category = catalog.entries[id]?.category;
+    if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
+  const cartTotal = cartSummary(cart, catalog).total;
   return (
     <>
       <FloatingHeader id="top">
@@ -568,6 +726,7 @@ export default function Storefront() {
                     type="button"
                     key={label}
                     aria-label={label}
+                    title={label === "Поиск" ? "Поиск · Ctrl+K" : label}
                     onClick={() => open(label)}
                   >
                     <Icon />
@@ -621,7 +780,8 @@ export default function Storefront() {
                   aria-pressed={cat === n}
                   onClick={() => filter(n)}
                 >
-                  {c}
+                  <span>{c}</span>
+                  <small>{n === 0 ? ids.length : (counts.get(c) ?? 0)}</small>
                 </button>
               ))}
             </div>
@@ -664,6 +824,7 @@ export default function Storefront() {
                   src={`/gallery${id}.webp`}
                   alt={gallery[id]}
                 />
+                <span>{gallery[id]}</span>
               </button>
             ))}
           </div>
@@ -736,6 +897,71 @@ export default function Storefront() {
           ))}
         </div>
       </footer>
+      {notice && !modal && (
+        <div className={`notice notice-${notice.tone}`} role="status">
+          <span className="notice-icon" aria-hidden="true">
+            {notice.tone === "cart" ? <ShoppingBag /> : <Heart />}
+          </span>
+          <span className="notice-text">
+            <strong>{notice.title}</strong>
+            <small>{notice.text}</small>
+          </span>
+          {notice.checkout && (
+            <button
+              type="button"
+              className="notice-action"
+              onClick={() => {
+                setNotice(undefined);
+                open("Корзина");
+              }}
+            >
+              Оформить
+            </button>
+          )}
+          <button
+            type="button"
+            className="notice-close"
+            aria-label="Скрыть уведомление"
+            onClick={() => setNotice(undefined)}
+          >
+            <X />
+          </button>
+        </div>
+      )}
+      {cartCount > 0 &&
+        !modal &&
+        showCartPill &&
+        !notice &&
+        cartPillDismissed !== cartCount && (
+          <div className="floating-cart-wrap">
+            <button
+              type="button"
+              key={cartCount}
+              className="floating-cart"
+              aria-label={`Открыть корзину: ${cartCount} шт. на ${money(cartTotal)}`}
+              onClick={() => open("Корзина")}
+            >
+              <span className="floating-cart-icon" aria-hidden="true">
+                <ShoppingBag />
+                <b>{cartCount}</b>
+              </span>
+              <span className="floating-cart-total">
+                <small>Корзина</small>
+                <strong>{money(cartTotal)}</strong>
+              </span>
+              <ArrowRight aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="cart-pill-hide"
+              aria-label="Скрыть корзину до следующего изменения"
+              title="Скрыть"
+              onClick={() => dismissCartPill(cartCount)}
+            >
+              <X />
+            </button>
+          </div>
+        )}
       <dialog
         className={
           modal === "Корзина" && cart.length
@@ -905,6 +1131,26 @@ export default function Storefront() {
           )}
           {modal === "Заявка принята" && order && (
             <div className="confirmation">
+              <span className="confetti" aria-hidden="true">
+                {[
+                  "coral",
+                  "sage",
+                  "rose",
+                  "sky",
+                  "brass",
+                  "orange",
+                  "green",
+                  "lilac",
+                  "blue",
+                  "gold",
+                  "pink",
+                  "apricot",
+                  "mint",
+                  "violet",
+                ].map((piece) => (
+                  <i key={piece} />
+                ))}
+              </span>
               <CircleCheck />
               {order.demo ? (
                 <span className="receipt">
@@ -934,6 +1180,14 @@ export default function Storefront() {
               ) : (
                 !order.demo && <p>Свяжемся с вами для уточнения деталей.</p>
               )}
+              <div className="order-next">
+                <strong>Что дальше</strong>
+                <ol>
+                  <li>Проверяем детали и связываемся с вами.</li>
+                  <li>Согласовываем срок и доставку Ozon.</li>
+                  <li>После оплаты начинаем печать.</li>
+                </ol>
+              </div>
               <TrackLink id={order.id} />
               <button
                 className="secondary"

@@ -1,16 +1,38 @@
 import { unitPrice } from "@starivaprint/catalog";
-import { ArrowRight, Box, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  Box,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Plus,
+  Truck,
+  WandSparkles,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "./catalog-context";
+import { PrintingStory } from "./printing-story";
 import { money } from "./products";
 
-const slides = [
+type Slide = { alt: string; ids: number[] } & (
+  | { src: string; story?: false }
+  | { story: true; src?: undefined }
+);
+const slides: Slide[] = [
+  {
+    story: true,
+    alt: "Садовая бирка печатается слоями и устанавливается в грядку",
+    ids: [],
+  },
   { src: "/spectrum.webp", alt: "Спектр — послойная модель", ids: [] },
   { src: "/hero.webp", alt: "Фактурные бирки и снежинка", ids: [0, 1] },
   { src: "/2.webp", alt: "Табличка для мяты", ids: [2] },
   { src: "/1.webp", alt: "Украшение на ёлку", ids: [1] },
   { src: "/0.webp", alt: "Бирка на сумке", ids: [0] },
 ];
+function nextSlide(current: number, step: number) {
+  return (current + step + slides.length) % slides.length;
+}
 
 export function StorefrontHero({
   viewProduct,
@@ -23,17 +45,36 @@ export function StorefrontHero({
 }) {
   const { entries } = useCatalog();
   const [slide, show] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const active = slides[slide] ?? slides[0]!;
   function move(step: number) {
-    show((current) => (current + step + slides.length) % slides.length);
+    show((current) => nextSlide(current, step));
   }
+  useEffect(() => {
+    if (
+      hovered ||
+      focused ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const timer = window.setInterval(
+      () => show((current) => nextSlide(current, 1)),
+      slide === 0 ? 9800 : 6800,
+    );
+    return () => window.clearInterval(timer);
+  }, [hovered, focused, slide]);
   return (
     <div
       className="hero"
       role="region"
       aria-label="Примеры изделий"
       aria-roledescription="карусель"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={() => setFocused(false)}
     >
       <div className="intro wrap">
         <div className="eyebrow">Мастерская 3D-печати</div>
@@ -58,11 +99,25 @@ export function StorefrontHero({
         <a className="idea-link" href="#idea">
           Есть своя идея? Обсудить заказ <ArrowRight />
         </a>
+        <div className="hero-assurance">
+          <span>
+            <WandSparkles aria-hidden />
+            Цена видна сразу
+          </span>
+          <span>
+            <CircleCheck aria-hidden />
+            Без регистрации
+          </span>
+          <span>
+            <Truck aria-hidden />
+            Доставка Ozon
+          </span>
+        </div>
         <div className="dots">
-          {slides.map(({ src, alt }, n) => (
+          {slides.map(({ alt }, n) => (
             <button
               type="button"
-              key={src}
+              key={alt}
               aria-label={`Слайд ${n + 1}: ${alt}`}
               aria-pressed={slide === n}
               onClick={() => show(n)}
@@ -71,7 +126,9 @@ export function StorefrontHero({
         </div>
       </div>
       <div
-        className={slide === 0 ? "slider sculpture" : "slider"}
+        className={
+          active.src === "/spectrum.webp" ? "slider sculpture" : "slider"
+        }
         onTouchStart={({ touches }) => {
           const point = touches[0];
           touch.current =
@@ -98,15 +155,19 @@ export function StorefrontHero({
         <span className="visually-hidden" aria-live="polite" aria-atomic="true">
           {slide + 1} из {slides.length}. {active.alt}
         </span>
-        {slide === 0 && (
-          <span className="model-label">FIG. 01 &nbsp; / &nbsp; SPECTRUM</span>
+        {active.src === "/spectrum.webp" && (
+          <span className="model-label">FIG. 02 &nbsp; / &nbsp; SPECTRUM</span>
         )}
-        <img
-          key={active.src}
-          src={active.src}
-          fetchPriority="high"
-          alt={active.alt}
-        />
+        {active.story ? (
+          <PrintingStory key="printing-story" />
+        ) : (
+          <img
+            key={active.src}
+            src={active.src}
+            fetchPriority="high"
+            alt={active.alt}
+          />
+        )}
         {active.ids.map(
           (id) =>
             entries[id] &&
