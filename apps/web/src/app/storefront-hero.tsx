@@ -21,7 +21,7 @@ type Slide = { alt: string; ids: number[] } & (
 const slides: Slide[] = [
   {
     story: true,
-    alt: "Садовая бирка печатается слоями и устанавливается в грядку",
+    alt: "Объёмный узел из рельефных оранжевых слоёв",
     ids: [],
   },
   { src: "/spectrum.webp", alt: "Спектр — послойная модель", ids: [] },
@@ -53,17 +53,24 @@ export function StorefrontHero({
     show((current) => nextSlide(current, step));
   }
   useEffect(() => {
-    if (
-      hovered ||
-      focused ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const timer = window.setInterval(
-      () => show((current) => nextSlide(current, 1)),
-      slide === 0 ? 9800 : 6800,
-    );
-    return () => window.clearInterval(timer);
+    if (hovered || focused) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
+    function schedule() {
+      window.clearTimeout(timer);
+      if (!motion.matches) {
+        timer = window.setTimeout(
+          () => show((current) => nextSlide(current, 1)),
+          slide === 0 ? 9800 : 6800,
+        );
+      }
+    }
+    schedule();
+    motion.addEventListener("change", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      motion.removeEventListener("change", schedule);
+    };
   }, [hovered, focused, slide]);
   return (
     <div
