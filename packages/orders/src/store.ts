@@ -265,15 +265,52 @@ export async function listUserOrders(
   userId: string,
   database: Database = defaultDb,
   limit = 100,
+  offset = 0,
 ) {
   const accountId = z.string().trim().min(1).max(120).parse(userId);
   const rows = await database
     .select()
     .from(shopOrder)
     .where(eq(shopOrder.userId, accountId))
-    .orderBy(desc(shopOrder.createdAt))
-    .limit(limit);
+    .orderBy(desc(shopOrder.createdAt), desc(shopOrder.id))
+    .limit(limit)
+    .offset(offset);
   return mapOrderRows(rows, database);
+}
+
+/** Customer totals across the whole history, without loading order items. */
+export async function summarizeUserOrders(
+  userId: string,
+  database: Database = defaultDb,
+) {
+  const accountId = z.string().trim().min(1).max(120).parse(userId);
+  const stage = sql`coalesce(${shopOrderProduction.stage}, ${initial.stage})`;
+  const invoice = shopOrderProduction.invoice;
+  const [stats] = await database
+    .select({
+      total: sql`count(*)`.mapWith(Number),
+      active:
+        sql`count(*) filter (where ${stage} in ('Новая', 'В работе', 'Готова'))`.mapWith(
+          Number,
+        ),
+      completed: sql`count(*) filter (where ${stage} = 'Выдана')`.mapWith(
+        Number,
+      ),
+      spentCents: sql`coalesce(sum(coalesce(
+        ${shopOrder.totalCents},
+        case when ${invoice}->>'status' = 'succeeded'
+          and ${invoice}->>'test' is distinct from 'true'
+          then round((${invoice}->>'goods')::numeric * 100)
+        end
+      )) filter (where ${stage} <> 'Отменена'), 0)`.mapWith(Number),
+    })
+    .from(shopOrder)
+    .leftJoin(
+      shopOrderProduction,
+      eq(shopOrder.id, shopOrderProduction.orderId),
+    )
+    .where(eq(shopOrder.userId, accountId));
+  return stats ?? { total: 0, active: 0, completed: 0, spentCents: 0 };
 }
 
 export type OrderClaim = "claimed" | "already" | "missing" | "conflict";

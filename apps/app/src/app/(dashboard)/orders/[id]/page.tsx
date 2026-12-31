@@ -22,10 +22,10 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import { getSession } from "~/auth/server";
+import { requireDashboardSession } from "~/auth/server";
 import { SiteHeader } from "~/components/layout";
 import { OrderProgress } from "~/components/shop/order-progress";
 import {
@@ -57,8 +57,7 @@ export default function OrderPage({ params }: { params: Params }) {
 }
 
 async function OrderContent({ params }: { params: Params }) {
-  const [{ id }, session] = await Promise.all([params, getSession()]);
-  if (!session?.user) redirect(paths.auth.login);
+  const [{ id }] = await Promise.all([params, requireDashboardSession()]);
   if (!z.uuid().safeParse(id).success) notFound();
 
   let order: Awaited<ReturnType<typeof api.shop.byId>>;

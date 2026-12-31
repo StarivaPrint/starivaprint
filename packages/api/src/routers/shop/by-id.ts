@@ -15,6 +15,7 @@ export const byId = protectedProcedure
   })
   .input(z.object({ id: z.uuid() }))
   .handler(async ({ context, input, errors }) => {
+    if (!z.uuidv4().safeParse(input.id).success) throw errors.NOT_FOUND();
     const order = await readOrder(input.id, context.db);
     if (!order || order.userId !== context.session.user.id) {
       throw errors.NOT_FOUND();

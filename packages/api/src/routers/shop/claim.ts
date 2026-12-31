@@ -28,7 +28,9 @@ export const claim = protectedProcedure
   .input(z.object({ reference: z.string().trim().min(8).max(500) }))
   .handler(async ({ context, input, errors }) => {
     const id = extractOrderId(input.reference);
-    if (!id) throw errors.INVALID_REFERENCE();
+    if (!id || !z.uuidv4().safeParse(id).success) {
+      throw errors.INVALID_REFERENCE();
+    }
 
     const result = await claimOrder(id, context.session.user.id, context.db);
     if (result === "missing") throw errors.NOT_FOUND();

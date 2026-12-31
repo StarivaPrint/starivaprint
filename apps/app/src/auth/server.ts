@@ -5,8 +5,11 @@ import { env, logger } from "@starivaprint/config";
 import { dispatchEmail } from "@starivaprint/jobs";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { cache } from "react";
+
+import { DASHBOARD_PATH_HEADER, loginPath } from "./redirect";
 
 const vercelUrl =
   env.VERCEL_ENV === "production" && env.VERCEL_PROJECT_PRODUCTION_URL
@@ -77,3 +80,12 @@ export const auth = initAuth({
 export const getSession = cache(async () =>
   auth.api.getSession({ headers: await headers() }),
 );
+
+export async function requireDashboardSession() {
+  const session = await getSession();
+  if (!session?.user) {
+    const next = (await headers()).get(DASHBOARD_PATH_HEADER);
+    redirect(loginPath(next ?? undefined));
+  }
+  return session;
+}

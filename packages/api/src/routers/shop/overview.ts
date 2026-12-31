@@ -1,30 +1,34 @@
-import { listUserOrders } from "@starivaprint/orders/store";
+import {
+  listUserOrders,
+  summarizeUserOrders,
+} from "@starivaprint/orders/store";
+import { z } from "zod";
 
 import { protectedProcedure } from "../../orpc";
 import { accountOrderPayload } from "./shared";
 
-const activeStages = new Set(["Новая", "В работе", "Готова"]);
+const PAGE_SIZE = 100;
 
 /**
- * Customer account overview: order history plus compact dashboard counters.
+ * Customer account overview: paginated order history and totals for all orders.
  *
  * @example client.shop.overview()
  */
-export const overview = protectedProcedure.handler(async ({ context }) => {
-  const orders = await listUserOrders(context.session.user.id, context.db);
-  const active = orders.filter((order) => activeStages.has(order.record.stage));
-  const completed = orders.filter((order) => order.record.stage === "Выдана");
-  const spentCents = orders
-    .filter((order) => order.record.stage !== "Отменена")
-    .reduce((sum, order) => sum + Math.round((order.total ?? 0) * 100), 0);
+export const overview = protectedProcedure
+  .input(
+    z.object({ page: z.number().int().min(1).max(1_000_000_000) }).optional(),
+  )
+  .handler(async ({ context, input }) => {
+    const page = input?.page ?? 1;
+    const userId = context.session.user.id;
+    const [orders, stats] = await Promise.all([
+      listUserOrders(userId, context.db, PAGE_SIZE, (page - 1) * PAGE_SIZE),
+      summarizeUserOrders(userId, context.db),
+    ]);
 
-  return {
-    stats: {
-      total: orders.length,
-      active: active.length,
-      completed: completed.length,
-      spentCents,
-    },
-    orders: orders.map(accountOrderPayload),
-  };
-});
+    return {
+      stats,
+      orders: orders.map(accountOrderPayload),
+      totalPages: Math.max(1, Math.ceil(stats.total / PAGE_SIZE)),
+    };
+  });

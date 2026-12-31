@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { call } from "@orpc/server";
+import { shopOrder, shopOrderProduction } from "@starivaprint/db";
 import { initial } from "@starivaprint/orders";
 import { createOrder } from "@starivaprint/orders/store";
 
@@ -120,6 +121,79 @@ describe("shop customer cabinet", () => {
       { context: api.context(intruder) },
     ).catch((error) => error);
     expect(hidden).toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("paginates complete history and counts paid goods across all pages", async () => {
+    const session = await createSession(api.db);
+    const context = api.context(session);
+    const owner = {
+      userId: session.user.id,
+      name: "Анна",
+      contact: "buyer@example.com",
+    };
+    const oldId = crypto.randomUUID();
+    const canceledId = crypto.randomUUID();
+    await api.db.insert(shopOrder).values([
+      ...Array.from({ length: 100 }, () => ({
+        ...owner,
+        id: crypto.randomUUID(),
+        createdAt: new Date("2026-01-02"),
+        totalCents: 250,
+      })),
+      { ...owner, id: oldId, createdAt: new Date("2026-01-01") },
+      {
+        ...owner,
+        id: canceledId,
+        createdAt: new Date("2026-01-01"),
+        totalCents: 999,
+      },
+      { ...owner, id: crypto.randomUUID(), userId: null, totalCents: 100000 },
+    ]);
+    await api.db.insert(shopOrderProduction).values([
+      {
+        orderId: oldId,
+        version: 1,
+        stage: "Выдана",
+        invoice: {
+          key: crypto.randomUUID(),
+          shop: "test-shop",
+          created: "2026-01-01T00:00:00.000Z",
+          returnUrl: "https://example.com",
+          goods: 100.05,
+          shipping: 10,
+          status: "succeeded",
+        },
+      },
+      { orderId: canceledId, version: 1, stage: "Отменена" },
+    ]);
+
+    const first = await call(shopRouter.overview, undefined, { context });
+    const second = await call(shopRouter.overview, { page: 2 }, { context });
+    expect(first.totalPages).toBe(2);
+    expect(first.orders).toHaveLength(100);
+    expect(second.orders.map((order) => order.id).sort()).toEqual(
+      [oldId, canceledId].sort(),
+    );
+    expect(first.stats).toEqual({
+      total: 102,
+      active: 100,
+      completed: 1,
+      spentCents: 35005,
+    });
+    expect(second.stats).toEqual(first.stats);
+  });
+
+  it("handles unsupported UUID versions as missing orders or invalid references", async () => {
+    const context = api.context(await createSession(api.db));
+    const id = "0f0f0f0f-1234-1abc-8def-000000000000";
+    await expect(
+      call(shopRouter.byId, { id }, { context }),
+    ).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    await expect(
+      call(shopRouter.claim, { reference: id }, { context }),
+    ).rejects.toMatchObject({ code: "INVALID_REFERENCE" });
   });
 
   it("rejects references without a full order UUID", async () => {
