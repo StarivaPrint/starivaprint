@@ -4265,6 +4265,9 @@ nav a:hover {
   gap: 7px;
   max-width: calc(100vw - 36px);
 }
+body:has(.cookie-banner) .floating-cart-wrap {
+  display: none;
+}
 .floating-cart {
   display: flex;
   align-items: center;
