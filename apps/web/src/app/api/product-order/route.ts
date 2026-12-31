@@ -35,7 +35,7 @@ async function notify(id: string) {
   const order = await readOrder(id);
   if (!order) return;
   const claim = await claimNotification(id).catch(() => null);
-  if (!claim || claim.type !== "claimed") return;
+  if (claim?.type !== "claimed") return;
   const shortId = id.slice(0, 8);
   const lines = (order.items ?? []).map(
     (line, index) =>
@@ -107,6 +107,7 @@ export async function POST(req: Request) {
             payload: {
               source: "catalog",
               productId: product.id,
+              imageId: product.images[0]?.id ?? null,
               offerId: product.offerId,
               slug: product.slug,
             },

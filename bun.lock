@@ -138,6 +138,7 @@
         "@starivaprint/auth": "workspace:*",
         "@starivaprint/config": "workspace:*",
         "@starivaprint/db": "workspace:*",
+        "@starivaprint/orders": "workspace:*",
         "@starivaprint/storage": "workspace:*",
         "@starivaprint/validators": "workspace:*",
         "zod": "4.6.7",

@@ -26,6 +26,11 @@
   width: 26px;
   height: 26px;
 }
+.track-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .track-back {
   font-size: 14px;
   color: var(--muted-ink);

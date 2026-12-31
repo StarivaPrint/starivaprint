@@ -149,6 +149,7 @@ export type StoredOrder = Omit<
   "attachment" | "items"
 > & {
   id: string;
+  userId?: string;
   created: string;
   attachment?: string;
   attachmentFileKey?: string;

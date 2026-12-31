@@ -98,6 +98,7 @@ function mapOrder(
     }));
   return {
     id: row.id,
+    userId: row.userId ?? undefined,
     created: row.createdAt.toISOString(),
     name: row.name,
     contact: row.contact,
@@ -219,13 +220,9 @@ export async function readOrder(
   return mapOrder(row, items, productionRows[0]);
 }
 
-export async function loadOrders(database: Database = defaultDb) {
-  const rows = await database
-    .select()
-    .from(shopOrder)
-    .orderBy(desc(shopOrder.createdAt));
+async function mapOrderRows(rows: OrderRow[], database: Database) {
   const ids = rows.map((row) => row.id);
-  if (!ids.length) return { orders: [], skipped: 0 };
+  if (!ids.length) return [];
   const [items, productionRows] = await Promise.all([
     database
       .select()
@@ -246,16 +243,76 @@ export async function loadOrders(database: Database = defaultDb) {
   const productionByOrder = new Map(
     productionRows.map((row) => [row.orderId, row]),
   );
-  return {
-    orders: rows.map((row) =>
-      mapOrder(
-        row,
-        itemsByOrder.get(row.id) ?? [],
-        productionByOrder.get(row.id),
-      ),
+  return rows.map((row) =>
+    mapOrder(
+      row,
+      itemsByOrder.get(row.id) ?? [],
+      productionByOrder.get(row.id),
     ),
-    skipped: 0,
-  };
+  );
+}
+
+export async function loadOrders(database: Database = defaultDb) {
+  const rows = await database
+    .select()
+    .from(shopOrder)
+    .orderBy(desc(shopOrder.createdAt));
+  return { orders: await mapOrderRows(rows, database), skipped: 0 };
+}
+
+/** Orders attached to one customer account, newest first. */
+export async function listUserOrders(
+  userId: string,
+  database: Database = defaultDb,
+  limit = 100,
+) {
+  const accountId = z.string().trim().min(1).max(120).parse(userId);
+  const rows = await database
+    .select()
+    .from(shopOrder)
+    .where(eq(shopOrder.userId, accountId))
+    .orderBy(desc(shopOrder.createdAt))
+    .limit(limit);
+  return mapOrderRows(rows, database);
+}
+
+export type OrderClaim = "claimed" | "already" | "missing" | "conflict";
+
+/**
+ * Attach an order to a customer account. The order UUID is the capability:
+ * whoever has the tracking link may claim an order that is still unattached,
+ * but an order attached to another account is never reassigned.
+ */
+export async function claimOrder(
+  id: string,
+  userId: string,
+  database: Database = defaultDb,
+): Promise<OrderClaim> {
+  const orderId = z.uuidv4().parse(id);
+  const accountId = z.string().trim().min(1).max(120).parse(userId);
+  const existing = await database
+    .select({ id: shopOrder.id, userId: shopOrder.userId })
+    .from(shopOrder)
+    .where(eq(shopOrder.id, orderId))
+    .limit(1);
+  const row = existing[0];
+  if (!row) return "missing";
+  if (row.userId === accountId) return "already";
+  if (row.userId) return "conflict";
+
+  const updated = await database
+    .update(shopOrder)
+    .set({ userId: accountId, updatedAt: new Date() })
+    .where(and(eq(shopOrder.id, orderId), isNull(shopOrder.userId)))
+    .returning({ id: shopOrder.id });
+  if (updated[0]) return "claimed";
+
+  const raced = await database
+    .select({ userId: shopOrder.userId })
+    .from(shopOrder)
+    .where(eq(shopOrder.id, orderId))
+    .limit(1);
+  return raced[0]?.userId === accountId ? "already" : "conflict";
 }
 
 export async function saveProduction(

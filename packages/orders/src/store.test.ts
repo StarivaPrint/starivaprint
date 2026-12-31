@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
+import { user } from "@starivaprint/db";
 import { createTestDb } from "@starivaprint/db/testing";
 import {
   finances,
@@ -11,8 +12,10 @@ import {
 } from "./index";
 import {
   claimNotification,
+  claimOrder,
   createOrder,
   finishNotification,
+  listUserOrders,
   loadOrders,
   loadResources,
   readOrder,
@@ -159,6 +162,32 @@ test("Уведомление захватывается один раз и за�
       type: "completed",
       outcome: { notification: "sent", demo: undefined },
     });
+  } finally {
+    await close();
+  }
+});
+
+test("Заказ прикрепляется только к одному аккаунту покупателя", async () => {
+  const { db, close } = await createTestDb();
+  try {
+    const userId = randomUUID();
+    await db.insert(user).values({
+      id: userId,
+      name: "Покупатель",
+      email: `${userId}@test.local`,
+    });
+    const id = randomUUID();
+    assert.equal(await createOrder(id, orderData, initial, db), true);
+
+    assert.equal(await claimOrder(id, userId, db), "claimed");
+    assert.equal(await claimOrder(id, userId, db), "already");
+    assert.equal(await claimOrder(id, randomUUID(), db), "conflict");
+
+    const mine = await listUserOrders(userId, db);
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0]?.id, id);
+    assert.equal(mine[0]?.userId, userId);
+    assert.equal((await listUserOrders(randomUUID(), db)).length, 0);
   } finally {
     await close();
   }

@@ -57,6 +57,13 @@
       "when": 1798612920875,
       "tag": "0007_ozon_products",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798698502734,
+      "tag": "0008_shop_order_accounts",
+      "breakpoints": true
     }
   ]
 }

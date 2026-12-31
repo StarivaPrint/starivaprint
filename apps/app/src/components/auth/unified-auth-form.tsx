@@ -23,6 +23,7 @@ import {
   TabsTrigger,
 } from "@starivaprint/ui";
 import { IconArrowRight, IconKey, IconMail } from "@tabler/icons-react";
+import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -45,9 +46,11 @@ type EmailOtpData = z.infer<typeof emailOtpSchema>;
 
 export function UnifiedAuthForm({
   mode = "signin",
+  nextPath = paths.dashboard.root,
   ...props
 }: React.ComponentProps<typeof Card> & {
   mode?: "signin" | "signup";
+  nextPath?: string;
 }) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -96,7 +99,7 @@ export function UnifiedAuthForm({
         }
         toast.success("Вы успешно вошли!");
       }
-      window.location.assign(paths.dashboard.root);
+      window.location.assign(nextPath);
     } catch (_error) {
       toast.error(
         mode === "signup"
@@ -123,7 +126,9 @@ export function UnifiedAuthForm({
       }
       localStorage.setItem("otp_email", data.email);
       toast.success("Код отправлен! Проверьте почту.");
-      router.push(paths.auth.otp);
+      router.push(
+        `${paths.auth.otp}?next=${encodeURIComponent(nextPath)}` as Route,
+      );
     } catch (_error) {
       toast.error("Не удалось отправить код. Попробуйте ещё раз.");
     } finally {
@@ -139,8 +144,8 @@ export function UnifiedAuthForm({
         </CardTitle>
         <CardDescription>
           {mode === "signup"
-            ? "Создайте кабинет для заказов вашей компании"
-            : "Войдите в кабинет для управления тиражами"}
+            ? "Создайте кабинет для заказов и тиражей"
+            : "Войдите в кабинет покупателя"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -172,7 +177,7 @@ export function UnifiedAuthForm({
                         <FormControl>
                           <Input
                             type="email"
-                            placeholder="name@company.ru"
+                            placeholder="name@mail.ru"
                             autoComplete="email"
                             spellCheck={false}
                             {...field}
@@ -246,7 +251,7 @@ export function UnifiedAuthForm({
                         <FormControl>
                           <Input
                             type="email"
-                            placeholder="name@company.ru"
+                            placeholder="name@mail.ru"
                             autoComplete="email"
                             spellCheck={false}
                             {...field}
@@ -269,7 +274,10 @@ export function UnifiedAuthForm({
               <>
                 Уже есть аккаунт?{" "}
                 <Link
-                  href={paths.auth.login}
+                  href={{
+                    pathname: paths.auth.login,
+                    query: { next: nextPath },
+                  }}
                   className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Войти
@@ -279,7 +287,10 @@ export function UnifiedAuthForm({
               <>
                 Нет аккаунта?{" "}
                 <Link
-                  href={paths.auth.signup}
+                  href={{
+                    pathname: paths.auth.signup,
+                    query: { next: nextPath },
+                  }}
                   className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Зарегистрироваться
