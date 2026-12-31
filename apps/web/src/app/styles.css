@@ -3346,3 +3346,327 @@ nav a:hover {
     padding-inline: 2px;
   }
 }
+
+/* Dedicated B2B section */
+.business-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.business-links .business-cabinet {
+  margin-top: 0;
+}
+.b2b-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px 20px 92px;
+}
+.b2b-hero {
+  margin-bottom: clamp(38px, 6vw, 76px);
+}
+.b2b-hero h1 {
+  max-width: 780px;
+}
+.b2b-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.b2b-hero-actions .secondary {
+  border-color: #16161924;
+  background: #ffffffa6;
+}
+.b2b-stats {
+  align-self: end;
+}
+.b2b-section,
+.b2b-process,
+.b2b-quality,
+.b2b-faq {
+  margin-top: clamp(38px, 6vw, 76px);
+}
+.b2b-section-head {
+  max-width: 760px;
+  margin-bottom: clamp(20px, 3vw, 34px);
+}
+.b2b-section-head > span {
+  display: inline-flex;
+  margin-bottom: 10px;
+  color: #9a4d2d;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.b2b-section-head h2,
+.b2b-quality h2,
+.b2b-request h2 {
+  justify-content: flex-start;
+  margin: 0;
+  font-size: clamp(29px, 3.7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-align: left;
+}
+.b2b-cases {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.b2b-case {
+  min-width: 0;
+  padding: clamp(20px, 2.6vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 18px 48px -34px #16161959;
+}
+.b2b-case svg {
+  width: 32px;
+  height: 32px;
+  color: #a44934;
+}
+.b2b-case h3 {
+  margin: 22px 0 10px;
+}
+.b2b-case p {
+  margin: 0;
+  font-size: 14px;
+}
+.b2b-process {
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 30px;
+  background: var(--surface);
+}
+.b2b-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: b2b-step;
+}
+.b2b-steps li {
+  position: relative;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #1616190e;
+  border-radius: 20px;
+  background: #ffffffb8;
+}
+.b2b-steps li > span {
+  display: inline-flex;
+  margin-bottom: 34px;
+  color: #b05735;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+.b2b-steps h3 {
+  margin: 0 0 9px;
+}
+.b2b-steps p {
+  margin: 0;
+  font-size: 14px;
+}
+.b2b-quality {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1fr);
+  gap: clamp(22px, 5vw, 70px);
+  align-items: center;
+}
+.b2b-quality h2 {
+  margin-bottom: 18px;
+}
+.b2b-quality p {
+  max-width: 620px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.b2b-quality-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.b2b-quality-list span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 92px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+  font-weight: 750;
+}
+.b2b-quality-list svg {
+  width: 26px;
+  height: 26px;
+  color: #a44934;
+}
+.b2b-request {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1fr);
+  gap: clamp(26px, 5vw, 72px);
+  margin-top: clamp(38px, 6vw, 76px);
+  padding: clamp(24px, 5vw, 56px);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 92% 12%, #ff642c24, transparent 30%),
+    #19191d;
+  color: var(--paper);
+  scroll-margin-top: 110px;
+}
+.b2b-request h2 {
+  margin: 18px 0;
+  color: inherit;
+}
+.b2b-request-copy > p {
+  color: #ffffffc7;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.b2b-request-copy ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 28px 0;
+  list-style: none;
+}
+.b2b-request-copy li {
+  position: relative;
+  padding-left: 25px;
+  color: #ffffffde;
+}
+.b2b-request-copy li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.b2b-contact {
+  font-size: 14px !important;
+}
+.b2b-contact a {
+  display: inline;
+  color: #f1d4ac;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.b2b-form-card {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 70px -30px #0000008c;
+}
+.business-form,
+.request-form {
+  width: 100%;
+}
+.request-success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+.request-success > svg {
+  width: 42px;
+  height: 42px;
+  color: #33804d;
+}
+.request-success h3 {
+  margin: 0;
+  font-size: 24px;
+}
+.request-success p {
+  margin: 0;
+}
+.request-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.request-success-actions .primary,
+.request-success-actions .secondary {
+  height: 46px;
+  padding-inline: 17px;
+  font-size: 14px;
+}
+.request-again {
+  margin-top: 6px;
+  color: var(--muted-ink);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.b2b-faq-list {
+  display: grid;
+  gap: 10px;
+}
+.b2b-faq-list details {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+}
+.b2b-faq-list summary {
+  cursor: pointer;
+  padding: 18px 20px;
+  font-weight: 780;
+  list-style-position: inside;
+}
+.b2b-faq-list details[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+.b2b-faq-list p {
+  margin: 0;
+  padding: 16px 20px 20px;
+}
+
+@media (max-width: 960px) {
+  .b2b-cases,
+  .b2b-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .b2b-quality,
+  .b2b-request {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .b2b-page {
+    padding-inline: 12px;
+  }
+  .b2b-hero-actions .primary,
+  .b2b-hero-actions .secondary {
+    width: 100%;
+  }
+  .b2b-cases,
+  .b2b-steps,
+  .b2b-quality-list {
+    grid-template-columns: 1fr;
+  }
+  .b2b-process,
+  .b2b-request {
+    border-radius: 22px;
+  }
+  .b2b-request {
+    padding: 20px 14px;
+  }
+  .b2b-form-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+}

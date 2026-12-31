@@ -34,6 +34,7 @@ import { useCatalog } from "./catalog-context";
 import { contactEmail } from "./contact";
 import { Quantity } from "./designer";
 import { legalLinks } from "./legal-links";
+import { OrderRequestForm, type Receipt } from "./order-request-form";
 import { matchesProduct, Product } from "./product-card";
 import { ProductPhoto } from "./product-photo";
 import {
@@ -90,12 +91,6 @@ function Logo() {
     </a>
   );
 }
-type Receipt = {
-  id: string;
-  demo?: string;
-  notification?: "sent" | "demo" | "failed" | "pending";
-};
-
 function TrackLink({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
   const url = `/track/${id}`;
@@ -133,24 +128,22 @@ function TrackLink({ id }: { id: string }) {
   );
 }
 
-function Form({
-  business = false,
+function CheckoutForm({
   items,
   children,
   done,
 }: {
-  business?: boolean;
-  items?: Item[];
+  items: Item[];
   children?: ReactNode;
   done: (receipt: Receipt, submitted?: Item[]) => void;
 }) {
   const catalog = useCatalog();
   const [busy, set] = useState(false),
     [error, fail] = useState("");
-  const attempt = useRef<{ id: string; body: FormData; items?: Item[] }>(null);
+  const attempt = useRef<{ id: string; body: FormData; items: Item[] }>(null);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy || (items && !items.length)) return;
+    if (busy || !items.length) return;
     const form = e.currentTarget;
     for (const key of ["name", "contact"]) {
       const input = form.elements.namedItem(key) as HTMLInputElement;
@@ -168,10 +161,8 @@ function Form({
     if (!attempt.current) {
       const body = new FormData(form);
       body.set("delivery", "Ozon");
-      if (items) {
-        body.set("items", JSON.stringify(items));
-        body.set("catalogVersion", String(catalog.version));
-      }
+      body.set("items", JSON.stringify(items));
+      body.set("catalogVersion", String(catalog.version));
       attempt.current = { id: crypto.randomUUID(), body, items };
     }
     const submitted = attempt.current;
@@ -220,199 +211,95 @@ function Form({
     attempt.current = null;
     fail("");
   }
-  if (items) {
-    const count = items.reduce((sum, i) => sum + i.qty, 0);
-    const { savings, total } = cartSummary(items, catalog);
-    return (
-      <form className="checkout" onSubmit={submit} onInput={edit}>
-        <div className="checkout-scroll">
-          <fieldset disabled={busy} className="basket-lines">
-            {children}
-          </fieldset>
-          <fieldset disabled={busy} className="checkout-fields">
-            <h3>Оформление заказа</h3>
-            <label>
-              Ваше имя
-              <input
-                autoComplete="name"
-                name="name"
-                required
-                maxLength={100}
-                placeholder="Как к вам обращаться?"
-              />
-            </label>
-            <label>
-              Телефон, Telegram или WhatsApp
-              <input
-                name="contact"
-                autoComplete="tel"
-                autoCapitalize="none"
-                spellCheck={false}
-                required
-                minLength={4}
-                maxLength={120}
-                placeholder="+7 или @username"
-              />
-            </label>
-            <label>
-              Город и адрес ПВЗ Ozon
-              <input
-                name="pickupPoint"
-                required
-                minLength={4}
-                maxLength={240}
-                placeholder="Город, улица, дом"
-              />
-            </label>
-            <label>
-              Комментарий <small>по желанию</small>
-              <textarea
-                name="note"
-                rows={2}
-                maxLength={2000}
-                placeholder="Пожелания к заказу"
-              />
-            </label>
-            <small>
-              Оформляя заказ, вы принимаете{" "}
-              <Link href="/legal/offer">условия оферты</Link> и даёте{" "}
-              <Link href="/legal/consent">
-                согласие на обработку персональных данных
-              </Link>
-              .
-            </small>
-          </fieldset>
-        </div>
-        <div className="checkout-total">
-          <div aria-live="polite" aria-atomic="true">
-            {savings > 0 && (
-              <div className="between checkout-savings">
-                <span>Скидки</span>
-                <span>−{money(savings)}</span>
-              </div>
-            )}
-            <div className="between">
-              <span>Товары · {count} шт.</span>
-              <strong>{money(total)}</strong>
-            </div>
-          </div>
-          <small>
-            Доставка Ozon рассчитывается отдельно. После согласования пришлём
-            ссылку на оплату через ЮKassa.
-          </small>
-          {error && <p role="alert">{error}</p>}
-          <button type="submit" className="primary" disabled={busy}>
-            {busy
-              ? "Отправляем…"
-              : error
-                ? "Повторить отправку"
-                : "Оформить заказ"}{" "}
-            <ArrowRight />
-          </button>
-        </div>
-      </form>
-    );
-  }
-
+  const count = items.reduce((sum, i) => sum + i.qty, 0);
+  const { savings, total } = cartSummary(items, catalog);
   return (
-    <form onSubmit={submit} onInput={edit}>
-      {business && (
-        <>
-          <input type="hidden" name="kind" value="b2b" />
+    <form className="checkout" onSubmit={submit} onInput={edit}>
+      <div className="checkout-scroll">
+        <fieldset disabled={busy} className="basket-lines">
+          {children}
+        </fieldset>
+        <fieldset disabled={busy} className="checkout-fields">
+          <h3>Оформление заказа</h3>
           <label>
-            Компания или бренд
+            Ваше имя
             <input
-              name="company"
+              autoComplete="name"
+              name="name"
               required
-              maxLength={120}
-              autoComplete="organization"
-              placeholder="Название компании или ИП"
+              maxLength={100}
+              placeholder="Как к вам обращаться?"
             />
           </label>
-          <div className="batch-fields">
-            <label>
-              Тираж, шт.
-              <input
-                type="number"
-                name="quantity"
-                required
-                min={1}
-                max={100000}
-                placeholder="100"
-              />
-            </label>
-            <label>
-              Желаемая дата
-              <input type="date" name="requestedDate" />
-            </label>
+          <label>
+            Телефон, Telegram или WhatsApp
+            <input
+              name="contact"
+              autoComplete="tel"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              minLength={4}
+              maxLength={120}
+              placeholder="+7 или @username"
+            />
+          </label>
+          <label>
+            Город и адрес ПВЗ Ozon
+            <input
+              name="pickupPoint"
+              required
+              minLength={4}
+              maxLength={240}
+              placeholder="Город, улица, дом"
+            />
+          </label>
+          <label>
+            Комментарий <small>по желанию</small>
+            <textarea
+              name="note"
+              rows={2}
+              maxLength={2000}
+              placeholder="Пожелания к заказу"
+            />
+          </label>
+          <small>
+            Оформляя заказ, вы принимаете{" "}
+            <Link href="/legal/offer">условия оферты</Link> и даёте{" "}
+            <Link href="/legal/consent">
+              согласие на обработку персональных данных
+            </Link>
+            .
+          </small>
+        </fieldset>
+      </div>
+      <div className="checkout-total">
+        <div aria-live="polite" aria-atomic="true">
+          {savings > 0 && (
+            <div className="between checkout-savings">
+              <span>Скидки</span>
+              <span>−{money(savings)}</span>
+            </div>
+          )}
+          <div className="between">
+            <span>Товары · {count} шт.</span>
+            <strong>{money(total)}</strong>
           </div>
-          <input
-            name="pickupPoint"
-            aria-label="Город доставки Ozon"
-            placeholder="Город доставки Ozon"
-            required
-            minLength={2}
-            maxLength={240}
-          />
-        </>
-      )}
-      <input
-        required
-        name="name"
-        maxLength={100}
-        placeholder="Ваше имя"
-        aria-label="Ваше имя"
-      />
-      <input
-        required
-        name="contact"
-        minLength={4}
-        maxLength={120}
-        placeholder={
-          business
-            ? "Рабочая почта, телефон или Telegram"
-            : "Телефон или Telegram / WhatsApp"
-        }
-        aria-label="Контакт"
-      />
-      <textarea
-        name="note"
-        required
-        minLength={2}
-        maxLength={2000}
-        placeholder={
-          business
-            ? "Что печатаем? Укажите размеры, цвета, требования к логотипу и упаковке."
-            : "Расскажите о своей идее"
-        }
-        aria-label="Описание идеи"
-      />
-      <label>
-        Фото или эскиз до 10 МБ
-        <input
-          type="file"
-          name="file"
-          accept=".jpg,.jpeg,.png,.webp,.pdf,.stl"
-        />
-      </label>
-      <small>
-        Доставка в ПВЗ Ozon. Оплата через ЮKassa после согласования. Отправляя
-        заявку, вы принимаете <Link href="/legal/offer">условия оферты</Link> и
-        даёте{" "}
-        <Link href="/legal/consent">
-          согласие на обработку персональных данных
-        </Link>
-        .
-      </small>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={busy} className="primary">
-        {busy
-          ? "Отправляем…"
-          : business
-            ? "Запросить расчёт"
-            : "Отправить заявку"}
-        <ArrowRight />
-      </button>
+        </div>
+        <small>
+          Доставка Ozon рассчитывается отдельно. После согласования пришлём
+          ссылку на оплату через ЮKassa.
+        </small>
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" className="primary" disabled={busy}>
+          {busy
+            ? "Отправляем…"
+            : error
+              ? "Повторить отправку"
+              : "Оформить заказ"}{" "}
+          <ArrowRight />
+        </button>
+      </div>
     </form>
   );
 }
@@ -531,10 +418,6 @@ export default function Storefront() {
   }
   function navigate(n: number) {
     open("");
-    if (n === 6) {
-      document.getElementById("b2b")?.scrollIntoView();
-      return;
-    }
     if (n === 5) {
       open("Доставка");
       return;
@@ -542,11 +425,17 @@ export default function Storefront() {
     if (n) return browseCategory([0, 0, 3, 2, 1][n]!);
     document.getElementById("design")?.scrollIntoView();
   }
-  const nav: ReactNode[] = links.map((l, n) => (
-    <button type="button" key={l} onClick={() => navigate(n)}>
-      {l}
-    </button>
-  ));
+  const nav: ReactNode[] = links.map((l, n) =>
+    n === 6 ? (
+      <Link key={l} href="/b2b">
+        {l}
+      </Link>
+    ) : (
+      <button type="button" key={l} onClick={() => navigate(n)}>
+        {l}
+      </button>
+    ),
+  );
   nav.splice(
     2,
     0,
@@ -796,12 +685,21 @@ export default function Storefront() {
               <li>Согласуйте макет и оплатите заказ по ссылке ЮKassa.</li>
             </ol>
             <p>Заявка на расчёт не обязывает вас оплачивать тираж.</p>
-            <a className="business-cabinet" href={env.NEXT_PUBLIC_APP_URL}>
-              Войти в B2B-кабинет
-              <ArrowRight size={16} aria-hidden="true" />
-            </a>
+            <div className="business-links">
+              <Link className="business-cabinet" href="/b2b">
+                Открыть B2B-раздел
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <a
+                className="business-cabinet"
+                href={`${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}/b2b`}
+              >
+                Войти в кабинет
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            </div>
           </div>
-          <Form business done={done} />
+          <OrderRequestForm business done={done} />
         </section>
         <section className="wrap" id="idea">
           <div>
@@ -811,7 +709,7 @@ export default function Storefront() {
               Обсудим детали и рассчитаем стоимость.
             </p>
           </div>
-          <Form done={done} />
+          <OrderRequestForm done={done} />
         </section>
       </main>
       <footer className="wrap">
@@ -915,7 +813,7 @@ export default function Storefront() {
               hidden={modal !== "Корзина" || !cart.length}
               className="basket-body"
             >
-              <Form items={cart} done={done}>
+              <CheckoutForm items={cart} done={done}>
                 {storageError && (
                   <p role="alert">
                     Недостаточно места для сохранения. Оформите заказ до
@@ -988,7 +886,7 @@ export default function Storefront() {
                   {" "}
                   <ChevronLeft /> Продолжить покупки
                 </button>
-              </Form>
+              </CheckoutForm>
             </div>
           )}
           {modal === "Корзина" && !cart.length && (

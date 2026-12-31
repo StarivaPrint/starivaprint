@@ -8,10 +8,12 @@ export function ShopHeader({
   categories,
   activeCategory,
   catalogPage = false,
+  b2bPage = false,
 }: {
   categories: CatalogCategory[];
   activeCategory?: string;
   catalogPage?: boolean;
+  b2bPage?: boolean;
 }) {
   const allActive = catalogPage && !activeCategory;
 
@@ -32,10 +34,19 @@ export function ShopHeader({
               <Link href="/">Конфигуратор</Link>
               <Link
                 href="/catalog"
-                className="active-section"
+                className={
+                  catalogPage || activeCategory ? "active-section" : undefined
+                }
                 aria-current={catalogPage ? "page" : undefined}
               >
                 Готовые изделия
+              </Link>
+              <Link
+                href="/b2b"
+                className={b2bPage ? "active-section" : undefined}
+                aria-current={b2bPage ? "page" : undefined}
+              >
+                B2B
               </Link>
             </nav>
             <div className="shop-actions">
