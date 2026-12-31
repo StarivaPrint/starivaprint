@@ -54,6 +54,7 @@ export default async function CatalogPage({
       <ShopHeader
         categories={categories}
         activeCategory={selectedCategory?.slug}
+        catalogPage
       />
       <main className="shop-catalog">
         <section className="shop-hero">

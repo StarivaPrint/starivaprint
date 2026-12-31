@@ -6,10 +6,14 @@ import type { CatalogCategory } from "./shop-utils";
 export function ShopHeader({
   categories,
   activeCategory,
+  catalogPage = false,
 }: {
   categories: CatalogCategory[];
   activeCategory?: string;
+  catalogPage?: boolean;
 }) {
+  const allActive = catalogPage && !activeCategory;
+
   return (
     <header className="shop-header">
       <div className="shop-header-inner">
@@ -27,7 +31,11 @@ export function ShopHeader({
         </Link>
         <nav className="shop-nav" aria-label="Основная навигация">
           <Link href="/">Конфигуратор</Link>
-          <Link href="/catalog" aria-current="page">
+          <Link
+            href="/catalog"
+            className="active-section"
+            aria-current={catalogPage ? "page" : undefined}
+          >
             Готовые изделия
           </Link>
         </nav>
@@ -51,8 +59,12 @@ export function ShopHeader({
             <Link
               href="/catalog"
               prefetch={true}
-              className="shop-category-link"
-              aria-current={!activeCategory ? "page" : undefined}
+              className={
+                allActive
+                  ? "shop-category-link active-section"
+                  : "shop-category-link"
+              }
+              aria-current={allActive ? "page" : undefined}
             >
               Все товары
             </Link>
@@ -64,9 +76,15 @@ export function ShopHeader({
                   query: { category: category.slug },
                 }}
                 prefetch={true}
-                className="shop-category-link"
+                className={
+                  activeCategory === category.slug
+                    ? "shop-category-link active-section"
+                    : "shop-category-link"
+                }
                 aria-current={
-                  activeCategory === category.slug ? "page" : undefined
+                  catalogPage && activeCategory === category.slug
+                    ? "page"
+                    : undefined
                 }
               >
                 <span>{category.shortName}</span>

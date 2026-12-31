@@ -2333,6 +2333,7 @@ dialog::backdrop {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   overflow: hidden;
   border: 1px solid #e8e3df;
   border-radius: 20px;
@@ -2871,7 +2872,8 @@ nav a:hover {
   color: var(--ink);
   background: #fff;
 }
-.shop-nav a[aria-current="page"] {
+.shop-nav a[aria-current="page"],
+.shop-nav a.active-section {
   color: #fff;
   background: var(--ink);
   box-shadow: 0 8px 18px #16161920;
@@ -2958,12 +2960,14 @@ nav a:hover {
   border-color: #16161914;
   background: #fff;
 }
-.shop-category-link[aria-current="page"] {
+.shop-category-link[aria-current="page"],
+.shop-category-link.active-section {
   color: #fff;
   background: var(--ink);
   box-shadow: 0 8px 20px #1616191f;
 }
-.shop-category-link[aria-current="page"] small {
+.shop-category-link[aria-current="page"] small,
+.shop-category-link.active-section small {
   color: var(--ink);
   background: #fff;
 }
