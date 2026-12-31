@@ -16,6 +16,7 @@ import {
   displayName,
   productChips,
   type ShopProduct,
+  shopCategorySlug,
   shortCategory,
   stockLabel,
 } from "../../shop-utils";
@@ -83,7 +84,13 @@ export default async function ProductPage({ params }: Params) {
 
   const categories = collectCategories(catalogProducts);
   const description = plainText(product.description);
-  const category = shortCategory(product.category?.name ?? null);
+  const categorySlug = shopCategorySlug({
+    categoryId: product.categoryId,
+    categorySlug: product.category?.slug ?? null,
+  });
+  const category =
+    shortCategory(product.category?.name ?? null) ||
+    (product.category ? product.category.name : "Разное");
   const discount = discountPercent(product);
   const chips = productChips(product.name);
   const related = relatedProducts(
@@ -94,28 +101,20 @@ export default async function ProductPage({ params }: Params) {
 
   return (
     <>
-      <ShopHeader
-        categories={categories}
-        activeCategory={product.category?.slug ?? undefined}
-      />
+      <ShopHeader categories={categories} activeCategory={categorySlug} />
       <main className="shop-catalog shop-product">
         <nav className="shop-crumbs" aria-label="Хлебные крошки">
           <Link href="/catalog">Каталог</Link>
-          {category &&
-            (product.category ? (
-              <span>
-                <Link
-                  href={{
-                    pathname: "/catalog",
-                    query: { category: product.category.slug },
-                  }}
-                >
-                  {category}
-                </Link>
-              </span>
-            ) : (
-              <span>{category}</span>
-            ))}
+          <span>
+            <Link
+              href={{
+                pathname: "/catalog",
+                query: { category: categorySlug },
+              }}
+            >
+              {category}
+            </Link>
+          </span>
         </nav>
         <div className="shop-detail">
           <ProductGallery
