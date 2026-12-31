@@ -833,6 +833,251 @@ small {
   background: var(--primary);
 }
 
+.printing-story {
+  --story-duration: 8s;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 78% 16%, #fff0e5 0 16%, transparent 36%),
+    radial-gradient(circle at 9% 86%, #e4eee1 0 18%, transparent 40%),
+    linear-gradient(135deg, #fbfaf7, #eeeeF1 72%, #e9e8e5);
+  animation: enter 0.5s;
+}
+.story-step {
+  fill: var(--primary);
+  font:
+    800 13px Manrope,
+    sans-serif;
+  letter-spacing: 0.13em;
+  opacity: 0;
+  text-transform: uppercase;
+  animation-duration: var(--story-duration);
+  animation-iteration-count: infinite;
+}
+.step-print {
+  animation-name: story-step-print;
+}
+.step-move {
+  animation-name: story-step-move;
+}
+.step-done {
+  animation-name: story-step-done;
+}
+.story-flight-path {
+  opacity: 0;
+  animation: story-flight-path var(--story-duration) ease-in-out infinite;
+}
+@keyframes story-flight-path {
+  0%,
+  48% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+  53%,
+  67% {
+    opacity: 0.48;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -34;
+  }
+}
+@keyframes story-step-print {
+  0%,
+  43% {
+    opacity: 0.82;
+  }
+  49%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes story-step-move {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  53%,
+  66% {
+    opacity: 0.82;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes story-step-done {
+  0%,
+  71% {
+    opacity: 0;
+  }
+  76%,
+  93% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.story-print-head {
+  animation: story-print-head var(--story-duration) linear infinite;
+}
+@keyframes story-print-head {
+  0% {
+    opacity: 0;
+    transform: translateX(-82px);
+  }
+  4% {
+    opacity: 1;
+    transform: translateX(-52px);
+  }
+  8%,
+  12% {
+    transform: translateX(44px);
+  }
+  16%,
+  20% {
+    transform: translateX(-52px);
+  }
+  24%,
+  28% {
+    transform: translateX(44px);
+  }
+  32%,
+  36% {
+    transform: translateX(-52px);
+  }
+  40%,
+  44% {
+    opacity: 1;
+    transform: translateX(24px);
+  }
+  52%,
+  88% {
+    opacity: 0.28;
+    transform: translateX(-82px);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateX(-82px);
+  }
+}
+.story-nozzle-beam {
+  animation: story-nozzle-beam var(--story-duration) linear infinite;
+}
+@keyframes story-nozzle-beam {
+  0%,
+  4%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  7%,
+  39% {
+    opacity: 0.82;
+  }
+}
+.story-tag-motion {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: story-tag-journey var(--story-duration) ease-in-out infinite;
+}
+@keyframes story-tag-journey {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  4%,
+  48% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  56% {
+    transform: translate(150px, -62px) rotate(10deg) scale(0.95);
+  }
+  65% {
+    transform: translate(318px, 50px) rotate(7deg) scale(0.87);
+  }
+  70% {
+    transform: translate(320px, 66px) rotate(2deg) scale(0.86);
+  }
+  76%,
+  93% {
+    opacity: 1;
+    transform: translate(320px, 62px) rotate(0deg) scale(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(320px, 62px) rotate(0deg) scale(0.86);
+  }
+}
+.story-tag-fill {
+  animation: story-tag-fill var(--story-duration) linear infinite;
+}
+@keyframes story-tag-fill {
+  0%,
+  4% {
+    transform: translateY(190px);
+  }
+  42%,
+  100% {
+    transform: translateY(0);
+  }
+}
+.story-tag-leaf {
+  animation: story-tag-leaf var(--story-duration) linear infinite;
+}
+@keyframes story-tag-leaf {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  41%,
+  100% {
+    opacity: 0.96;
+  }
+}
+.story-soil-ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: story-soil-ripple var(--story-duration) ease-out infinite;
+}
+@keyframes story-soil-ripple {
+  0%,
+  64% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  70% {
+    opacity: 0.72;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+.story-plants {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: story-plants-sway 4.8s ease-in-out infinite alternate;
+}
+@keyframes story-plants-sway {
+  from {
+    transform: rotate(-0.7deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+
 section,
 section.wrap {
   padding-block: var(--section-gap);
@@ -1391,6 +1636,10 @@ dialog::backdrop {
   }
   .sculpture img {
     padding-bottom: 46px;
+  }
+  .printing-story .story-step {
+    font-size: 20px;
+    letter-spacing: 0.1em;
   }
   .arrows {
     bottom: 16px;
@@ -4382,5 +4631,31 @@ nav a:hover {
   }
   .primary::after {
     display: none;
+  }
+  .printing-story .step-print,
+  .printing-story .step-move {
+    opacity: 0;
+  }
+  .printing-story .step-done {
+    opacity: 0.82;
+  }
+  .printing-story .story-print-head {
+    opacity: 0.28;
+    transform: translateX(-82px);
+  }
+  .printing-story .story-nozzle-beam,
+  .printing-story .story-flight-path,
+  .printing-story .story-soil-ripple {
+    opacity: 0;
+  }
+  .printing-story .story-tag-motion {
+    opacity: 1;
+    transform: translate(320px, 62px) scale(0.86);
+  }
+  .printing-story .story-tag-fill {
+    transform: none;
+  }
+  .printing-story .story-tag-leaf {
+    opacity: 0.96;
   }
 }

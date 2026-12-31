@@ -11,9 +11,19 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "./catalog-context";
+import { PrintingStory } from "./printing-story";
 import { money } from "./products";
 
-const slides = [
+type Slide = { alt: string; ids: number[] } & (
+  | { src: string; story?: false }
+  | { story: true; src?: undefined }
+);
+const slides: Slide[] = [
+  {
+    story: true,
+    alt: "Садовая бирка печатается слоями и устанавливается в грядку",
+    ids: [],
+  },
   { src: "/spectrum.webp", alt: "Спектр — послойная модель", ids: [] },
   { src: "/hero.webp", alt: "Фактурные бирки и снежинка", ids: [0, 1] },
   { src: "/2.webp", alt: "Табличка для мяты", ids: [2] },
@@ -51,10 +61,10 @@ export function StorefrontHero({
       return;
     const timer = window.setInterval(
       () => show((current) => nextSlide(current, 1)),
-      7000,
+      slide === 0 ? 9800 : 6800,
     );
     return () => window.clearInterval(timer);
-  }, [hovered, focused]);
+  }, [hovered, focused, slide]);
   return (
     <div
       className="hero"
@@ -104,10 +114,10 @@ export function StorefrontHero({
           </span>
         </div>
         <div className="dots">
-          {slides.map(({ src, alt }, n) => (
+          {slides.map(({ alt }, n) => (
             <button
               type="button"
-              key={src}
+              key={alt}
               aria-label={`Слайд ${n + 1}: ${alt}`}
               aria-pressed={slide === n}
               onClick={() => show(n)}
@@ -116,7 +126,9 @@ export function StorefrontHero({
         </div>
       </div>
       <div
-        className={slide === 0 ? "slider sculpture" : "slider"}
+        className={
+          active.src === "/spectrum.webp" ? "slider sculpture" : "slider"
+        }
         onTouchStart={({ touches }) => {
           const point = touches[0];
           touch.current =
@@ -143,15 +155,19 @@ export function StorefrontHero({
         <span className="visually-hidden" aria-live="polite" aria-atomic="true">
           {slide + 1} из {slides.length}. {active.alt}
         </span>
-        {slide === 0 && (
-          <span className="model-label">FIG. 01 &nbsp; / &nbsp; SPECTRUM</span>
+        {active.src === "/spectrum.webp" && (
+          <span className="model-label">FIG. 02 &nbsp; / &nbsp; SPECTRUM</span>
         )}
-        <img
-          key={active.src}
-          src={active.src}
-          fetchPriority="high"
-          alt={active.alt}
-        />
+        {active.story ? (
+          <PrintingStory key="printing-story" />
+        ) : (
+          <img
+            key={active.src}
+            src={active.src}
+            fetchPriority="high"
+            alt={active.alt}
+          />
+        )}
         {active.ids.map(
           (id) =>
             entries[id] &&
