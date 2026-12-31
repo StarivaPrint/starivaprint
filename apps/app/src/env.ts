@@ -29,6 +29,8 @@ export const env = createEnv({
      * the URL of the standalone `app-server` if you run the API separately.
      */
     NEXT_PUBLIC_API_URL: z.string().url().optional(),
+    /** Public storefront origin used for product, tracking and preview links. */
+    NEXT_PUBLIC_STORE_URL: z.string().url().default("http://localhost:3101"),
   },
   /**
    * Destructure all variables from `process.env` to make sure they aren't tree-shaken away.
@@ -36,6 +38,7 @@ export const env = createEnv({
   experimental__runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_STORE_URL: process.env.NEXT_PUBLIC_STORE_URL,
   },
   skipValidation:
     !!process.env.CI || process.env.npm_lifecycle_event === "lint",

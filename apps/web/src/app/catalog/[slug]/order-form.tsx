@@ -2,6 +2,7 @@
 
 import { rubles } from "@starivaprint/products";
 import { type FormEvent, useRef, useState } from "react";
+import { env } from "~/env";
 
 type Props = {
   slug: string;
@@ -72,7 +73,8 @@ export function OrderForm({ slug, name, priceCents, stock }: Props) {
     }
   }
 
-  if (done)
+  if (done) {
+    const accountUrl = `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}/orders?attach=${done.id}`;
     return (
       <div className="shop-order-done" role="status">
         <h2>Заказ принят!</h2>
@@ -80,11 +82,17 @@ export function OrderForm({ slug, name, priceCents, stock }: Props) {
           Мы свяжемся с вами для подтверждения. Сумма:{" "}
           <strong>{rubles(done.totalCents)}</strong>
         </p>
-        <a className="primary shop-track" href={`/track/${done.id}`}>
-          Отслеживать заказ
-        </a>
+        <div className="shop-order-actions">
+          <a className="primary shop-track" href={`/track/${done.id}`}>
+            Отслеживать заказ
+          </a>
+          <a className="secondary shop-track" href={accountUrl}>
+            Сохранить в кабинете
+          </a>
+        </div>
       </div>
     );
+  }
 
   return (
     <form

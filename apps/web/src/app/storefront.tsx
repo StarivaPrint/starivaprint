@@ -15,6 +15,7 @@ import {
   Trash2,
   Truck,
   Undo2,
+  UserRound,
   WandSparkles,
   X,
 } from "lucide-react";
@@ -27,6 +28,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { FloatingHeader } from "~/components/floating-header";
 import { env } from "~/env";
 import { useCatalog } from "./catalog-context";
 import { contactEmail } from "./contact";
@@ -97,6 +99,7 @@ type Receipt = {
 function TrackLink({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
   const url = `/track/${id}`;
+  const accountUrl = `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}/orders?attach=${id}`;
   return (
     <div className="track-link">
       <p>Следите за этапами печати по ссылке — она работает без регистрации:</p>
@@ -121,6 +124,10 @@ function TrackLink({ id }: { id: string }) {
           <Copy size={15} />
           {copied ? "Скопировано" : "Копировать ссылку"}
         </button>
+        <a className="secondary" href={accountUrl}>
+          <UserRound size={15} />
+          Сохранить в кабинете
+        </a>
       </div>
     </div>
   );
@@ -646,42 +653,55 @@ export default function Storefront() {
     }
   }
   const ids = catalog.entries.flatMap((entry, id) => (entry ? [id] : []));
+  const cartCount = cart.reduce((s, i) => s + i.qty, 0);
   return (
     <>
-      <header id="top">
-        <div className="wrap between">
-          <button
-            type="button"
-            className="mobile"
-            aria-label="Меню"
-            onClick={() => open("Меню")}
-          >
-            <Menu />
-          </button>
-          <Logo />
-          <nav aria-label="Основное меню">{nav}</nav>
-          <div className="tools">
-            {[Search, Heart, ShoppingBag].map((Icon, n) => {
-              const label = ["Поиск", "Избранное", "Корзина"][n]!;
-              return (
-                <button
-                  type="button"
-                  key={label}
-                  aria-label={label}
-                  onClick={() => open(label)}
-                >
-                  <Icon />
-                  {n === 2 ? (
-                    <b>{cart.reduce((s, i) => s + i.qty, 0)}</b>
-                  ) : n === 1 && fav.length > 0 ? (
-                    <b>{fav.length}</b>
-                  ) : null}
-                </button>
-              );
-            })}
+      <FloatingHeader id="top">
+        <div className="wrap">
+          <div className="site-pill">
+            <button
+              type="button"
+              className="mobile"
+              aria-label="Меню"
+              onClick={() => open("Меню")}
+            >
+              <Menu />
+            </button>
+            <Logo />
+            <nav className="site-nav" aria-label="Основное меню">
+              {nav}
+            </nav>
+            <div className="tools">
+              {[Search, Heart, ShoppingBag].map((Icon, n) => {
+                const label = ["Поиск", "Избранное", "Корзина"][n]!;
+                return (
+                  <button
+                    type="button"
+                    key={label}
+                    aria-label={label}
+                    onClick={() => open(label)}
+                  >
+                    <Icon />
+                    {n === 2 && cartCount > 0 ? (
+                      <b key={cartCount}>{cartCount}</b>
+                    ) : n === 1 && fav.length > 0 ? (
+                      <b key={fav.length}>{fav.length}</b>
+                    ) : null}
+                  </button>
+                );
+              })}
+              <a
+                href={env.NEXT_PUBLIC_APP_URL}
+                className="tool-link"
+                aria-label="Личный кабинет"
+                title="Личный кабинет"
+              >
+                <UserRound />
+              </a>
+            </div>
           </div>
         </div>
-      </header>
+      </FloatingHeader>
       <main>
         <StorefrontHero
           viewProduct={viewProduct}
@@ -859,7 +879,15 @@ export default function Storefront() {
             </button>
           </div>
           {modal === "Об изделии" && product(view.id, true)}
-          {modal === "Меню" && <div className="menu">{nav}</div>}
+          {modal === "Меню" && (
+            <div className="menu">
+              {nav}
+              <a className="menu-account" href={env.NEXT_PUBLIC_APP_URL}>
+                <UserRound size={17} />
+                Личный кабинет
+              </a>
+            </div>
+          )}
           {modal === "Поиск" && (
             <>
               <input

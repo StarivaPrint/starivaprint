@@ -8,6 +8,7 @@
  * Current route map:
  *
  *   user.*          – current user profile & account settings  (protected)
+ *   shop.*          – customer order cabinet                   (protected)
  *   post.list       – paginated list of posts                  (public)
  *   post.byId       – single post by UUID                      (public)
  *   post.create     – create a post                            (protected)
@@ -19,11 +20,13 @@
 import { adminRouter } from "./admin";
 import { b2bRouter } from "./b2b";
 import { postRouter } from "./post";
+import { shopRouter } from "./shop";
 import { userRouter } from "./user";
 
 export const appRouter = {
   user: userRouter,
   b2b: b2bRouter,
+  shop: shopRouter,
   post: postRouter,
   admin: adminRouter,
 };

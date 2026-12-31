@@ -7,6 +7,8 @@ const ROOTS = {
 export const paths = {
   dashboard: {
     root: ROOTS.DASHBOARD,
+    orders: "/orders",
+    b2b: "/b2b",
   },
   auth: {
     root: ROOTS.AUTH,

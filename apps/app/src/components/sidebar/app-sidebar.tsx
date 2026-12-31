@@ -19,13 +19,14 @@ import { NavMain, NavSecondary, NavUser } from "~/components/sidebar";
 const data = {
   navMain: [
     {
-      title: "B2B-кабинет",
+      title: "Личный кабинет",
       url: paths.dashboard.root,
       icon: IconDashboard,
       isActive: true,
       items: [
-        { title: "Заявки", url: paths.dashboard.root },
-        { title: "Новая заявка", url: "/#new-request" },
+        { title: "Обзор", url: paths.dashboard.root },
+        { title: "Мои заказы", url: paths.dashboard.orders },
+        { title: "B2B-тиражи", url: paths.dashboard.b2b },
       ],
     },
   ],

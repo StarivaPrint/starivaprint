@@ -27,7 +27,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { authClient } from "~/auth/client";
 
-export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
+export function OTPForm({
+  nextPath = paths.dashboard.root,
+  ...props
+}: React.ComponentProps<typeof Card> & { nextPath?: string }) {
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -70,14 +73,14 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
           return;
         }
         toast.success("Код подтверждён!");
-        window.location.assign(paths.dashboard.root);
+        window.location.assign(nextPath);
       } catch (_error) {
         toast.error("Неверный код. Попробуйте ещё раз.");
       } finally {
         setLoading(false);
       }
     },
-    [email],
+    [email, nextPath],
   );
 
   useEffect(() => {

@@ -11,11 +11,13 @@ import {
   PenLine,
   Printer,
   RefreshCw,
+  UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { flow, progress, type TrackPayload } from "~/app/api/orders/track";
+import { progress, type TrackPayload } from "~/app/api/orders/track";
 import { contactEmail } from "~/app/contact";
 import { money } from "~/app/products";
+import { env } from "~/env";
 import { tryShareHash } from "~/features/configurator/projects";
 
 const steps = [
@@ -36,7 +38,7 @@ function editLink(input: unknown) {
   const line = input as { qty?: number; custom?: Record<string, unknown> };
   if (!line?.custom || !line.qty) return;
   const hash = tryShareHash({ ...line.custom, q: line.qty });
-  return hash ? "/" + hash : undefined;
+  return hash ? `/${hash}` : undefined;
 }
 
 const date = (iso: string, timeZone?: "UTC") =>
@@ -101,6 +103,7 @@ export function Tracking({ id }: { id: string }) {
   const step = order ? progress(order.stage) : 0;
   const cancelled = order?.stage === "Отменена";
   const paid = order?.payment === "succeeded" && !order.paymentTest;
+  const accountUrl = `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}/orders?attach=${id}`;
 
   return (
     <div className="track-wrap">
@@ -109,9 +112,19 @@ export function Tracking({ id }: { id: string }) {
           <img src="/mark.svg" alt="" />
           Stariva<span>Print</span>
         </a>
-        <a className="track-back" href="/">
-          <ArrowLeft size={16} />В магазин
-        </a>
+        <div className="track-head-actions">
+          <a
+            className="account-entry account-entry-wide"
+            href={accountUrl}
+            aria-label="Сохранить в кабинете"
+          >
+            <UserRound size={15} aria-hidden="true" />
+            <span>Сохранить в кабинете</span>
+          </a>
+          <a className="track-back" href="/">
+            <ArrowLeft size={16} />В магазин
+          </a>
+        </div>
       </header>
 
       {state.kind === "loading" && (
@@ -178,6 +191,9 @@ export function Tracking({ id }: { id: string }) {
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                   {copied ? "Скопирована" : "Ссылка на заказ"}
                 </button>
+                <a className="chip copy" href={accountUrl}>
+                  <UserRound size={14} />В личный кабинет
+                </a>
               </div>
             </div>
             <button
@@ -245,7 +261,7 @@ export function Tracking({ id }: { id: string }) {
                     {line.preview ? (
                       <img
                         src={`/api/orders/${id}/preview/${index}`}
-                        alt={"Макет — " + line.title}
+                        alt={`Макет — ${line.title}`}
                         width={96}
                         height={96}
                         loading="lazy"

@@ -12,11 +12,15 @@ import "./src/env";
  */
 const isDev = process.env.NODE_ENV === "development";
 
+const storeOrigin = new URL(
+  process.env.NEXT_PUBLIC_STORE_URL ?? "http://localhost:3101",
+).origin;
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
+  `img-src 'self' data: blob: https: ${storeOrigin}`,
   "font-src 'self' data:",
   "connect-src 'self' https:",
   "frame-ancestors 'none'",

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
+import { user } from "../auth/user";
 
 export const syncState = pgTable("sync_states", (t) => ({
   scope: t.varchar({ length: 40 }).primaryKey(),
@@ -55,6 +56,7 @@ export const shopOrder = pgTable(
   "shop_orders",
   (t) => ({
     id: t.uuid().notNull().primaryKey(),
+    userId: t.text().references(() => user.id, { onDelete: "set null" }),
     createdAt: t.timestamp().defaultNow().notNull(),
     name: t.varchar({ length: 100 }).notNull(),
     contact: t.varchar({ length: 120 }).notNull(),
@@ -81,7 +83,10 @@ export const shopOrder = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   }),
-  (table) => [index("shop_orders_created_at_idx").on(table.createdAt)],
+  (table) => [
+    index("shop_orders_created_at_idx").on(table.createdAt),
+    index("shop_orders_user_idx").on(table.userId),
+  ],
 );
 
 export const shopOrderItem = pgTable(

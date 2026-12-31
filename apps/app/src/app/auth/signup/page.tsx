@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { safeNextPath } from "~/auth/redirect";
 import { UnifiedAuthForm } from "~/components/auth";
 
 export const metadata: Metadata = {
@@ -6,6 +8,21 @@ export const metadata: Metadata = {
   description: "Создайте новый аккаунт",
 };
 
-export default function SignUpPage() {
-  return <UnifiedAuthForm mode="signup" />;
+type SearchParams = Promise<{ next?: string | string[] | undefined }>;
+
+export default function SignUpPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <SignUpForm searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SignUpForm({ searchParams }: { searchParams: SearchParams }) {
+  const { next } = await searchParams;
+  return <UnifiedAuthForm mode="signup" nextPath={safeNextPath(next)} />;
 }
