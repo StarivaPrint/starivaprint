@@ -1,6 +1,15 @@
 import { unitPrice } from "@starivaprint/catalog";
-import { ArrowRight, Box, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  Box,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Plus,
+  Truck,
+  WandSparkles,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "./catalog-context";
 import { money } from "./products";
 
@@ -11,6 +20,9 @@ const slides = [
   { src: "/1.webp", alt: "Украшение на ёлку", ids: [1] },
   { src: "/0.webp", alt: "Бирка на сумке", ids: [0] },
 ];
+function nextSlide(current: number, step: number) {
+  return (current + step + slides.length) % slides.length;
+}
 
 export function StorefrontHero({
   viewProduct,
@@ -23,17 +35,36 @@ export function StorefrontHero({
 }) {
   const { entries } = useCatalog();
   const [slide, show] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const active = slides[slide] ?? slides[0]!;
   function move(step: number) {
-    show((current) => (current + step + slides.length) % slides.length);
+    show((current) => nextSlide(current, step));
   }
+  useEffect(() => {
+    if (
+      hovered ||
+      focused ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const timer = window.setInterval(
+      () => show((current) => nextSlide(current, 1)),
+      7000,
+    );
+    return () => window.clearInterval(timer);
+  }, [hovered, focused]);
   return (
     <div
       className="hero"
       role="region"
       aria-label="Примеры изделий"
       aria-roledescription="карусель"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={() => setFocused(false)}
     >
       <div className="intro wrap">
         <div className="eyebrow">Мастерская 3D-печати</div>
@@ -58,6 +89,20 @@ export function StorefrontHero({
         <a className="idea-link" href="#idea">
           Есть своя идея? Обсудить заказ <ArrowRight />
         </a>
+        <div className="hero-assurance">
+          <span>
+            <WandSparkles aria-hidden />
+            Цена видна сразу
+          </span>
+          <span>
+            <CircleCheck aria-hidden />
+            Без регистрации
+          </span>
+          <span>
+            <Truck aria-hidden />
+            Доставка Ozon
+          </span>
+        </div>
         <div className="dots">
           {slides.map(({ src, alt }, n) => (
             <button
