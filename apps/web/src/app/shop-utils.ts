@@ -5,9 +5,57 @@ export type ShopProduct = {
   priceCents: number;
   oldPriceCents: number | null;
   stock: number;
+  categoryId: string | null;
   categoryName: string | null;
+  categorySlug: string | null;
+  categoryPosition: number | null;
   imageId: string | null;
 };
+
+export type CatalogCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  position: number;
+  count: number;
+};
+
+const uncategorizedSlug = "bez-kategorii";
+
+export function shopCategorySlug(
+  product: Pick<ShopProduct, "categoryId" | "categorySlug">,
+) {
+  if (product.categoryId && product.categorySlug) return product.categorySlug;
+  return product.categoryId ?? uncategorizedSlug;
+}
+
+/** Group the flat product list into stable storefront categories. */
+export function collectCategories(products: ShopProduct[]) {
+  const categories = new Map<string, CatalogCategory>();
+  for (const row of products) {
+    const id = row.categoryId ?? uncategorizedSlug;
+    const existing = categories.get(id);
+    if (existing) {
+      existing.count++;
+      continue;
+    }
+    const name = row.categoryName ?? "Разное";
+    categories.set(id, {
+      id,
+      slug: shopCategorySlug(row),
+      name,
+      shortName: shortCategory(name) || "Разное",
+      position: row.categoryPosition ?? 0,
+      count: 1,
+    });
+  }
+  return [...categories.values()].sort((a, b) => {
+    if (a.id === uncategorizedSlug) return 1;
+    if (b.id === uncategorizedSlug) return -1;
+    return a.position - b.position || a.name.localeCompare(b.name, "ru");
+  });
+}
 
 export function normalizeText(value: string) {
   return value

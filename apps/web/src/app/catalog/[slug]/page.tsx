@@ -3,17 +3,19 @@ import { productBySlug, publishedProducts } from "@starivaprint/products/store";
 import { CircleCheck, Layers, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ProductGallery } from "../../product-gallery";
 import { ShopCard } from "../../shop-card";
+import { ShopHeader } from "../../shop-header";
 import {
+  collectCategories,
   colorFamily,
   discountPercent,
   displayName,
   productChips,
+  type ShopProduct,
   shortCategory,
   stockLabel,
 } from "../../shop-utils";
@@ -49,10 +51,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-async function getRelatedProducts(slug: string, family: string) {
+async function getCatalogProducts() {
   "use cache";
   cacheLife({ stale: 30, revalidate: 30, expire: 240 });
-  const rows = await publishedProducts();
+  return publishedProducts();
+}
+
+function relatedProducts(rows: ShopProduct[], slug: string, family: string) {
   return rows
     .filter((row) => row.slug !== slug)
     .sort(
@@ -70,104 +75,122 @@ export const instant = false;
 export default async function ProductPage({ params }: Params) {
   await connection();
   const { slug } = await params;
-  const product = await productBySlug(slug).catch(() => null);
+  const [product, catalogProducts] = await Promise.all([
+    productBySlug(slug).catch(() => null),
+    getCatalogProducts().catch(() => []),
+  ]);
   if (!product) notFound();
 
+  const categories = collectCategories(catalogProducts);
   const description = plainText(product.description);
   const category = shortCategory(product.category?.name ?? null);
   const discount = discountPercent(product);
   const chips = productChips(product.name);
-  const related = await getRelatedProducts(
+  const related = relatedProducts(
+    catalogProducts,
     product.slug,
     colorFamily(product.name),
-  ).catch(() => []);
+  );
 
   return (
-    <main className="shop-catalog shop-product">
-      <header className="shop-head">
-        <a className="logo" href="/">
-          <Image src="/mark.svg" alt="" width={34} height={34} />
-          Stariva<span>Print</span>
-        </a>
-        <Link className="shop-back" href="/catalog">
-          Весь каталог
-        </Link>
-      </header>
-      <nav className="shop-crumbs" aria-label="Хлебные крошки">
-        <Link href="/catalog">Каталог</Link>
-        {category && <span>{category}</span>}
-      </nav>
-      <div className="shop-detail">
-        <ProductGallery
-          images={product.images.map((image) => ({ id: image.id }))}
-          name={product.name}
-        />
-        <div className="shop-info">
-          {category && <span className="shop-category">{category}</span>}
-          <h1>{displayName(product.name)}</h1>
-          {chips.length > 0 && (
-            <div className="shop-attribute-row">
-              {chips.map((chip) => (
-                <span key={chip}>{chip}</span>
+    <>
+      <ShopHeader
+        categories={categories}
+        activeCategory={product.category?.slug ?? undefined}
+      />
+      <main className="shop-catalog shop-product">
+        <nav className="shop-crumbs" aria-label="Хлебные крошки">
+          <Link href="/catalog">Каталог</Link>
+          {category &&
+            (product.category ? (
+              <span>
+                <Link
+                  href={{
+                    pathname: "/catalog",
+                    query: { category: product.category.slug },
+                  }}
+                >
+                  {category}
+                </Link>
+              </span>
+            ) : (
+              <span>{category}</span>
+            ))}
+        </nav>
+        <div className="shop-detail">
+          <ProductGallery
+            images={product.images.map((image) => ({ id: image.id }))}
+            name={product.name}
+          />
+          <div className="shop-info">
+            {category && <span className="shop-category">{category}</span>}
+            <h1>{displayName(product.name)}</h1>
+            {chips.length > 0 && (
+              <div className="shop-attribute-row">
+                {chips.map((chip) => (
+                  <span key={chip}>{chip}</span>
+                ))}
+              </div>
+            )}
+            <p className="shop-price-lg">
+              {rubles(product.priceCents)}
+              {product.oldPriceCents ? (
+                <s>{rubles(product.oldPriceCents)}</s>
+              ) : null}
+              {discount > 0 && (
+                <span className="shop-discount">−{discount}%</span>
+              )}
+            </p>
+            <p
+              className={
+                product.stock > 0 ? "shop-stock in-stock" : "shop-stock"
+              }
+            >
+              {stockLabel(product.stock)}
+            </p>
+            <div className="shop-benefits">
+              <span>
+                <Layers aria-hidden />
+                Аккуратная 3D-печать и ручная проверка
+              </span>
+              <span>
+                <Truck aria-hidden />
+                Отправка в пункт выдачи Ozon
+              </span>
+              <span>
+                <CircleCheck aria-hidden />
+                Оплата после подтверждения заказа
+              </span>
+            </div>
+            <OrderForm
+              slug={product.slug}
+              name={product.name}
+              priceCents={product.priceCents}
+              stock={product.stock}
+            />
+          </div>
+        </div>
+        {description && (
+          <section className="shop-description">
+            <h2>Описание</h2>
+            <p>{description}</p>
+          </section>
+        )}
+        {related.length > 0 && (
+          <section className="shop-related">
+            <div className="shop-related-head">
+              <h2>Смотрите также</h2>
+              <Link href="/catalog">Весь каталог</Link>
+            </div>
+            <div className="shop-grid compact">
+              {related.map((row) => (
+                <ShopCard key={row.id} product={row} />
               ))}
             </div>
-          )}
-          <p className="shop-price-lg">
-            {rubles(product.priceCents)}
-            {product.oldPriceCents ? (
-              <s>{rubles(product.oldPriceCents)}</s>
-            ) : null}
-            {discount > 0 && (
-              <span className="shop-discount">−{discount}%</span>
-            )}
-          </p>
-          <p
-            className={product.stock > 0 ? "shop-stock in-stock" : "shop-stock"}
-          >
-            {stockLabel(product.stock)}
-          </p>
-          <div className="shop-benefits">
-            <span>
-              <Layers aria-hidden />
-              Аккуратная 3D-печать и ручная проверка
-            </span>
-            <span>
-              <Truck aria-hidden />
-              Отправка в пункт выдачи Ozon
-            </span>
-            <span>
-              <CircleCheck aria-hidden />
-              Оплата после подтверждения заказа
-            </span>
-          </div>
-          <OrderForm
-            slug={product.slug}
-            name={product.name}
-            priceCents={product.priceCents}
-            stock={product.stock}
-          />
-        </div>
-      </div>
-      {description && (
-        <section className="shop-description">
-          <h2>Описание</h2>
-          <p>{description}</p>
-        </section>
-      )}
-      {related.length > 0 && (
-        <section className="shop-related">
-          <div className="shop-related-head">
-            <h2>Смотрите также</h2>
-            <Link href="/catalog">Весь каталог</Link>
-          </div>
-          <div className="shop-grid compact">
-            {related.map((row) => (
-              <ShopCard key={row.id} product={row} />
-            ))}
-          </div>
-        </section>
-      )}
-      <p className="shop-article">Артикул: {product.offerId}</p>
-    </main>
+          </section>
+        )}
+        <p className="shop-article">Артикул: {product.offerId}</p>
+      </main>
+    </>
   );
 }

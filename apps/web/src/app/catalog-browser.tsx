@@ -11,7 +11,6 @@ import {
   normalizeText,
   pluralizeRu,
   type ShopProduct,
-  shortCategory,
 } from "./shop-utils";
 
 type Availability = "all" | "stock" | "order";
@@ -39,19 +38,13 @@ export function CatalogBrowser({ products }: { products: ShopProduct[] }) {
   const [query, setQuery] = useState("");
   const [availability, setAvailability] = useState<Availability>("all");
   const [color, setColor] = useState<ColorFamily | "all">("all");
-  const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<Sort>("featured");
 
-  const categories = [...new Set(products.map((row) => row.categoryName ?? ""))]
-    .filter((name, index, all) => all.indexOf(name) === index)
-    .sort((a, b) => a.localeCompare(b, "ru"));
   const words = normalizeText(query).split(" ").filter(Boolean);
   const filtered = products.filter((row) => {
     if (availability === "stock" && row.stock <= 0) return false;
     if (availability === "order" && row.stock > 0) return false;
     if (color !== "all" && colorFamily(row.name) !== color) return false;
-    if (category !== "all" && (row.categoryName ?? "") !== category)
-      return false;
     if (!words.length) return true;
     const text = normalizeText(
       `${row.name} ${row.categoryName ?? ""} ${row.priceCents / 100}`,
@@ -63,14 +56,12 @@ export function CatalogBrowser({ products }: { products: ShopProduct[] }) {
     query.trim() !== "" ||
     availability !== "all" ||
     color !== "all" ||
-    category !== "all" ||
     sort !== "featured";
 
   function reset() {
     setQuery("");
     setAvailability("all");
     setColor("all");
-    setCategory("all");
     setSort("featured");
   }
 
@@ -152,22 +143,6 @@ export function CatalogBrowser({ products }: { products: ShopProduct[] }) {
             </button>
           ))}
         </div>
-        {categories.length > 1 && (
-          <label className="shop-category-filter">
-            Категория
-            <select
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              <option value="all">Все категории</option>
-              {categories.map((name) => (
-                <option key={name || "misc"} value={name}>
-                  {shortCategory(name) || "Разное"}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
       </div>
 
       <div className="shop-resultline" aria-live="polite">
