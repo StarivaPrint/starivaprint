@@ -1,0 +1,58 @@
+name: Build image
+
+on:
+  workflow_call:
+    inputs:
+      image-name:
+        required: true
+        type: string
+      dockerfile:
+        required: true
+        type: string
+      image-prefix:
+        required: true
+        type: string
+      image-tag:
+        required: true
+        type: string
+      deploy-sha:
+        required: true
+        type: string
+      build-args:
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Build ${{ inputs.image-name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.deploy-sha }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ inputs.image-name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ inputs.dockerfile }}
+          push: true
+          platforms: linux/amd64
+          tags: ${{ inputs.image-prefix }}-${{ inputs.image-name }}:${{ inputs.image-tag }}
+          build-args: ${{ inputs.build-args }}
+          cache-from: type=gha,scope=starivaprint-${{ inputs.image-name }}
+          cache-to: type=gha,mode=max,scope=starivaprint-${{ inputs.image-name }}

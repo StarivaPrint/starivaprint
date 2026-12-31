@@ -6,6 +6,17 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      service:
+        description: Service to deploy
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - web
+          - app
+          - admin
 
 concurrency:
   group: deploy-production
@@ -21,10 +32,103 @@ env:
   IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
-  build-and-deploy:
+  select-services:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs:
+      web: ${{ steps.selected.outputs.web }}
+      app: ${{ steps.selected.outputs.app }}
+      admin: ${{ steps.selected.outputs.admin }}
+    steps:
+      - id: selected
+        shell: bash
+        env:
+          INPUT_SERVICE: ${{ inputs.service }}
+        run: |
+          service="${INPUT_SERVICE:-all}"
+          for name in web app admin; do
+            enabled=false
+            if [ "$service" = "all" ] || [ "$service" = "$name" ]; then
+              enabled=true
+            fi
+            echo "${name}=${enabled}" >> "$GITHUB_OUTPUT"
+          done
+
+  build-migrator:
+    needs: select-services
+    uses: ./.github/workflows/build-image.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image-name: migrator
+      dockerfile: ./packages/db/Dockerfile
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+      deploy-sha: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+  build-web:
+    needs: select-services
+    if: needs.select-services.outputs.web == 'true'
+    uses: ./.github/workflows/build-image.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image-name: web
+      dockerfile: ./apps/web/Dockerfile
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+      deploy-sha: ${{ github.event.workflow_run.head_sha || github.sha }}
+      build-args: |
+        WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
+        APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
+        ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
+
+  build-app:
+    needs: select-services
+    if: needs.select-services.outputs.app == 'true'
+    uses: ./.github/workflows/build-image.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image-name: app
+      dockerfile: ./apps/app/Dockerfile
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+      deploy-sha: ${{ github.event.workflow_run.head_sha || github.sha }}
+      build-args: |
+        WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
+        APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
+        ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
+
+  build-admin:
+    needs: select-services
+    if: needs.select-services.outputs.admin == 'true'
+    uses: ./.github/workflows/build-image.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image-name: admin
+      dockerfile: ./apps/admin/Dockerfile
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+      deploy-sha: ${{ github.event.workflow_run.head_sha || github.sha }}
+      build-args: |
+        WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
+        APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
+        ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
+
+  migrate:
+    needs: build-migrator
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -54,107 +158,18 @@ jobs:
           chmod 600 "$HOME/.kube/config"
           kubectl version --client
 
-      - name: Validate cluster prerequisites
+      - name: Validate migration prerequisites
         shell: bash
         run: |
           kubectl create namespace starivaprint --dry-run=client -o yaml | kubectl apply -f -
           kubectl -n starivaprint get secret starivaprint-secrets >/dev/null
           kubectl -n starivaprint get secret ghcr-pull >/dev/null
 
-          for key in POSTGRES_URL AUTH_SECRET; do
-            value=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath="{.data.${key}}" 2>/dev/null || true)
-            if [ -z "$value" ]; then
-              echo "::error::Secret starivaprint-secrets is missing required key ${key}."
-              exit 1
-            fi
-          done
-
-          yandex_id=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.YANDEX_STORAGE_ACCESS_KEY_ID}' 2>/dev/null || true)
-          yandex_secret=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.YANDEX_STORAGE_SECRET_ACCESS_KEY}' 2>/dev/null || true)
-          yandex_bucket=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.YANDEX_STORAGE_BUCKET}' 2>/dev/null || true)
-          aws_id=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.AWS_ACCESS_KEY_ID}' 2>/dev/null || true)
-          aws_secret=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.AWS_SECRET_ACCESS_KEY}' 2>/dev/null || true)
-          aws_bucket=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.AWS_S3_BUCKET}' 2>/dev/null || true)
-          bucket_configured=false
-          if [ -n "$yandex_bucket" ] || [ -n "$aws_bucket" ]; then
-            bucket_configured=true
-          fi
-
-          storage_configured=false
-          if [ -n "$yandex_id" ] && [ -n "$yandex_secret" ] && [ "$bucket_configured" = "true" ]; then
-            storage_configured=true
-          fi
-          if [ -n "$aws_id" ] && [ -n "$aws_secret" ] && [ -n "$aws_bucket" ]; then
-            storage_configured=true
-          fi
-          if [ "$storage_configured" != "true" ]; then
-            echo "::error::Secret starivaprint-secrets must contain a complete object-storage configuration (YANDEX_STORAGE_* or AWS_* keys plus a bucket)."
+          postgres_url=$(kubectl -n starivaprint get secret starivaprint-secrets -o jsonpath='{.data.POSTGRES_URL}' 2>/dev/null || true)
+          if [ -z "$postgres_url" ]; then
+            echo "::error::Secret starivaprint-secrets is missing required key POSTGRES_URL."
             exit 1
           fi
-
-          missing=""
-          for deployment in web app admin; do
-            if ! kubectl -n starivaprint get deployment "$deployment" >/dev/null 2>&1; then
-              missing="$missing $deployment"
-            fi
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::Missing deployments:$missing. Apply the bootstrap manifests from StarivaPrint/infra first."
-            exit 1
-          fi
-
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push web image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./apps/web/Dockerfile
-          push: true
-          platforms: linux/amd64
-          tags: ${{ env.IMAGE_PREFIX }}-web:${{ env.IMAGE_TAG }}
-          build-args: |
-            WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
-            APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
-            ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
-          cache-from: type=gha,scope=starivaprint-web
-          cache-to: type=gha,mode=max,scope=starivaprint-web
-
-      - name: Build and push app image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./apps/app/Dockerfile
-          push: true
-          platforms: linux/amd64
-          tags: ${{ env.IMAGE_PREFIX }}-app:${{ env.IMAGE_TAG }}
-          build-args: |
-            WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
-            APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
-            ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
-          cache-from: type=gha,scope=starivaprint-app
-          cache-to: type=gha,mode=max,scope=starivaprint-app
-
-      - name: Build and push admin image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./apps/admin/Dockerfile
-          push: true
-          platforms: linux/amd64
-          tags: ${{ env.IMAGE_PREFIX }}-admin:${{ env.IMAGE_TAG }}
-          build-args: |
-            WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://starivaprint.ru' }}
-            APP_ORIGIN=${{ vars.APP_ORIGIN || 'https://app.starivaprint.ru' }}
-            ADMIN_ORIGIN=${{ vars.ADMIN_ORIGIN || 'https://admin.starivaprint.ru' }}
-          cache-from: type=gha,scope=starivaprint-admin
-          cache-to: type=gha,mode=max,scope=starivaprint-admin
 
       - name: Run database migrations
         shell: bash
@@ -190,22 +205,55 @@ jobs:
             exit 1
           fi
 
-      - name: Update application images
-        shell: bash
-        run: |
-          kubectl -n starivaprint set image deployment/web web="${IMAGE_PREFIX}-web:${IMAGE_TAG}"
-          kubectl -n starivaprint set image deployment/app app="${IMAGE_PREFIX}-app:${IMAGE_TAG}"
-          kubectl -n starivaprint set image deployment/admin admin="${IMAGE_PREFIX}-admin:${IMAGE_TAG}"
-          if kubectl -n starivaprint get deployment worker >/dev/null 2>&1; then
-            kubectl -n starivaprint set image deployment/worker worker="${IMAGE_PREFIX}-app:${IMAGE_TAG}"
-          fi
+  deploy-web:
+    needs: [select-services, build-web, migrate]
+    if: needs.select-services.outputs.web == 'true'
+    uses: ./.github/workflows/deploy-service.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    with:
+      deployment: web
+      image-name: web
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - name: Wait for rollouts
-        shell: bash
-        run: |
-          kubectl -n starivaprint rollout status deployment/web --timeout=300s
-          kubectl -n starivaprint rollout status deployment/app --timeout=300s
-          kubectl -n starivaprint rollout status deployment/admin --timeout=300s
-          if kubectl -n starivaprint get deployment worker >/dev/null 2>&1; then
-            kubectl -n starivaprint rollout status deployment/worker --timeout=300s
-          fi
+  deploy-app:
+    needs: [select-services, build-app, migrate]
+    if: needs.select-services.outputs.app == 'true'
+    uses: ./.github/workflows/deploy-service.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    with:
+      deployment: app
+      image-name: app
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+
+  deploy-admin:
+    needs: [select-services, build-admin, migrate]
+    if: needs.select-services.outputs.admin == 'true'
+    uses: ./.github/workflows/deploy-service.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    with:
+      deployment: admin
+      image-name: admin
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+
+  deploy-worker:
+    needs: [select-services, build-app, migrate]
+    if: needs.select-services.outputs.app == 'true'
+    uses: ./.github/workflows/deploy-service.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    with:
+      deployment: worker
+      image-name: app
+      image-prefix: ghcr.io/starivaprint/starivaprint
+      image-tag: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+      optional: true

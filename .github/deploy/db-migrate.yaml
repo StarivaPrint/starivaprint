@@ -25,7 +25,7 @@ spec:
         runAsGroup: 65532
       containers:
         - name: migrate
-          image: ghcr.io/starivaprint/starivaprint-app:__IMAGE_TAG__
+          image: ghcr.io/starivaprint/starivaprint-migrator:__IMAGE_TAG__
           imagePullPolicy: IfNotPresent
           command: ["/nodejs/bin/node"]
           args: ["/repo/migrate/migrate.mjs"]

@@ -1,0 +1,84 @@
+name: Deploy service
+
+on:
+  workflow_call:
+    inputs:
+      deployment:
+        required: true
+        type: string
+      image-name:
+        required: true
+        type: string
+      image-prefix:
+        required: true
+        type: string
+      image-tag:
+        required: true
+        type: string
+      optional:
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.deployment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check required secrets
+        shell: bash
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          if [ -z "$KUBE_CONFIG" ]; then
+            echo "::error::KUBE_CONFIG is not configured in StarivaPrint/starivaprint secrets."
+            exit 1
+          fi
+
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: v1.31.0
+
+      - name: Configure kubeconfig
+        shell: bash
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "$KUBE_CONFIG" > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          kubectl version --client
+
+      - name: Check deployment
+        id: deployment
+        shell: bash
+        run: |
+          kubectl create namespace starivaprint --dry-run=client -o yaml | kubectl apply -f -
+          exists=true
+          if ! kubectl -n starivaprint get deployment "${{ inputs.deployment }}" >/dev/null 2>&1; then
+            if [ "${{ inputs.optional }}" = "true" ]; then
+              echo "Deployment ${{ inputs.deployment }} is not installed; skipping."
+              exists=false
+            else
+              echo "::error::Missing deployment ${{ inputs.deployment }}. Apply the bootstrap manifests from StarivaPrint/infra first."
+              exit 1
+            fi
+          fi
+          echo "exists=${exists}" >> "$GITHUB_OUTPUT"
+
+      - name: Update image
+        if: steps.deployment.outputs.exists == 'true'
+        shell: bash
+        run: |
+          image="${{ inputs.image-prefix }}-${{ inputs.image-name }}:${{ inputs.image-tag }}"
+          kubectl -n starivaprint set image "deployment/${{ inputs.deployment }}" "${{ inputs.deployment }}=${image}"
+
+      - name: Wait for rollout
+        if: steps.deployment.outputs.exists == 'true'
+        shell: bash
+        run: |
+          kubectl -n starivaprint rollout status "deployment/${{ inputs.deployment }}" --timeout=300s
